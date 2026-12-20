@@ -3,11 +3,13 @@ import json
 import re
 import shutil
 import sys
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
 
 WEB = Path(__file__).resolve().parent
+CSS_REVISION = sha256((WEB / "assets/site.css").read_bytes()).hexdigest()[:12]
 OUT = Path(sys.argv[1]).resolve()
 ORIGIN = "https://tanichu.github.io/cpc-textbook/"
 ISSUES = "https://github.com/tanichu/cpc-textbook/issues/new"
@@ -37,7 +39,7 @@ def document(title, description, route, content, prefix=""):
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="canonical" href="{ORIGIN}{route}">
-<link rel="stylesheet" href="{prefix}assets/cpc/site.css">
+<link rel="stylesheet" href="{prefix}assets/cpc/site.css?v={CSS_REVISION}">
 <script defer src="{prefix}assets/cpc/site.js"></script>
 <script defer src="{prefix}assets/cpc/reading.js"></script>
 </head><body>
