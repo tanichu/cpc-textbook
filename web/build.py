@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 WEB = Path(__file__).resolve().parent
 CSS_REVISION = sha256((WEB / "assets/site.css").read_bytes()).hexdigest()[:12]
+JS_REVISION = sha256((WEB / "assets/site.js").read_bytes()).hexdigest()[:12]
 OUT = Path(sys.argv[1]).resolve()
 ORIGIN = "https://tanichu.github.io/cpc-textbook/"
 ISSUES = "https://github.com/tanichu/cpc-textbook/issues/new"
@@ -40,7 +41,7 @@ def document(title, description, route, content, prefix=""):
 <meta name="description" content="{escape(description, quote=True)}">
 <link rel="canonical" href="{ORIGIN}{route}">
 <link rel="stylesheet" href="{prefix}assets/cpc/site.css?v={CSS_REVISION}">
-<script defer src="{prefix}assets/cpc/site.js"></script>
+<script defer src="{prefix}assets/cpc/site.js?v={JS_REVISION}"></script>
 <script defer src="{prefix}assets/cpc/reading.js"></script>
 </head><body>
 <header class="site-header"><div class="shell">
@@ -87,6 +88,31 @@ def videos():
 </section>"""
 
 
+def manga_action():
+    return """<span class="manga-action">
+<a class="button manga-button" id="chapter-manga-trigger" href="pdf/ch01-manga.pdf"
+aria-label="第1章の学習マンガを読む">
+<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"
+fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 6.5c-3-2-6-2.5-9-1v13c3-1.5 6-1 9 1 3-2 6-2.5 9-1v-13c-3-1.5-6-1-9 1Zm0 0v13M6 9l3 .5M6 12l3 .5m6-3 3-.5m-3 3.5 3-.5"/>
+</svg>マンガ</a>
+<span class="manga-preview" hidden><img data-src="assets/cpc/ch01-manga.webp"
+alt="" width="1191" height="1684"></span>
+</span>"""
+
+
+def manga_dialog():
+    return """<dialog class="manga-dialog" id="chapter-manga-dialog" aria-labelledby="chapter-manga-title">
+<div class="manga-toolbar">
+<h2 id="chapter-manga-title">第1章の学習マンガ</h2>
+<span class="actions"><a class="button" href="pdf/ch01-manga.pdf" target="_blank" rel="noopener">PDFを開く</a>
+<form method="dialog"><button class="button" type="submit" autofocus>閉じる</button></form></span>
+</div>
+<img class="manga-page" data-src="assets/cpc/ch01-manga.webp" width="1191" height="1684"
+alt="どうして「みかん」が通じるの？ 個人の感覚経験と社会のことばが互いに影響する仕組みを、6場面の会話と図解で説明する学習マンガ。本文を選択できるPDFもあります。">
+</dialog>"""
+
+
 def home(groups, history_data):
     slides = "\n".join(
         f'<img src="figures/{name}" alt="{description}" width="2172" height="724" '
@@ -108,6 +134,7 @@ def home(groups, history_data):
             stage, updated = progress(history(id_, history_data))
             action = (f'<a class="button primary" href="chapters/{id_}.html" aria-label="第{chapter_no}章をHTMLで読む">HTML</a>'
                       f'<a class="button" href="pdf/ch{id_}.pdf" aria-label="第{chapter_no}章をPDFで読む">PDF</a>'
+                      + manga_action()
                       if id_ == "01" else '<span class="pending">公開準備中</span>')
             rows.append(f"""<li class="row" id="ch{id_}"><span class="chapter-number">第{chapter_no}章</span>
 <strong class="chapter-title">{name}</strong><span class="metadata"><span>完成度 <strong>{stage}</strong></span><span>最終更新日 <strong>{updated}</strong></span></span>
@@ -129,7 +156,7 @@ def home(groups, history_data):
 </section>
 <section id="chapters" class="section-block"><h2>章一覧</h2>
 <div class="resume" id="resume-reading" hidden><p></p><a class="button primary" href="chapters/01.html">続きから読む</a></div>
-{"".join(parts)}</section>{videos()}</main>"""
+{"".join(parts)}</section>{videos()}</main>{manga_dialog()}"""
     return document("CPC Textbook｜集合的予測符号化", "章ごとに読む集合的予測符号化の数理チュートリアル。", "", content)
 
 
@@ -186,7 +213,8 @@ def main():
         shutil.copy2(src, OUT / "assets/cpc" / src.name)
     for name in ("banner.jpg", "banner2.jpg", "banner3.jpg", "banner4.jpg"):
         shutil.copy2(WEB.parent / "figures" / name, OUT / "figures" / name)
-    shutil.copy2(WEB / "pdf/ch01.pdf", OUT / "pdf/ch01.pdf")
+    for name in ("ch01.pdf", "ch01-manga.pdf"):
+        shutil.copy2(WEB / "pdf" / name, OUT / "pdf" / name)
     (OUT / "chapters/01.html").write_text(first_chapter(chapters[0], history("01", history_data)), encoding="utf-8")
     old.write_text(home(groups, history_data), encoding="utf-8")
 

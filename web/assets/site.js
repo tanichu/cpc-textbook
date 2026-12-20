@@ -23,6 +23,46 @@
     });
   }
 
+  const manga = document.querySelector(".manga-action");
+  const mangaDialog = document.querySelector("#chapter-manga-dialog");
+  if (manga && mangaDialog && typeof mangaDialog.showModal === "function") {
+    const trigger = manga.querySelector(".manga-button");
+    const preview = manga.querySelector(".manga-preview");
+    const previewImage = preview.querySelector("img");
+    const pageImage = mangaDialog.querySelector(".manga-page");
+    const hover = window.matchMedia("(any-hover: hover)");
+
+    function load(image) {
+      if (!image.hasAttribute("src")) image.src = image.dataset.src;
+    }
+    function hidePreview() {
+      preview.hidden = true;
+    }
+
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-controls", mangaDialog.id);
+    manga.addEventListener("pointerenter", event => {
+      if (!hover.matches || event.pointerType !== "mouse" || mangaDialog.open) return;
+      const button = trigger.getBoundingClientRect();
+      preview.classList.toggle("above", window.innerHeight - button.bottom < button.top);
+      load(previewImage);
+      preview.hidden = false;
+    });
+    manga.addEventListener("pointerleave", hidePreview);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") hidePreview();
+    });
+    trigger.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      hidePreview();
+      load(pageImage);
+      mangaDialog.showModal();
+    });
+    mangaDialog.addEventListener("close", () => trigger.focus({preventScroll: true}));
+  }
+
   const feedback = document.querySelector("#send-feedback");
   const article = document.querySelector(".reader article");
   const status = document.querySelector("#selection-status");
