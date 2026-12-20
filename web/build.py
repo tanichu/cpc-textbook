@@ -18,6 +18,11 @@ AUTHOR = "谷口忠大（たにちゅー）とAIエージェントチームの�
 AUTHOR_EN = "Tadahiro Taniguchi and Members of Tanichu's AI Agent Team"
 EDITION = "2026年12月ドラフト版"
 STAGES = {"draft": "草稿", "in-review": "レビュー中", "revising": "改訂中", "reviewed": "レビュー済み"}
+MANGA = {
+    "01": "どうして「みかん」が通じるの？ 個人の感覚経験と社会のことばが互いに影響する仕組み。",
+    "02": "赤いランプがついた。箱の中は何？ ベイズ推論、変分推論、MCMCを果物の例で学ぶ。",
+    "03": "二人の手がかりから、どの名前を選ぶ？ CPCの生成モデルと、尤度を掛け合わせる集合推論。",
+}
 
 
 def history(id_, data):
@@ -88,28 +93,30 @@ def videos():
 </section>"""
 
 
-def manga_action():
-    return """<span class="manga-action">
-<a class="button manga-button" id="chapter-manga-trigger" href="pdf/ch01-manga.pdf"
-aria-label="第1章の学習マンガを読む">
+def manga_action(id_):
+    chapter = int(id_)
+    return f"""<span class="manga-action" data-manga-dialog="chapter-{id_}-manga-dialog">
+<a class="button manga-button" href="pdf/ch{id_}-manga.pdf"
+aria-label="第{chapter}章の学習マンガを読む">
 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"
 fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 6.5c-3-2-6-2.5-9-1v13c3-1.5 6-1 9 1 3-2 6-2.5 9-1v-13c-3-1.5-6-1-9 1Zm0 0v13M6 9l3 .5M6 12l3 .5m6-3 3-.5m-3 3.5 3-.5"/>
 </svg>マンガ</a>
-<span class="manga-preview" hidden><img data-src="assets/cpc/ch01-manga.webp"
+<span class="manga-preview" hidden><img data-src="assets/cpc/ch{id_}-manga.webp"
 alt="" width="1191" height="1684"></span>
 </span>"""
 
 
-def manga_dialog():
-    return """<dialog class="manga-dialog" id="chapter-manga-dialog" aria-labelledby="chapter-manga-title">
+def manga_dialog(id_):
+    chapter = int(id_)
+    return f"""<dialog class="manga-dialog" id="chapter-{id_}-manga-dialog" aria-labelledby="chapter-{id_}-manga-title">
 <div class="manga-toolbar">
-<h2 id="chapter-manga-title">第1章の学習マンガ</h2>
-<span class="actions"><a class="button" href="pdf/ch01-manga.pdf" target="_blank" rel="noopener">PDFを開く</a>
+<h2 id="chapter-{id_}-manga-title">第{chapter}章の学習マンガ</h2>
+<span class="actions"><a class="button" href="pdf/ch{id_}-manga.pdf" target="_blank" rel="noopener">PDFを開く</a>
 <form method="dialog"><button class="button" type="submit" autofocus>閉じる</button></form></span>
 </div>
-<img class="manga-page" data-src="assets/cpc/ch01-manga.webp" width="1191" height="1684"
-alt="どうして「みかん」が通じるの？ 個人の感覚経験と社会のことばが互いに影響する仕組みを、6場面の会話と図解で説明する学習マンガ。本文を選択できるPDFもあります。">
+<img class="manga-page" data-src="assets/cpc/ch{id_}-manga.webp" width="1191" height="1684"
+alt="{escape(MANGA[id_], quote=True)} 本文を選択できるPDFもあります。">
 </dialog>"""
 
 
@@ -141,8 +148,8 @@ def home(groups, history_data):
             if "release" in item:
                 action = (f'<a class="button primary" href="chapters/{id_}.html" aria-label="第{chapter_no}章をHTMLで読む">HTML</a>'
                           f'<a class="button" href="pdf/ch{id_}.pdf" aria-label="第{chapter_no}章をPDFで読む">PDF</a>')
-                if id_ == "01":
-                    action += manga_action()
+                if id_ in MANGA:
+                    action += manga_action(id_)
             else:
                 action = '<span class="pending">公開準備中</span>'
             rows.append(f"""<li class="row" id="ch{id_}"><span class="chapter-number">第{chapter_no}章</span>
@@ -165,7 +172,7 @@ def home(groups, history_data):
 </section>
 <section id="chapters" class="section-block"><h2>章一覧</h2>
 <div class="resume" id="resume-reading" hidden><p></p><a class="button primary" href="chapters/01.html">続きから読む</a></div>
-{"".join(parts)}</section>{videos()}</main>{manga_dialog()}"""
+{"".join(parts)}</section>{videos()}</main>{"".join(manga_dialog(id_) for id_ in MANGA)}"""
     return document("CPC Textbook｜集合的予測符号化", "章ごとに読む集合的予測符号化の数理チュートリアル。", "", content)
 
 
@@ -227,7 +234,9 @@ def main():
         shutil.copy2(src, OUT / "assets/cpc" / src.name)
     for name in ("banner.jpg", "banner2.jpg", "banner3.jpg", "banner4.jpg"):
         shutil.copy2(WEB.parent / "figures" / name, OUT / "figures" / name)
-    shutil.copy2(WEB / "pdf/ch01-manga.pdf", OUT / "pdf/ch01-manga.pdf")
+    for id_ in MANGA:
+        manga_file = f"ch{id_}-manga.pdf"
+        shutil.copy2(WEB / "pdf" / manga_file, OUT / "pdf" / manga_file)
     for group in groups:
         part = group["title"].split(" ", 1)[0]
         for chapter in group["chapters"]:

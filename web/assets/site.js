@@ -23,9 +23,9 @@
     });
   }
 
-  const manga = document.querySelector(".manga-action");
-  const mangaDialog = document.querySelector("#chapter-manga-dialog");
-  if (manga && mangaDialog && typeof mangaDialog.showModal === "function") {
+  for (const manga of document.querySelectorAll(".manga-action")) {
+    const mangaDialog = document.getElementById(manga.dataset.mangaDialog);
+    if (!mangaDialog || typeof mangaDialog.showModal !== "function") continue;
     const trigger = manga.querySelector(".manga-button");
     const preview = manga.querySelector(".manga-preview");
     const previewImage = preview.querySelector("img");
