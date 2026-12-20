@@ -33,7 +33,7 @@ def progress(entries):
     return status, date
 
 
-def document(title, description, route, content, prefix=""):
+def document(title, description, route, content, prefix="", feedback_route="chapters/01.html#feedback"):
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -47,7 +47,7 @@ def document(title, description, route, content, prefix=""):
 <header class="site-header"><div class="shell">
   <a class="brand" href="{prefix or './'}">CPC Textbook</a>
   <nav aria-label="サイト案内"><a href="{prefix}index.html#chapters">章一覧</a>
-    <a href="{prefix}chapters/01.html#feedback">フィードバック</a>
+    <a href="{prefix}{feedback_route}">フィードバック</a>
     <a href="{prefix}index.html#videos">関連動画</a></nav>
 </div></header>
 {content}
@@ -132,10 +132,13 @@ def home(groups, history_data):
             name = escape(item["title"])
             chapter_no = int(id_)
             stage, updated = progress(history(id_, history_data))
-            action = (f'<a class="button primary" href="chapters/{id_}.html" aria-label="第{chapter_no}章をHTMLで読む">HTML</a>'
-                      f'<a class="button" href="pdf/ch{id_}.pdf" aria-label="第{chapter_no}章をPDFで読む">PDF</a>'
-                      + manga_action()
-                      if id_ == "01" else '<span class="pending">公開準備中</span>')
+            if "release" in item:
+                action = (f'<a class="button primary" href="chapters/{id_}.html" aria-label="第{chapter_no}章をHTMLで読む">HTML</a>'
+                          f'<a class="button" href="pdf/ch{id_}.pdf" aria-label="第{chapter_no}章をPDFで読む">PDF</a>')
+                if id_ == "01":
+                    action += manga_action()
+            else:
+                action = '<span class="pending">公開準備中</span>'
             rows.append(f"""<li class="row" id="ch{id_}"><span class="chapter-number">第{chapter_no}章</span>
 <strong class="chapter-title">{name}</strong><span class="metadata"><span>完成度 <strong>{stage}</strong></span><span>最終更新日 <strong>{updated}</strong></span></span>
 <span class="actions">{action}</span></li>""")
@@ -145,7 +148,7 @@ def home(groups, history_data):
 <h1 id="title" lang="en">Collective <span class="accent">Predictive</span> Coding</h1>
 <div class="hero-details"><div><p class="jp-title">集合的予測符号化</p>
 <p class="subtitle">記号創発システムの数理チュートリアル</p></div>
-<div><p>PDFを原本とし、章ごとに公開しています。第1章からお読みいただけます。</p>
+<div><p>PDFを原本とし、章ごとに公開しています。第1〜3章をお読みいただけます。</p>
 <div class="actions"><a class="button primary" href="chapters/01.html">第1章を読む</a>
 <a class="button" href="#chapters">章一覧</a></div></div></div>
 <div class="banner" id="header-slides">{slides}</div>
@@ -160,9 +163,13 @@ def home(groups, history_data):
     return document("CPC Textbook｜集合的予測符号化", "章ごとに読む集合的予測符号化の数理チュートリアル。", "", content)
 
 
-def first_chapter(chapter, entries):
+def chapter_page(chapter, part, entries):
+    id_ = chapter["id"]
+    chapter_name = f"第{int(id_)}章"
     title = chapter["title"]
-    frag = (WEB / "chapters/01-body.html").read_text(encoding="utf-8")
+    release = chapter["release"]
+    start, end = release["pdf_pages"]
+    frag = (WEB / f"chapters/{id_}-body.html").read_text(encoding="utf-8")
     headings = re.findall(r'<h2 id="([^"]+)">(.+?)</h2>', frag, re.S)
     toc = "".join(f'<li><a href="#{escape(id_, quote=True)}">{label}</a></li>' for id_, label in headings)
     stage, updated = progress(entries)
@@ -172,19 +179,19 @@ def first_chapter(chapter, entries):
         for item in entries
     )
     feedback = ISSUES + "?" + urlencode({
-        "title": "[第1章] ",
-        "body": f"対象：第1章「{title}」\n原本の版：{EDITION}\n節・図・式番号またはPDFページ：\n\n指摘・質問：\n"
+        "title": f"[{chapter_name}] ",
+        "body": f"対象：{chapter_name}「{title}」\n原本の版：{EDITION}\n節・図・式番号またはPDFページ：\n\n指摘・質問：\n"
     })
     content = f"""<main class="reader shell">
-<p class="status"><a href="../index.html#chapters">章一覧</a> / 第I部 / 第1章</p>
+<p class="status"><a href="../index.html#ch{id_}">章一覧</a> / {escape(part)} / {chapter_name}</p>
 <h1>{escape(title)}</h1>
-<p lang="en">Symbol Emergence Systems: The Idea</p>
-<div class="edition"><p>原本の版：{EDITION}（原本PDFの37～50ページ）</p>
+<p lang="en">{escape(release["title_en"])}</p>
+<div class="edition"><p>原本の版：{EDITION}（原本PDFの{start}～{end}ページ）</p>
 <p class="metadata">完成度：{stage}　／　原本の最終更新日：{updated}</p>
-<div class="actions"><a class="button primary" href="../pdf/ch01.pdf">章別PDFを読む</a>
+<div class="actions"><a class="button primary" href="../pdf/ch{id_}.pdf">章別PDFを読む</a>
 <a class="button" href="#feedback">フィードバック</a><a class="button" href="#history">変更履歴</a></div></div>
 <details class="toc" open><summary>この章の目次</summary><ol>{toc}</ol></details>
-<article aria-label="第1章 本文">{frag}</article>
+<article aria-label="{chapter_name} 本文">{frag}</article>
 <aside class="reading-tools" aria-label="読書のしおり">
 <span id="save-reading-status" role="status"></span><button type="button" class="button primary" id="save-reading-position">ここまで読んだ</button></aside>
 <section class="section-block" id="feedback"><h2>この章へのフィードバック</h2>
@@ -195,7 +202,8 @@ def first_chapter(chapter, entries):
 <section class="section-block" id="history"><h2>変更履歴</h2>
 {f"<ul>{log}</ul>" if log else "<p>変更履歴はまだありません。</p>"}</section>
 </main>"""
-    return document(f"第1章 {title}｜CPC Textbook", "集合的予測符号化 第1章の公開ドラフト。", "chapters/01.html", content, "../")
+    return document(f"{chapter_name} {title}｜CPC Textbook", f"集合的予測符号化 {chapter_name}の公開ドラフト。",
+                    f"chapters/{id_}.html", content, "../", f"chapters/{id_}.html#feedback")
 
 
 def main():
@@ -213,9 +221,17 @@ def main():
         shutil.copy2(src, OUT / "assets/cpc" / src.name)
     for name in ("banner.jpg", "banner2.jpg", "banner3.jpg", "banner4.jpg"):
         shutil.copy2(WEB.parent / "figures" / name, OUT / "figures" / name)
-    for name in ("ch01.pdf", "ch01-manga.pdf"):
-        shutil.copy2(WEB / "pdf" / name, OUT / "pdf" / name)
-    (OUT / "chapters/01.html").write_text(first_chapter(chapters[0], history("01", history_data)), encoding="utf-8")
+    shutil.copy2(WEB / "pdf/ch01-manga.pdf", OUT / "pdf/ch01-manga.pdf")
+    for group in groups:
+        part = group["title"].split(" ", 1)[0]
+        for chapter in group["chapters"]:
+            if "release" not in chapter:
+                continue
+            id_ = chapter["id"]
+            pdf = f"ch{id_}.pdf"
+            shutil.copy2(WEB / "pdf" / pdf, OUT / "pdf" / pdf)
+            page = chapter_page(chapter, part, history(id_, history_data))
+            (OUT / f"chapters/{id_}.html").write_text(page, encoding="utf-8")
     old.write_text(home(groups, history_data), encoding="utf-8")
 
 

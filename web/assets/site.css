@@ -27,3 +27,8 @@ button{font:inherit;cursor:pointer}[hidden]{display:none!important}.shell{width:
 .manga-dialog{width:min(47rem,calc(100vw - 1rem));max-height:calc(100dvh - 1rem);padding:0;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--navy)}
 .manga-dialog::backdrop{background:#142331bb}.manga-toolbar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:.4rem .75rem;flex-wrap:wrap;padding:.55rem .8rem;background:var(--white);border-bottom:1px solid var(--line)}
 .manga-toolbar h2{font-size:1.02rem;margin:0}.manga-toolbar form{margin:0}.manga-toolbar .button{font-size:.88rem}.manga-page{display:block;width:100%;height:auto}
+.reader .numbered-formula{display:block;padding:.5rem 0}
+.reader .formula-numbers{display:flex;justify-content:flex-end;gap:.5em;color:var(--muted);font-size:.88rem}
+.reader article{overflow-wrap:anywhere}.reader .formula-block{display:block;max-width:100%;overflow-x:auto}
+.reader .formula-inline{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
+.reader blockquote{margin:1.2rem 0;padding:.2rem .9rem;background:var(--pale);border-left:3px solid var(--blue)}

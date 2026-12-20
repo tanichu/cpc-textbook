@@ -4,15 +4,36 @@
     "chapters": [
       {
         "id": "01",
-        "title": "記号創発システムの考え方"
+        "title": "記号創発システムの考え方",
+        "release": {
+          "title_en": "Symbol Emergence Systems: The Idea",
+          "pdf_pages": [
+            37,
+            50
+          ]
+        }
       },
       {
         "id": "02",
-        "title": "確率的生成モデルとベイズ推論への招待"
+        "title": "確率的生成モデルとベイズ推論への招待",
+        "release": {
+          "title_en": "Invitation to Probabilistic Generative Models and Bayesian Inference",
+          "pdf_pages": [
+            51,
+            74
+          ]
+        }
       },
       {
         "id": "03",
-        "title": "集合的予測符号化（CPC）の基本定式化"
+        "title": "集合的予測符号化（CPC）の基本定式化",
+        "release": {
+          "title_en": "Core Formulation of Collective Predictive Coding",
+          "pdf_pages": [
+            75,
+            98
+          ]
+        }
       }
     ]
   },
