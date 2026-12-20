@@ -1,0 +1,1100 @@
+<div id="chap:cpcms">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>一人の研究者が実験で確かめられる自然は、ごく狭い一部にすぎない。予算にも被験者の数にも装置にも限りがあり、同じ現象を見ても研究者ごとに着眼も先入観も違う。それでも人類は、論文を書き、査読を受け、追試を重ねることで、誰か一人の頭の中にはない共有の知識を積み上げてきた。本章はまず、本書がとってきた「作って理解する」構成論的アプローチが科学の中でどのような役割を担うのかを整理する。そのうえで、その視線を科学活動そのものへ向ける。研究者を記号創発システムのエージェント、実験データを各自の私的な観測、仮説を内部表現、論文や確立した理論を集団で共有される記号と読むと、論文の執筆は名付けゲームの発話に、査読や追試は聞き手の受諾判定に、パラダイムの転換は共有知識の分布が一つの山から別の山へ移ることに対応する。この見方が
+Collective Predictive Coding as a Model of
+Science（CPC-MS）である。CPC-MS
+のもとでは、科学の客観性は個々の研究者の公平さからではなく、異なる経験と視点をもつ研究者どうしの相互批判から生まれ、研究者集団の多様性はその条件になる。本章の後半では、AI
+科学者や自動実験という新しいエージェントがこの系に加わるとき、何が改善し何が壊れうるのかを、既発表の議論の範囲で式の上から検討する。</p>
+</blockquote>
+<h2 id="sec:ch18-constructive">18.1　作って理解する――構成論的アプローチの位置づけ</h2>
+<p>本書はここまで、名付けゲームを行うロボット、共同注意を行うエージェント、集合的世界モデルを学習するエージェントを、数式として書き下し、計算機や実機の上で動かしてきた。そこで得られた知見は、人間を観察した結果ではない。人間の認知や言語の一部を再現する人工物を作り、それが動くかどうかを確かめた結果である。第1章で触れたように、筆者らはこの立場を構成論的アプローチと呼んできた。本章の主題である科学のモデル化に入る前に、この方法論が科学の中でどこに位置づくのかを確認しておきたい。</p>
+<h3 id="subsec:ch18-analysis-construction">18.1.1　分析と構成</h3>
+<p>生物学や化学のような実験科学で研究がどう進むかを思い浮かべよう。まず「A
+が B
+を引き起こす」という仮説を立て、それを確かめる実験を行い、得られたデータを統計的に分析し、仮説が支持されれば暫定的に真とみなす。本書では、既存の現象を観察と分析によって説明するこの方法を分析的アプローチと呼ぶ。分析的アプローチは仮説を検証することには長けているが、仮説がどこから来るのかについては多くを語らない。仮説は先行研究から得られることもあれば、研究者のひらめきから生まれることもあり、決まった手続きに従って導かれるわけではない。また分析の最終的な産物は、暫定的に真と判断された命題の集まりであり、曖昧な直観的理解は原則としてそこから除かれる<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<p>これに対して構成論的アプローチは、対象となる現象を再現する人工的なシステムを作り、動かすことで理解しようとする。身体性認知科学を主導したファイファー（Rolf
+Pfeifer）は、この方法を「作ることによる理解」と要約し、自然の知能を理解すること、生物と人工物に共通する知的振る舞いの原理を取り出すこと、知的な人工物そのものを作ること、の三つの目標を結びつけるものとして位置づけた<span
+class="citation" data-cites="Pfeifer1999 PfeiferBongard2006">(Pfeifer
+and Scheier 1999; Pfeifer and Bongard 2006)</span>。浅田稔（Minoru
+Asada）らの認知発達ロボティクスは、仮説の生成、計算機シミュレーション、実エージェントによる検証という循環を、人間の発達を理解するための方法として明示している<span
+class="citation" data-cites="Asada2009">(Asada et al.
+2009)</span>。言語進化の研究では、橋本敬（Takashi
+Hashimoto）が、言語や経済のように人間に関わる現象の研究から抜け落ちがちな主体とその動態を、構成論的な方法によって数理的な科学の対象にできると論じた<span
+class="citation" data-cites="Hashimoto2002">(Hashimoto
+2002)</span>。主観をもつ部分系とその相互作用からなる系を組み立て、その全体を客観的な対象として扱うことで、主観性を客観性の中に埋め込むのである。</p>
+<h3 id="subsec:ch18-three-roles">18.1.2　構成論の三つの役割</h3>
+<p>構成論的アプローチは、科学全体の中で少なくとも三つの役割を担う<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<p>第一は、対象を理解するためのモデルを与えることである。分析によって積み上がるのは形式知としての命題であるが、命題をいくら並べても、系の部分がどう噛み合い、なぜそのように振る舞うのかという全体の理解は得られない。動くモデルは、構造の妥当性（対象の構造を適切に表しているか）、振る舞いの妥当性（対象の振る舞いを再現できるか）、内的な整合性（論理構造に矛盾がないか）という三つの基準のもとで、こうした理解を支える。</p>
+<p>第二は、実験のための仮説を示唆することである。動く計算モデルを作るには、あるプロセスやパラメータが特定の形をとっていなければならないことがある。そのとき私たちは、人間にもそれに対応する過程や量があるのか、個人差や発達段階によってどう変わるのか、と問うことができる。第8章で見た共同注意名付けゲームの人間実験<span
+class="citation" data-cites="Okumura2023">(Okumura et al.
+2023)</span>は、MHNG
+の受諾確率というモデルの量を人間の行動データに対応づけた例である。</p>
+<p>第三は、不可能性の主張を反証すること、すなわち可能性を示すことである。「X
+はつねに不可能である」という全称命題を反証するには、反例を一つ作れば足りる。フォン・ノイマン（John
+von
+Neumann）の自己増殖オートマトンは「自己複製は生命にしかできない」という思い込みを<span
+class="citation" data-cites="vonNeumann1966">(Neumann
+1966)</span>、受動歩行機械は「二足歩行には知的な制御器が必要である」という思い込みを<span
+class="citation" data-cites="McGeer1990">(McGeer
+1990)</span>、それぞれ反例によって崩した。マルチモーダルな感覚から自ら物体の概念を形成するロボットは、「ロボットは自分で概念を獲得できない」という命題の最も強い形を反証している。</p>
+<p>つまり構成論は、分析的アプローチが苦手とする仮説の生成と可能性の証明を補う方法である。前者が仮説を検証し、後者が仮説の候補とその成立条件を作り出す。</p>
+<h3 id="subsec:ch18-four-levels">18.1.3　モデルの四つの段階と反証可能性</h3>
+<p>構成論が作るモデルにも質の違いがある。哲学者のワイスバーグ（Michael
+Weisberg）は、現代科学で使われるモデルを、物理的な人工物による具体的モデル、方程式による数学的モデル、アルゴリズムを核とする計算モデルの三つに分類した<span
+class="citation" data-cites="Weisberg2013">(Weisberg
+2013)</span>。記号創発ロボティクスのモデルは、実機として動く点で具体的モデルであり、状態空間と更新則をもつ点で数学的モデルであり、学習と推論を手続きとして実行する点で計算モデルでもある。</p>
+<p>認知の説明という観点からは、モデルを言語、図式、シミュレーション、ロボットの四つの段階に並べることもできる<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。言葉による説明や図式は、理解の枠組みとして役に立つが、解釈の自由度が大きく、何が観察されれば誤りと判定されるのかがはっきりしない。数式で書かれ計算機で実行できるシミュレーションは、条件を指定すれば結果が定まるので、反証の対象になる。ただし環境を設計者自身が用意する以上、設計者の都合のよい単純化が本質的な困難を消してしまうおそれが残る。実世界で動くロボットは、環境を設計者が好きに決められないぶん、より厳しい反証の機会にさらされる。ポパー（Karl
+R. Popper）が科学の条件として挙げた反証可能性<span class="citation"
+data-cites="Popper1959">(Popper
+1959)</span>を、段階を上るごとに強めていく並びである。</p>
+<p>ここで一つ注意しておきたい。ロボットが言語を獲得できたからといって、人間も同じ仕方で言語を獲得していると主張できるわけではない。ロボットが示すのは人間の認知の候補となるモデルであり、それが人間の説明として妥当かどうかは、モデルから導いた仮説を人間の実験で確かめて初めて評価される。構成論と分析は、この往復の中で組み合わされる。</p>
+<h3 id="subsec:ch18-turn-to-science">18.1.4　構成論の視線を科学そのものへ</h3>
+<p>ここまでの整理には、一つの前提が隠れている。構成論のモデルも、分析による検証も、最後には論文として書かれ、他の研究者に読まれ、批判され、受け入れられるか退けられるかして、科学の共有財産になる。モデルを作るのは一人の研究者や一つの研究室であっても、それが知識になるかどうかを決めるのは研究者の集団である。では、この集団としての科学の営みそのものを、構成論的にモデル化することはできないだろうか。</p>
+<p>科学哲学、科学技術社会論、そして計量的に科学を分析する science of
+science は、それぞれの方法で科学という営みを理解しようとしてきた<span
+class="citation"
+data-cites="Kuhn1962 Popper1959 Fortunato2018SciSci">(Kuhn 1962; Popper
+1959; <span class="nocase">Fortunato et al.</span>
+2018)</span>。しかし、実験、仮説形成、論文執筆、査読、パラダイムの転換までを一つの計算可能な枠組みで扱うモデルは、まだ得られていない。AI
+技術の研究現場への浸透<span class="citation"
+data-cites="Wang2023AIScience">(<span class="nocase">Wang et al.</span>
+2023)</span>や、追試で結果が再現されないという再現性の問題<span
+class="citation" data-cites="Baker2016Reproducibility">(Baker
+2016)</span>を前にして、科学を全体として理解する枠組みの必要は増している。筆者らはこの問いを、集合的予測符号化の生成モデルで扱った<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。次節からその内容を見ていく。</p>
+<h2 id="sec:ch18-science-as-ses">18.2　科学という記号創発システム</h2>
+<p>言語は、集団が世界についての経験を共有するために作り上げた外部表現の体系であった。科学的知識もまた、社会で共有される代表的な記号の体系である。違いは、科学的知識が予測の精度を明示的な基準として評価され、論文という形で明示的に書かれ、査読という制度を通って共有される点にある。この類似と相違を、具体的な場面から確かめよう。</p>
+<blockquote>
+<p><strong>具体例：薬Xは疾患Yに効くか</strong></p>
+<p>CPC-MS の原論文は、ある薬 X が疾患 Y
+に薬理効果をもつかを確かめる場面を例にとっている<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。ある研究チームが臨床試験を計画し、薬を投与し、症状の改善やバイオマーカーの変化を記録する。倫理的な制約、装置の制約、集められる患者の数の制約があるため、どのチームも可能な実験のごく一部しか行えず、得られるのは部分的な観測である。</p>
+<p>チームはデータを統計的に分析し、薬 X
+に効果があるか、どの程度の大きさかについての仮説を更新する。その際、分野でそれまでに知られていた知見が、どの仮説をもっともらしいと見るかに影響する。仮説が支持されれば、チームはそれを論文に書いて投稿する。論文を受け取った査読者は、自分の知識と経験に照らして、実験計画は適切か、統計分析は正しいか、結論は妥当かを判断し、採否を決める。採択された論文は分野の知識の一部となり、別の研究チームはそれを踏まえて、異なる患者集団での効果や作用機序を調べる次の実験を計画する。</p>
+<p>この一連の流れの中で、どの研究者も薬 X
+について世界のすべてを見ているわけではない。誰の頭の中の仮説も、それだけでは分野の知識にならない。それでも分野としての理解は少しずつ前に進む。</p>
+</blockquote>
+<h3 id="subsec:ch18-external-representation">18.2.1　科学的知識は外部表現である</h3>
+<p>例の中で、研究チームの頭の中にある仮説と、採択された論文とは、性格の異なるものである。仮説は研究者本人の思考、洞察、直観を含み、言葉にしにくい暗黙知の部分も多い<span
+class="citation" data-cites="Polanyi1966">(Polanyi
+1966)</span>。これに対して論文は、誰が読んでも解釈できるように明示的に書かれた知識である。物理法則の方程式、化合物の構造式、社会システムについての記述的な理論は、いずれもこの明示的な層に属する。</p>
+<p>予測符号化や自由エネルギー原理の言葉では、ロボットや AI
+エージェントは、入ってくる感覚情報を予測し行動を導くための内部モデルを作り、更新し続ける。科学が評価される基準は一つではないが、予測の力はその中心にある基準の一つである<span
+class="citation" data-cites="Kuhn1962 Popper1959">(Kuhn 1962; Popper
+1959)</span>。ニュートンの運動方程式は、対象の軌道を生み出す生成過程を記述している。この意味で、社会に蓄積された科学的知識は、世界の現象を予測する力を高める外部のモデル、すなわち研究者が共有し集団で磨き上げる明示的な世界モデルの外部表現とみなせる<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<p>つまり、言語が個体の感覚運動経験を集団で符号化する外部表現であったのと同じ意味で、科学的知識は研究者たちの実験経験を集団で符号化する外部表現である。違うのは、科学が予測という目的をはっきり掲げ、外部表現を作るための専用の手続き（論文と査読）を制度として整えている点である。</p>
+<h3 id="subsec:ch18-generative-model">18.2.2　CPC-MS の生成モデル</h3>
+<p>この対応を、第3章の基本生成モデルに書き込もう。研究者（または研究チーム）に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">k = 1, \ldots, K</annotation></semantics></math></span>、研究の対象となる現象に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">d = 1, \ldots, D</annotation></semantics></math></span>
+と番号を振る。研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+について得た実験データを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>、それにもとづいて研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が抱く仮説や洞察を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>、対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+について学術コミュニティが共有する論文や理論を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+とする。さらに、研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+がそれまでに学習してきた内部モデル、つまり専門知識や着眼の癖や偏りをまとめたパラメータを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+とする<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>。</p>
+<blockquote>
+<p><strong>定義：CPC-MS の生成モデル</strong></p>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人の研究者が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></span>
+個の対象を研究する科学共同体について、共有される大域的な科学表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mn>1</mn><mo>:</mo><mi>D</mi></mrow></msub><annotation encoding="application/x-tex">w_{1:D}</annotation></semantics></math></span>、研究者ごとの仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>、実験データ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>
+の同時分布が次のように因子分解されるとき、この共同体を集合的予測符号化として記述する枠組みを
+<strong>Collective Predictive Coding as a Model of
+Science</strong>（CPC-MS）と呼ぶ<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al. 2025)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mrow><mn>1</mn><mo>:</mo><mi>D</mi></mrow></msub><mo>,</mo><mi>z</mi><mo>,</mo><mi>x</mi><mo>∣</mo><msub><mi>θ</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow><mi>D</mi></munderover><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(w_{1:D}, z, x \mid \theta_{1:K})
+  = \prod_{d=1}^{D} \Bigl[\, p(w_d) \prod_{k=1}^{K} p(z_{k,d} \mid w_d, \theta_k)\,p(x_{k,d} \mid z_{k,d}, \theta_k) \Bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-cpcms-generative">(18.1)</span></span></span> CPC-MS
+は、科学の理想的な合意を、全研究者の実験データが与えられたときの集合事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w_d \mid x_{1:K,d})</annotation></semantics></math></span>
+と同一視し、論文の執筆と査読からなる科学的コミュニケーションを、この分布を分散的に推論する手続きとみなす。</p>
+</blockquote>
+<p>式<a href="#eq:ch18-cpcms-generative">(18.1)</a>は、対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+ごとに見れば第3章の式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>そのものである。異なるのは記号の読み方だけである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_{k,d} \mid z_{k,d}, \theta_k)</annotation></semantics></math></span>
+は、研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の仮説がその人の実験データをどれだけうまく予測するかを表す。原論文は、仮説の検証をこの尤度の評価として読み、科学者は観測データの尤度を高める仮説を探すと述べている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{k,d} \mid w_d, \theta_k)</annotation></semantics></math></span>
+は、分野で確立した知識
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+が個々の研究者の仮説を上から方向づける事前分布であり、先の例でいえば、それまでの知見がどの仮説をもっともらしく見せるかを表す。研究者が新しいデータを得て仮説を改めるとき、その更新は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{k,d} \mid w_d, \theta_k)\,p(x_{k,d} \mid z_{k,d}, \theta_k)</annotation></semantics></math></span>
+に比例する事後分布、つまり分野の知識による制約と自分のデータによる制約の積として行われる。</p>
+<p>第3章の集合事後分布を対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+について書けば、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    P(w_d \mid x_{1:K,d}) &amp;\propto p(w_d) \prod_{k=1}^{K} p(x_{k,d} \mid w_d, \theta_k), \\
+    p(x_{k,d} \mid w_d, \theta_k) &amp;= \int p(x_{k,d} \mid z_{k,d}, \theta_k)\,p(z_{k,d} \mid w_d, \theta_k)\,\mathrm{d}z_{k,d}
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-collective-posterior">(18.2)</span></span></span> となる（式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>）。この式は、対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+についての共有知識の理想が、各研究者が自分の実験から得た証拠の積で決まることを述べている。誰か一人の研究者の実験結果と決定的に矛盾する理論は、他の全員のデータと整合していても、積の中の一つの因子がほぼ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+になることで退けられる。各研究者の仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>
+は自分の積分の中で消えているので、この分布を書くために、他の研究者の頭の中を覗く必要はない。</p>
+<p>ただし原論文は、この枠組みが研究者を客観的な「真理」へ導く手続きを与えるとは主張していない<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。CPC-MS
+が与えるのは、部分的な観測能力しかもたないエージェントたちの証拠を集約する仕組みとして科学的コミュニケーションを理解し、正当化し、改善するための見取り図である。</p>
+<h3 id="subsec:ch18-correspondence">18.2.3　科学活動と CPC の対応</h3>
+<p>以上の対応を表<a href="#tab:ch18-correspondence">18.1</a>にまとめ、図<a href="#fig:ch18-cpcms-map">18.1</a>に描いた。表の左の列は第3章以来の記号、中央の列は科学活動での読み、右の列は第7章の名付けゲームでの読みである。</p>
+<div id="tab:ch18-correspondence">
+<table>
+<caption>表18.1　CPC の記号と科学活動・言語創発の対応。原論文の表1<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>を、本書の記法と本章で扱う手続き（提案・受諾判定・モード間遷移）を加えて書き直した。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>記号・操作</strong></th>
+<th style="text-align: left;"><strong>科学活動（CPC-MS）</strong></th>
+<th style="text-align: left;"><strong>言語創発（MHNG）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span></td>
+<td style="text-align: left;">研究者、研究チーム</td>
+<td style="text-align: left;">エージェント（話し手・聞き手）</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span></td>
+<td style="text-align: left;">研究の対象となる現象</td>
+<td style="text-align: left;">名付けの対象</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span></td>
+<td style="text-align: left;">実験結果、野外観測、測定値</td>
+<td style="text-align: left;">視覚・聴覚・触覚などの感覚経験</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span></td>
+<td style="text-align: left;">仮説、洞察、メンタルモデル、直観</td>
+<td style="text-align: left;">概念、心的イメージ、知覚状態</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span></td>
+<td style="text-align: left;">論文、確立した理論、合意されたモデル</td>
+<td style="text-align: left;">語、文、記号</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;">研究者の専門知識・偏り・学習済みの内部モデル</td>
+<td style="text-align: left;">エージェントの学習済みパラメータ</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>k</mi></msub><annotation encoding="application/x-tex">a_k</annotation></semantics></math></span></td>
+<td style="text-align: left;">実験の設計と実施</td>
+<td style="text-align: left;">対象への働きかけ</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(z_{k,d} \mid x_{k,d})</annotation></semantics></math></span>
+の推論</td>
+<td style="text-align: left;">仮説の形成と改訂、データ分析</td>
+<td style="text-align: left;">カテゴリ形成、概念形成</td>
+</tr>
+<tr>
+<td style="text-align: left;">提案
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo>∼</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w_d^\star \sim P(w_d \mid z_{k,d})</annotation></semantics></math></span></td>
+<td style="text-align: left;">論文執筆（知識の外在化）</td>
+<td style="text-align: left;">発話</td>
+</tr>
+<tr>
+<td style="text-align: left;">受諾判定</td>
+<td style="text-align: left;">査読、追試、口頭での議論</td>
+<td style="text-align: left;">聞き手による受け入れ・拒否</td>
+</tr>
+<tr>
+<td style="text-align: left;">受諾された
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+の系列</td>
+<td style="text-align: left;">学術コミュニティの知識の更新</td>
+<td style="text-align: left;">共有語彙の形成</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w_d \mid x_{1:K,d})</annotation></semantics></math></span></td>
+<td style="text-align: left;">理想的な科学的合意</td>
+<td style="text-align: left;">集合事後分布</td>
+</tr>
+<tr>
+<td style="text-align: left;">一つのモード内の更新</td>
+<td style="text-align: left;">通常科学</td>
+<td style="text-align: left;">語彙の安定した使用</td>
+</tr>
+<tr>
+<td style="text-align: left;">モード間の遷移</td>
+<td style="text-align: left;">パラダイム転換</td>
+<td style="text-align: left;">語彙体系の大きな組み替え</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure id="fig:ch18-cpcms-map" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch18-cpcms-map.png" alt="" />
+<figcaption>図18.1　科学活動と CPC の対応。研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+と研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+は、研究対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+の異なる一部を実験で観測し（波線）、それぞれの専門知識
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+のもとで仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>
+を形成する（破線）。研究者のあいだには作動的閉鎖の壁（縦の点線）があり、互いの仮説を直接参照できない。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+は仮説を論文として外在化して投稿し（一点鎖線、MHNG
+の発話＝提案）、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+は自分の仮説に照らした尤度比で採否を決める（MHNG
+の受諾判定）。点線の枠は、AI
+科学者や自動実験系が新しいエージェントとして同じ構造に加わる様子を表す。上段の共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+の分布が一つの山の内側で動く局面が通常科学に、山から山へ移る局面がパラダイム転換に対応する。</figcaption>
+</figure>
+<h2 id="sec:ch18-peer-review">18.3　論文執筆は提案、査読は受諾判定</h2>
+<p>表の中で最も強い主張は、査読を
+Metropolis–Hastings法の受諾判定と読む行である。査読は普通、論文の質を保証するための関門として説明される。CPC-MS
+は、この関門が同時に、共同体全体で一つの事後分布からサンプルを引くための計算の一部になっていると見る。この主張が何を意味し、どこまで言えるのかを、第7章の結果を使って確かめよう。</p>
+<h3 id="subsec:ch18-five-steps">18.3.1　科学的コミュニケーションの五つの段階</h3>
+<p>原論文は、二人の研究者による科学的コミュニケーションを次の五つの段階として描き、これが多人数に拡張できると述べている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<ol>
+<li><p>実験と測定。各研究者が対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+について実験を行い、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>
+を得る。世界へのアクセスが限られているため、可能な実験の一部しか行えない。</p></li>
+<li><p>仮説の検証と改訂。観測にもとづいて、各研究者が推論
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(z_{k,d} \mid x_{k,d})</annotation></semantics></math></span>
+によって仮説を改める。</p></li>
+<li><p>科学的表現の外在化。研究者は、主に論文を書くことで仮説を明示的な知識として共同体に伝える。これは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w_d \mid z_{k,d})</annotation></semantics></math></span>
+からのサンプリングとしてモデル化される。</p></li>
+<li><p>科学的表現の判定。投稿された論文
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+を、他の研究者が自分の仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><msup><mi>k</mi><mo>′</mo></msup><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k&#39;,d}</annotation></semantics></math></span>
+に照らして評価し、採否を決める。</p></li>
+<li><p>反復。更新された合意にもとづいて新しい実験が計画され、第1段階に戻る。</p></li>
+</ol>
+<p>第3段階と第4段階を組にしたものが、第7章の
+MH通信の一往復にあたる。論文を書く研究者が話し手、査読する研究者が聞き手である。</p>
+<h3 id="subsec:ch18-acceptance">18.3.2　査読の受諾確率</h3>
+<p>二人の研究者、著者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+と査読者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+を考える。対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+についての共有表現の標的分布は、式<a href="#eq:ch18-collective-posterior">(18.2)</a>で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K = 2</annotation></semantics></math></span>
+とした
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w_d \mid x_{A,d}, x_{R,d})</annotation></semantics></math></span>
+である。以下、各研究者の局所周辺尤度を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>=</mo><mi>w</mi><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_k(w) \coloneqq p(x_{k,d} \mid w_d = w, \theta_k)</annotation></semantics></math></span>
+と略記する。著者は自分のデータだけから得た局所事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w_d \mid x_{A,d}) \propto p(w_d)\,\ell_A(w_d)</annotation></semantics></math></span>
+に従って新しい理論
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><annotation encoding="application/x-tex">w_d^\star</annotation></semantics></math></span>
+を書き、投稿する。現在、分野で受け入れられている理論を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+とする。</p>
+<blockquote>
+<p><strong>導出：著者が提案し査読者が判定するときの受諾確率</strong></p>
+<p><span>【第1歩：MH法の受諾確率を書く】</span> 第2章のMH法で、標的を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi(w) = P(w \mid x_{A,d}, x_{R,d})</annotation></semantics></math></span>、提案分布を現在の状態によらない
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(w^\star \mid w) = P(w^\star \mid x_{A,d})</annotation></semantics></math></span>
+とすると、受諾確率は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>→</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \alpha(w_d \to w_d^\star)
+  = \min\!\left(1,\; \frac{\pi(w_d^\star)\,Q(w_d \mid w_d^\star)}{\pi(w_d)\,Q(w_d^\star \mid w_d)}\right)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-mh-start">(18.3)</span></span></span> である。</p>
+<p><span>【第2歩：標的と提案を代入する】</span> 提案分布は現在の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+によらないので、以下
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(w^\star \mid w)</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(w^\star)</annotation></semantics></math></span>
+と書く。標的の正規化定数を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>d</mi></msub><annotation encoding="application/x-tex">Z_d</annotation></semantics></math></span>、著者の局所事後分布の正規化定数を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>A</mi></msub><annotation encoding="application/x-tex">Z_A</annotation></semantics></math></span>
+と書くと、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>Z</mi><mi>d</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>Z</mi><mi>A</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \pi(w) = \frac{p(w)\,\ell_A(w)\,\ell_R(w)}{Z_d},
+  \qquad
+  Q(w) = \frac{p(w)\,\ell_A(w)}{Z_A}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-mh-substitute">(18.4)</span></span></span>
+であるから、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">min</mi><annotation encoding="application/x-tex">\min</annotation></semantics></math></span>
+の中の比は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mstyle displaystyle="true"><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>Z</mi><mi>d</mi></msub></mfrac></mstyle><mo>⋅</mo><mstyle displaystyle="true"><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>Z</mi><mi>A</mi></msub></mfrac></mstyle></mrow><mrow><mstyle displaystyle="true"><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>Z</mi><mi>d</mi></msub></mfrac></mstyle><mo>⋅</mo><mstyle displaystyle="true"><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>Z</mi><mi>A</mi></msub></mfrac></mstyle></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\pi(w_d^\star)\,Q(w_d)}{\pi(w_d)\,Q(w_d^\star)}
+  = \frac{\dfrac{p(w_d^\star)\,\ell_A(w_d^\star)\,\ell_R(w_d^\star)}{Z_d}\cdot\dfrac{p(w_d)\,\ell_A(w_d)}{Z_A}}
+         {\dfrac{p(w_d)\,\ell_A(w_d)\,\ell_R(w_d)}{Z_d}\cdot\dfrac{p(w_d^\star)\,\ell_A(w_d^\star)}{Z_A}}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-mh-ratio">(18.5)</span></span></span> となる。</p>
+<p><span>【第3歩：約分する】</span> 分子と分母に共通する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>Z</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">1/Z_d</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>Z</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">1/Z_A</annotation></semantics></math></span>
+を約分し、続いて分子と分母に一つずつ現れる
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w_d^\star)\,\ell_A(w_d^\star)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w_d)\,\ell_A(w_d)</annotation></semantics></math></span>
+を約分すると（いずれも正とする）、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>ℓ</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>ℓ</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\pi(w_d^\star)\,Q(w_d)}{\pi(w_d)\,Q(w_d^\star)} = \frac{\ell_R(w_d^\star)}{\ell_R(w_d)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-mh-cancel">(18.6)</span></span></span>
+が残る。著者の事前知識と著者のデータに由来する因子は、すべて消えている。</p>
+</blockquote>
+<p>この結果は第7章の命題と同じものである。科学の文脈に置き直してまとめておこう。</p>
+<blockquote>
+<p><strong>命題：査読の受諾確率は査読者の尤度比で決まる</strong></p>
+<p>著者が自分の局所事後分布から理論を提案するとき、共同体の集合事後分布を標的とする受諾確率は、査読者自身の証拠のもとで、新しい理論と現在の理論がどれだけ観測を説明するかの比だけで決まる。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>→</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo>,</mo><msub><mi>θ</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \alpha(w_d \to w_d^\star)
+  = \min\!\left(1,\; \frac{p(x_{R,d} \mid w_d^\star, \theta_R)}{p(x_{R,d} \mid w_d, \theta_R)}\right)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-acceptance">(18.7)</span></span></span>
+棄却時には現在の理論を保持し、手番ごとに状態を記録する。この系列は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w_d \mid x_{A,d}, x_{R,d})</annotation></semantics></math></span>
+を定常分布とするマルコフ連鎖になる。査読者は著者のデータも著者の頭の中も見ずに判定でき、第7章の収束条件を満たすと、二人分の証拠を統合した分布からのサンプリングになる。受諾が起きた回だけを抜き出した系列には、同じ定常分布は一般に成り立たない。</p>
+</blockquote>
+<p>査読者は、自分のデータと知識に照らして、新しい理論が現在の理論より自分の経験をよく説明するなら必ず採択し、説明が劣るなら劣る度合いに応じた確率でだけ採択する。第7章と同様に、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{R,d}</annotation></semantics></math></span>
+の代わりに査読者の仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{R,d}</annotation></semantics></math></span>
+を条件とする形、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo>,</mo><msub><mi>θ</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(1, p(z_{R,d} \mid w_d^\star, \theta_R)/p(z_{R,d} \mid w_d, \theta_R))</annotation></semantics></math></span>
+でも同じ構造が成り立つ。原論文は、査読者が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{R,d} \mid w_d)</annotation></semantics></math></span>
+にもとづいて採否を決めるとき、モデルにおける現在の共有理論の分布は著者一人の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w_d \mid z_{A,d})</annotation></semantics></math></span>
+ではなく
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>z</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w_d \mid z_{A,d}, z_{R,d})</annotation></semantics></math></span>
+を近似し、査読者の知識がこの判定を通じて分布に統合されると述べている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<p>原論文は脚注で、査読には二通りの読み方があることも指摘している<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。一つは、著者と査読者が異なるデータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>≠</mo><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">x_{A,d} \neq x_{R,d}</annotation></semantics></math></span>
+をもち、査読者が自分のデータから得た仮説で著者の論文を判定する読み方である。この場合、二人のデータの分布が大きく異なると、正当な論文でも受諾率が不当に低くなりうる。もう一つは、データが公開されていて二人が同じデータを共有する読み方である。この場合、査読者が判定に持ち込むのはデータではなく、パラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>R</mi></msub><annotation encoding="application/x-tex">\theta_R</annotation></semantics></math></span>
+に蓄えられた査読者自身の知識であり、データ分布の違いには左右されない。</p>
+<p>つまり査読は、論文の欠陥を取り除く関門であると同時に、著者が持ち込んだ証拠と査読者が持ち込んだ証拠や知識とを、誰も相手の頭の中を見ないまま一つの分布に掛け合わせる計算の一段でもある。</p>
+<h3 id="subsec:ch18-replication">18.3.3　追試と多人数の判定</h3>
+<p>現実の科学では、一つの論文を一人だけが判定するわけではない。複数の査読者が意見を述べ、採択後には別のチームが同じ対象について独立に実験を行う。原論文は、反復の段階で別の研究チーム
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mo>′</mo></msup><annotation encoding="application/x-tex">k&#39;</annotation></semantics></math></span>
+が同じ対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+について新しい実験を計画する場面を描き、個々の研究者の偏りが査読や実験結果の追試を含む批判的な対話の中で修正されると述べている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<p>追試を行う研究者は、自分の新しいデータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><msup><mi>k</mi><mo>′</mo></msup><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k&#39;,d}</annotation></semantics></math></span>
+をもって、受け入れられている理論を判定し直す聞き手である。第8章で見たように、MHNG
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人に広げるとき、一人の話し手の提案を全員が同時に判定するなら、各聞き手の尤度比
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>j</mi></msub><annotation encoding="application/x-tex">r_j</annotation></semantics></math></span>
+の積
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>j</mi></msub><msub><mi>r</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\prod_j r_j</annotation></semantics></math></span>
+で受諾を決める集計者が必要になる。これに対して再帰的 MHNG
+は、少人数の部分集団の合意を次の一人への提案として渡すことで、一対一の判定を連ねたまま
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人の集合事後分布を標的にした<span class="citation"
+data-cites="Inukai2023">(Inukai et al.
+2023)</span>。一つの論文が査読を経て採択され、その後に別のチームの追試を経て定着していく過程は、この一対一の判定の連なりに似た構造をもつ。ただし、現実の査読や追試がこの再帰の手続きを厳密になぞっているわけではない。ここで言えるのは、判定に加わる人が増え、その人たちが独立なデータや知識をもっているほど、受け入れられた理論の分布に掛け合わされる証拠の因子が増える、という構造上の対応までである。</p>
+<h3 id="subsec:ch18-lenient-strict">18.3.4　審査が甘すぎるとき、厳しすぎるとき</h3>
+<p>受諾確率<a href="#eq:ch18-acceptance">(18.7)</a>の意味は、それと異なる判定規則と比べるとはっきりする。</p>
+<p>第一に、査読者がどんな論文でも採択する場合を考える。第7章で確かめたとおり、受諾確率を常に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+にすると、話し手の手番の直後の語は直前の語と無関係にその話し手の局所事後分布に従い、役割を交替しながら続けた語の頻度は二人の局所事後分布の平均になる。科学に置き直せば、査読が形だけのものになった共同体の知識は、研究者ごとの局所的な結論を混ぜ合わせたものになる。積ではなく和であるため、誰か一人のデータと決定的に矛盾する理論でも、他の誰かがそれを支持していれば一定の割合で残り続ける。</p>
+<p>第二に、査読者がどんな論文も退ける場合を考える。このとき連鎖は現在の理論
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+から一歩も動かない。共同体の知識は、新しい証拠が何をもたらしても更新されない。</p>
+<p>式<a href="#eq:ch18-acceptance">(18.7)</a>は、この二つの極端のあいだで、査読者自身の証拠にもとづく尤度比という特定の強さで採否を決める規則である。そしてこの強さのときに限って、受け入れられた理論の系列が二人の証拠の積を定常分布にもつ。つまり、査読の厳しさには「ちょうどよい」水準があり、それは査読者の個人的な好みではなく、査読者が持ち込む証拠の重みで決まる。</p>
+<h2 id="sec:ch18-aif">18.4　能動的推論としての CPC-MS</h2>
+<p>ここまでは、研究者が受け身にデータを受け取る場面を考えてきた。しかし研究者は、どの実験をするかを選ぶ。どの対象を研究するか、どの仮説を試すかという選択も、科学の重要な一部である。原論文は、CPC-MS
+を能動的推論の枠組みでも書き下し、科学共同体全体を、自由エネルギーを最小化する一つの認知システムとして捉えている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<h3 id="subsec:ch18-three-terms">18.4.1　行為を含む生成モデルと三項分解</h3>
+<p>研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の実験行為の系列を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>k</mi></msub><annotation encoding="application/x-tex">a_k</annotation></semantics></math></span>
+とし、行為を含めた生成モデルと推論モデルを次のように置く<a href="#fn2"
+class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a>。ここで対象の添字
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+は省略し、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub></mrow><annotation encoding="application/x-tex">z = z_{1:K}</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub></mrow><annotation encoding="application/x-tex">x = x_{1:K}</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub></mrow><annotation encoding="application/x-tex">a = a_{1:K}</annotation></semantics></math></span>
+と書く。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>z</mi><mo>,</mo><mi>x</mi><mo>∣</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    p(w, z, x \mid a) &amp;= p(w) \prod_{k=1}^{K} p(z_k \mid w, a_k)\,p(x_k \mid z_k, a_k), \\
+    q(w, z \mid x, a) &amp;= q(w \mid z_{1:K}) \prod_{k=1}^{K} q(z_k \mid x_k, a_k)
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-aif-model">(18.8)</span></span></span> 推論モデルの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_k \mid x_k, a_k)</annotation></semantics></math></span>
+は研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+個人の表現学習、すなわち仮説の形成にあたり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{1:K})</annotation></semantics></math></span>
+は集団の言語ゲーム、すなわち論文と査読によって推定される部分である。</p>
+<p>第11章で導いた三項分解は、行為を条件に加えてもそのまま成り立つ。変分自由エネルギーは
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="script">ℱ</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">集団レベルの正則化</mtext></munder><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の予測誤差</mtext></munder></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体レベルの正則化</mtext></munder></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \mathcal{F}
+    &amp;= \underbrace{\mathbb{E}_{q}\Bigl[D_{\mathrm{KL}}\bigl(q(w \mid z_{1:K}) \parallel p(w)\bigr)\Bigr]}_{\text{集団レベルの正則化}}
+     + \sum_{k=1}^{K}\underbrace{\mathbb{E}_{q}\bigl[-\log p(x_k \mid z_k, a_k)\bigr]}_{\text{個体の予測誤差}} \\
+    &amp;\qquad + \sum_{k=1}^{K}\underbrace{\mathbb{E}_{q}\!\left[\log\frac{q(z_k \mid x_k, a_k)}{p(z_k \mid w, a_k)}\right]}_{\text{個体レベルの正則化}}
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-three-terms">(18.9)</span></span></span> と分かれる<a href="#fn3"
+class="footnote-ref" id="fnref3"
+role="doc-noteref"><sup>3</sup></a>。</p>
+<p>各項は科学の言葉で読める<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。個体の予測誤差（individual prediction
+error）は、各研究者の仮説が自分の観測をどれだけ予測できるかを表し、理論や仮説を予測の良さで評価するという生成科学の立場に対応する。個体レベルの正則化（individual
+regularization）は、分野の明示的な知識
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から推論される仮説と、自分の観測から推論される仮説がどれだけ整合しているかを表し、トップダウンの情報とボトムアップの情報の相互作用を担う。ここまでの二項は、個体の予測符号化や自由エネルギー原理にも現れる。</p>
+<p>三つ目の集団レベルの正則化（collective regularization）は CPC
+に固有の項であり、言語や科学的知識という外部表現の体系がこの項から生じる。この項は全研究者の仮説から推論される
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+ができるだけ整合していることを求めるが、個体の項と違って研究者ごとの和には分解できない。そして
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+も
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+も環境から与えられるものではなく、人々が作り出すものである。そのため、社会的な合意を満たす限り、ある仮説を表す外部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+には自由度が残る。原論文はこれを記号論が記号の本性とみなしてきた恣意性に対応づけ、科学理論が意味的にも構造的にも柔軟な記号の体系であることが、集団を世界に適応する予測者にしていると論じている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。同じ現象を説明する理論が異なる数学的形式や概念の組で書けることは、この自由度の現れと読める。</p>
+<h3 id="subsec:ch18-efe">18.4.2　期待自由エネルギーと研究テーマの選択</h3>
+<p>科学の進歩は探索的である。研究者は好奇心のような内発的な動機と、研究資金のような外発的な動機の両方に動かされて対象を選ぶ。CPC-MS
+では、将来の行為
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>a</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{a}</annotation></semantics></math></span>
+のもとで予測される観測についての期待自由エネルギーを、式<a href="#eq:ch18-three-terms">(18.9)</a>の三項の期待値として定義する<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo>,</mo><mover><mi>z</mi><mo accent="true">̃</mo></mover><mo>,</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>∣</mo><mover><mi>a</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mover><mi mathvariant="script">ℱ</mi><mo accent="true">̃</mo></mover><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>=</mo><munder><munder><mrow><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mover><mi mathvariant="script">𝒞</mi><mo accent="true">̃</mo></mover><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">集団の認識的価値</mtext></munder><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><munder><mrow><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><msub><mover><mi mathvariant="script">ℰ</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の実用的価値</mtext></munder><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><munder><mrow><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><msub><mover><mi mathvariant="script">ℛ</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の認識的価値</mtext></munder></mrow><annotation encoding="application/x-tex">\begin{equation}
+  G(\tilde{a})
+  = \mathbb{E}_{q(\tilde{w}, \tilde{z}, \tilde{x} \mid \tilde{a})}\bigl[\tilde{\mathcal{F}}\bigr]
+  = \underbrace{\mathbb{E}\bigl[\tilde{\mathcal{C}}\bigr]}_{\text{集団の認識的価値}}
+  + \sum_{k=1}^{K}\underbrace{\mathbb{E}\bigl[\tilde{\mathcal{E}}_k\bigr]}_{\text{個体の実用的価値}}
+  + \sum_{k=1}^{K}\underbrace{\mathbb{E}\bigl[\tilde{\mathcal{R}}_k\bigr]}_{\text{個体の認識的価値}}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-efe">(18.10)</span></span></span> ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi mathvariant="script">𝒞</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{\mathcal{C}}</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi mathvariant="script">ℰ</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><annotation encoding="application/x-tex">\tilde{\mathcal{E}}_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi mathvariant="script">ℛ</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><annotation encoding="application/x-tex">\tilde{\mathcal{R}}_k</annotation></semantics></math></span>
+は、式<a href="#eq:ch18-three-terms">(18.9)</a>の集団レベルの正則化、個体の予測誤差、個体レベルの正則化を将来の変数で評価したものである。原論文はこの三項をそれぞれ集団の認識的価値（collective
+epistemic value）、個体の実用的価値（individual pragmatic
+value）、個体の認識的価値（individual epistemic value）と名づけている<a
+href="#fn4" class="footnote-ref" id="fnref4"
+role="doc-noteref"><sup>4</sup></a>。</p>
+<p>原論文は、この定式化のもとで三種類の探索を区別している<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。仮説の検証は、研究者の内部モデルと共有された理論にもとづくサンプリングによって駆動される。仮説の更新は、観測から得られるモデルと共有された理論から得られるモデルのあいだの情報利得によって駆動される。研究テーマの選択は、複数の対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>d</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">d_1, \ldots, d_m</annotation></semantics></math></span>
+から得られる情報利得の比較によって駆動される。個々の研究者が情報利得の大きい対象を選ぶことは好奇心の情報利得理論と対応するが、それだけでは研究の流行、助成の機会、共同研究者といった集団的な制約が抜け落ちる。CPC-MS
+は、そうした大域的な制約を外部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の側に置くことで、個人の好奇心と集団の制約の両方を一つの式の中で扱う。</p>
+<h2 id="sec:ch18-objectivity">18.5　社会的客観性と多様性</h2>
+<p>科学的知識はなぜ客観的だと言えるのだろうか。研究者も人間であり、それぞれの背景、信念、価値観をもつ。CPC-MS
+はこの問いに、個々の研究者が公平であることを要求しない答えを与える。</p>
+<blockquote>
+<p><strong>具体例：同じ学派の査読者だけが判定する分野</strong></p>
+<p>ある分野で、論文の査読を引き受ける研究者のほとんどが同じ研究室の出身で、同じ種類の実験装置を使い、同じ教科書で学んできたとしよう。彼らのデータは似た条件のもとで集められ、データを読むときの着眼も似ている。この分野に、別の装置で異なる条件の観測をした研究者が、既存の理論とは異なる説明を投稿したとする。</p>
+<p>査読者たちの経験はどれも既存の理論でよく説明されるので、新しい説明に対する尤度比は小さく、論文はなかなか採択されない。新しい説明が正しい場合でも、それを支持する証拠をもつ人が判定の場にいないからである。逆に、査読者の背景がばらばらであれば、新しい説明が自分の経験をよく説明すると判断する査読者が現れる機会が生まれる。</p>
+</blockquote>
+<h3 id="subsec:ch18-community">18.5.1　知識の担い手は共同体</h3>
+<p>CPC-MS
+の一つの特徴は、科学的知識が、世界について部分的で、ときに歪んだ理解しかもたない個々の研究者の相互作用から現れる点にある<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。共同体全体として
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w_d \mid x_{1:K,d}) \approx P(w_d \mid x_{1:K,d})</annotation></semantics></math></span>
+が近似的に達成されている極限でさえ、個々の研究者の意見は一致している必要がない。研究者どうしの仮説の分布が異なっていてもよく（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≠</mo><mi>l</mi></mrow><annotation encoding="application/x-tex">k \neq l</annotation></semantics></math></span>
+について
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>l</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_k \mid x) \neq q(z_l \mid x)</annotation></semantics></math></span>）、各自の事後分布が真の事後分布からずれていてもよい（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_k \mid x) \neq p(z_k \mid x)</annotation></semantics></math></span>）。したがって科学的知識の担い手は、個々の研究者ではなく科学共同体の全体である。</p>
+<p>これは、科学の客観性を社会的な相互作用と経験的な探究の組み合わせから生じるものと捉える、ロンジーノ（Helen
+E. Longino）やキッチャー（Philip
+Kitcher）の社会的な科学認識論と一致する<span class="citation"
+data-cites="Longino1990 Kitcher1993">(Longino 1990; Kitcher
+1993)</span>。そこでの科学者は、普遍的な方法論に厳格に従う孤高の真理探究者ではなく、背景や信念や価値観に影響される状況の中の個人として描かれる。個人の偏りは、査読や追試を含む批判的な対話の中で修正される。CPC-MS
+は、この相互批判を、共同体全体での事後分布の推論を実現する分散ベイズ推論の不可欠な部分として定式化した。研究者はそれぞれ異なるパラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+をもち、同じ観測からでも異なる仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を形成するので、その研究成果
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は個人の偏りを反映する。しかしその成果は、自分の確率的な基準で判定する他の研究者に受け入れられない限り、科学の本体に組み込まれない。</p>
+<h3 id="subsec:ch18-diversity">18.5.2　多様性の喪失を式で読む</h3>
+<p>原論文はさらに、多様性と異質性が客観的な探究を促す仕組みを三つ挙げている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。それぞれを式の上で確認しよう。</p>
+<p>第一は、データの範囲である。集合事後分布<a href="#eq:ch18-collective-posterior">(18.2)</a>は、全研究者の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K,d}</annotation></semantics></math></span>
+についての尤度の積であった。共同体が特定の関心や被験者の範囲でしか実験と観測を行わなければ、積に入る因子はすべて同じ範囲の現象しか制約しない。その範囲の外側で理論がどう振る舞うかについては、事後分布は事前分布からほとんど動かず、事前分布の偏りがそのまま残る。ベイズ推論は、データが限られた範囲に集中すると偏るのである。</p>
+<p>第二は、エルゴード性である。分散的なサンプリングを繰り返して真の事後分布に漸近するためには、サンプリングの過程がエルゴード的であること、おおまかにいえば仮説空間のどの部分もいつかは探索されることが条件になる。原論文はこの条件が破れる場合として二つを挙げている。一つは、どの研究者からも正の確率で提案されることのない「盲点」の理論がある場合である。研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の提案分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">Q_k</annotation></semantics></math></span>
+と書けば、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn><mspace width="1.0em"></mspace><mtext mathvariant="normal">かつ</mtext><mspace width="1.0em"></mspace><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  P(w \mid x_{1:K,d}) &gt; 0 \quad\text{かつ}\quad Q_k(w) = 0 \;\; (k = 1, \ldots, K)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-blind-spot">(18.11)</span></span></span> を満たす理論
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が存在すると、連鎖はその理論に決して到達できず、マルコフ連鎖は既約でなくなる。全員が同じ教育を受けて同じ事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+をもち、その事前分布がある種の理論に確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+を与えていれば、式<a href="#eq:ch18-blind-spot">(18.11)</a>は容易に成り立つ。もう一つは、科学活動が抜け出す機会のない周期に閉じ込められ、新しい理論的可能性を探索できない場合であり、このとき連鎖は周期的になる。</p>
+<p>第三は、提案の独立性である。MH法が効率よく収束するには、サンプルが互いにある程度独立であることが望ましい。科学の文脈では、研究者がそれぞれ自分の関心に従って研究を行うことに相当する。特定の話題や研究グループが共同体の中で強い影響力をもつと、提案が仮説空間の特定の領域に偏り、収束が遅くなる。原論文は今後の課題として、著名な研究者ほど自分の大域的科学表現を共同体に広く届けられるというマタイ効果<span
+class="citation" data-cites="Merton1968Matthew">(Merton
+1968)</span>や、少人数の共同体が引用や査読や採用に与える偏りを、エージェント間のネットワーク構造としてモデル化する方向を挙げている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<p>つまり多様性は、分散ベイズ推論が正しい分布に収束するための数学的な条件と結びついている。データの範囲が狭ければ積の因子が偏り、提案分布の台が狭ければ連鎖が既約でなくなり、提案が一部に集中すれば混合が遅くなる。研究者集団の多様性を高め、幅広い視点と方法を含めることは、これらの落とし穴を避ける手段になる。</p>
+<h3 id="subsec:ch18-review-bias">18.5.3　査読の偏りを式で読む</h3>
+<p>査読者の側の偏りも、同じ枠組みで扱える。第7章で受諾確率の詳細釣り合いを証明したとき、聞き手の尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>L</mi></msub><annotation encoding="application/x-tex">\ell_L</annotation></semantics></math></span>
+には特定の形を仮定しなかった。正の値をとる関数であれば何でもよかった。したがって、査読者が自分の偏ったパラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>R</mi></msub><annotation encoding="application/x-tex">\theta_R</annotation></semantics></math></span>
+のもとで評価した尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>ℓ</mi><mo accent="true">̃</mo></mover><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>θ</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{\ell}_R(w) = p(x_{R,d} \mid w, \theta_R)</annotation></semantics></math></span>
+を判定に使えば、連鎖の定常分布は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>π</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>ℓ</mi><mo accent="true">̃</mo></mover><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \tilde{\pi}(w) \propto p(w)\,\ell_A(w)\,\tilde{\ell}_R(w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-biased-target">(18.12)</span></span></span>
+になる。査読者の偏りは、共同体が引き出す分布の一つの因子として掛け合わされる。原論文が、人間の研究者に広く見られる偏りが共同体の推論を通じて大域的科学表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+に増幅されうると述べているのは<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>、この構造を指している。一人の査読者の偏りは、他の査読者や追試者の独立な因子が掛け合わされることで薄められる。しかし判定者の全員が同じ方向に偏っていれば、偏りは積の中で強め合う。</p>
+<p>もう一つの極端な場合は、査読者が著者とまったく同じデータとまったく同じ内部モデルをもつ場合である。このとき
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>ℓ</mi><mo accent="true">̃</mo></mover><mi>R</mi></msub><mo>=</mo><msub><mi>ℓ</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">\tilde{\ell}_R = \ell_A</annotation></semantics></math></span>
+であり、式<a href="#eq:ch18-biased-target">(18.12)</a>は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">p(w)\,\ell_A(w)^2</annotation></semantics></math></span>
+に比例する。同じ証拠が二度数えられ、分布は証拠が実際に支持する以上に鋭く尖る。査読が独立な証拠や知識を持ち込まないとき、受諾判定はかえって共同体を過信に導く。原論文が、データを共有する査読者の場合に判定に効くのは査読者自身の知識
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>R</mi></msub><annotation encoding="application/x-tex">\theta_R</annotation></semantics></math></span>
+であると区別していたのは、この点で意味をもつ。査読が共同体に貢献するのは、査読者が著者とは異なる何かを判定に持ち込むときである。</p>
+<h2 id="sec:ch18-progress">18.6　科学の進歩とパラダイム転換</h2>
+<p>科学は客観的であるだけでなく進歩的であることが期待される。CPC-MS
+では、科学の進歩を、分散的なベイズ更新による事後分布の通時的な改善として捉える<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。探究が続き観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+が蓄積されるにつれて、事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x)</annotation></semantics></math></span>
+はデータを生成する過程をよりよく近似し、確率の重みは尤度の高い領域に集まっていく。同時に、各研究者の理解を表すパラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+も更新され、観測の解釈と仮説の立て方が変わっていく。</p>
+<h3 id="subsec:ch18-normal-science">18.6.1　通常科学――モードの内側での更新</h3>
+<p>クーン（Thomas S. Kuhn）は、科学の歴史を二つの時期に分けて描いた<span
+class="citation" data-cites="Kuhn1962">(Kuhn
+1962)</span>。一つは、科学者が所与のパラダイムのもとで問題を解き、少しずつ精緻化を重ねる通常科学の時期である。もう一つは、蓄積された変則事例が基礎的な前提の見直しを促し、新しい理論的可能性が探られ、やがて科学革命に至る異常科学の時期である。</p>
+<p>CPC-MS
+は、この二つの時期をベイズ的最適化の二つの様式として収容する<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。通常科学は、事後分布がある局所的な最適解に向かって緩やかに更新される過程としてモデル化される。この時期の研究者はおおむね似た局所表現をもち、共有されたパラダイム、すなわち局所最適をなす
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の集まりから大きく外れた外部表現の提案はまれであり、提案されても退けられやすい。共有表現の事後分布が複数の山（モード）をもつとき、通常科学の連鎖は一つの山の内側を動き回っている。</p>
+<p>受諾確率<a href="#eq:ch18-acceptance">(18.7)</a>を使えば、なぜ山から出にくいのかが分かる。現在の理論
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+が山
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>1</mn></msub><annotation encoding="application/x-tex">M_1</annotation></semantics></math></span>
+の内側にあり、別の山
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>2</mn></msub><annotation encoding="application/x-tex">M_2</annotation></semantics></math></span>
+に属する理論
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><annotation encoding="application/x-tex">w_d^\star</annotation></semantics></math></span>
+が提案されたとしよう。査読者のデータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{R,d}</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span>
+個の独立な観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">x_{R,d}^{(1)}, \ldots, x_{R,d}^{(N)}</annotation></semantics></math></span>
+からなるとき、受諾確率の比の対数は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><msub><mi>ℓ</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>ℓ</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo>,</mo><msub><mi>θ</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>x</mi><mrow><mi>R</mi><mo>,</mo><mi>d</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \log\frac{\ell_R(w_d^\star)}{\ell_R(w_d)}
+  = \sum_{n=1}^{N} \log\frac{p(x_{R,d}^{(n)} \mid w_d^\star, \theta_R)}{p(x_{R,d}^{(n)} \mid w_d, \theta_R)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-log-ratio">(18.13)</span></span></span>
+と、観測ごとの対数尤度比の和に分かれる。通常科学の時期に集められた観測の大半は、それを集める実験自体が既存のパラダイムのもとで設計されているため、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>1</mn></msub><annotation encoding="application/x-tex">M_1</annotation></semantics></math></span>
+の理論でよく説明される。和の各項はおおむね負になり、比は小さく、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>2</mn></msub><annotation encoding="application/x-tex">M_2</annotation></semantics></math></span>
+からの提案はめったに受諾されない。</p>
+<h3 id="subsec:ch18-paradigm-shift">18.6.2　パラダイム転換――モード間遷移</h3>
+<p>式<a href="#eq:ch18-log-ratio">(18.13)</a>は、この状況がどう変わるかも示している。既存の理論ではうまく説明できない観測、すなわち変則事例が蓄積すると、それらの観測については
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>2</mn></msub><annotation encoding="application/x-tex">M_2</annotation></semantics></math></span>
+の理論の尤度が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>1</mn></msub><annotation encoding="application/x-tex">M_1</annotation></semantics></math></span>
+の理論の尤度を上回り、和の中に正の項が増えていく。変則事例の項の寄与が既存の観測の項の寄与を上回ったとき、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>2</mn></msub><annotation encoding="application/x-tex">M_2</annotation></semantics></math></span>
+からの提案が受諾されるようになり、連鎖は山
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>1</mn></msub><annotation encoding="application/x-tex">M_1</annotation></semantics></math></span>
+を離れて山
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>2</mn></msub><annotation encoding="application/x-tex">M_2</annotation></semantics></math></span>
+へ移る。科学革命は、共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の事後分布の上でのモード間遷移として読める。一つ一つの変則事例が革命を起こすのではなく、和として積み上がった変則事例が判定の符号を反転させるのである。</p>
+<p>原論文はこの不連続な変化を、渡辺澄夫（Sumio
+Watanabe）の特異学習理論と結びつけている<span class="citation"
+data-cites="Taniguchi2025CPCMS Watanabe2009SLT Watanabe2018Bayes">(Taniguchi
+et al. 2025; Watanabe 2009,
+2018)</span>。パラメータ空間に特異点をもつ特異モデルでは、正則なモデルと違い、事後分布のベイズ更新が、局所最適解に対応する一つの特異点から別の特異点へ不連続に跳ぶことがある。この跳躍は相転移と呼ばれ、深層学習モデルのベイズ更新でしばしば観察される。深層学習モデルでは、パラメータ空間の特異点がニューロン間の結合の有無、すなわちモデルの構造に対応するので、相転移はモデルの構造そのものが不連続に組み替わることを意味する。CPC
+の枠組みでは、これを個々の研究者の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+の不連続な変化と読み、それが大域的な潜在変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の分布の急激な移動を引き起こしうると見る。科学革命の後には、移行前に高い確率を得ていた命題の集まりが、もはや高い確率をもたなくなる。</p>
+<h3 id="subsec:ch18-incommensurability">18.6.3　共約不可能性と予測の改善</h3>
+<p>クーンは、パラダイムが変わると証拠の基準も方法も概念そのものも変わるため、異なるパラダイムの理論を比較して評価することは難しい、あるいは不可能であると主張した<span
+class="citation" data-cites="Kuhn1962">(Kuhn
+1962)</span>。共約不可能性と呼ばれるこの主張は、科学が進歩するという直観と衝突するように見える。</p>
+<p>CPC-MS
+の枠組みは、共約不可能性を認めたままで合理的な進歩の余地を残す<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。パラダイムどうしが内的に共約不可能であっても、パラダイム間の相転移は、集合事後分布の改善として理解できるからである。より精緻な事後分布は、観測されたデータの説明力を高め、未観測の現象の予測精度を高める。山
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>2</mn></msub><annotation encoding="application/x-tex">M_2</annotation></semantics></math></span>
+への移行は、二つの理論の概念体系を一対一に翻訳できなくても、共同体全体の予測の良さという共通の尺度の上で比べられる。こうして
+CPC-MS
+は、連続的な変化と不連続な変化の両方を収容する一つのベイズ的最適化のモデルによって、クーンの共約不可能性と科学の進歩という考えを両立させる。</p>
+<h2 id="sec:ch18-generative">18.7　確証から生成へ――生成科学</h2>
+<p>CPC-MS
+は、科学という営みの性格と目的そのものの見直しを促す。伝統的な実在論の見方では、科学の第一の目標は真なる知識の追求であり、妥当な仮説とそうでない仮説を区別する確証の役割が重視されてきた<span
+class="citation" data-cites="Popper1959">(Popper
+1959)</span>。20世紀には統計的検定が、多くの分野にまたがる確証の標準的な道具になった<span
+class="citation" data-cites="Mayo2018 Otsuka2022Stats">(Mayo 2018;
+Otsuka
+2022)</span>。この見方は、独立にデータを集め、仮説を検定し、結果を公表し、その蓄積が科学の本体をなすという、孤高の真理探究者としての科学者像と結びついている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<p>これに対して CPC-MS
+は、科学の生成的な側面を強調する。科学的知識は、共同体の集合的な見解を反映する事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x)</annotation></semantics></math></span>
+として符号化され、その分布の主要な働きは、研究者に次の一歩を促すことにある<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<blockquote>
+<p><strong>定義：生成科学</strong></p>
+<p>科学活動の総体を確率的生成モデルとして捉え、科学的知識を、確証済みの命題の蓄積としてよりも、新しい仮説、研究計画、行為、予測を生み出し続ける事後分布として扱う科学観を、<strong>生成科学</strong>（generative
+science）と呼ぶ<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。生成科学のもとでは、科学の進歩は、事後分布の通時的な改善と、それに伴う予測分布の改善として測られる。</p>
+</blockquote>
+<p>生成科学という語は、生成 AI を使って科学を行うことと同じではない。AI
+を使うかどうかに関係なく、人間の科学活動そのものが、予測モデルを作り、その予測に従って仮説を生み、検証するという生成的な過程だ、という見方を指している。</p>
+<p>原論文は、科学的知識の生成的な働きを少なくとも二つ挙げている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。一つは、次の研究を計画するための参照点としての働きである。ある研究者は事後確率の高い仮説の例外を探そうとし、別の研究者はあまり注目されていない仮説を見直す実験を設計する。こうして科学的知識は、さらなる証拠を生み出す研究の方向を整える。</p>
+<p>もう一つは予測である。理論は未観測の現象を予測するために使われる。ベイズの枠組みでは、過去の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+にもとづく新しいデータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{x}</annotation></semantics></math></span>
+の予測は、事後予測分布で与えられる。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>∣</mo><mi>x</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∬</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>∣</mo><mi>z</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>w</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(\tilde{x} \mid x, a) = \iint p(\tilde{x} \mid z, a)\,q(z \mid x, a)\,q(w \mid z)\,\mathrm{d}w\,\mathrm{d}z
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-posterior-predictive">(18.14)</span></span></span>
+この式は、各研究者の仮説を観測から推論し、そこから共有表現を推論し、それらを通して新しい観測を予測するという流れを、未知の変数について平均したものである。事後予測分布が正確であるほど、予測は二乗誤差の意味でも、予測分布と真の分布の
+KLダイバージェンスの意味でも良くなる。</p>
+<p>確証の見方にとって、科学の進歩はやっかいな問題であった。科学史は、真なる命題の累積よりも、過去の理論の反駁を通じた破壊と再建の繰り返しに見えるからである。生成科学の見方は、進歩を予測性能の向上として明確に定める。前節で見た事後分布の通時的な改善は、そのまま式<a href="#eq:ch18-posterior-predictive">(18.14)</a>の改善につながる。つまり、とりわけパラダイム転換の前後で進歩したと言えるのは、確証された知識の在庫ではなく、共同体の生成能力なのである<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<h2 id="sec:ch18-ai">18.8　AI科学者と自動実験――新しいエージェントが加わる</h2>
+<p>CPC-MS は科学活動を確率的生成モデルの言葉で記述しているので、AI
+と人間を同じ枠組みの中のエージェントとして扱える。原論文はこの性質から、AI
+が科学の将来の姿に与えうる影響と、科学活動全体を自動化するための指針という二つの論点を引き出している<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p>
+<h3 id="subsec:ch18-automation-history">18.8.1　研究自動化の系譜</h3>
+<p>AI は科学の道具として急速に広がり、タンパク質の立体構造予測<span
+class="citation" data-cites="Jumper2021AlphaFold">(<span
+class="nocase">Jumper et al.</span>
+2021)</span>のように、人間が解けなかった問題を解く例も現れた<span
+class="citation" data-cites="Wang2023AIScience">(<span
+class="nocase">Wang et al.</span>
+2023)</span>。しかし多くの成果は、科学のプロセスの中の特定のタスクを自動化し置き換えるものにとどまっている。</p>
+<p>研究サイクルの全体を自動化する試みとしては、仮説の生成、実験による検証、結果にもとづく仮説の修正を閉じたループで行うロボット科学者
+Adam<span class="citation"
+data-cites="King2004RobotScientist King2009Automation">(<span
+class="nocase">King et al.</span> 2004, 2009)</span>や、創薬を対象とした
+Eve<span class="citation" data-cites="Williams2015Eve">(<span
+class="nocase">Williams et al.</span>
+2015)</span>がある。実験の自動化を進めるこうした研究は、ロボティクスと計算機科学と自然科学の融合領域として発展している。近年では、研究のアイデアの生成から論文の執筆までを機械学習研究について一貫して行う
+AI Scientist が提案された<span class="citation"
+data-cites="Lu2024AIScientist">(Lu et al. 2024)</span>。原論文は、この
+AI Scientist
+が論文執筆だけでなく査読の過程も自動化しており、科学の社会的な側面の自動化に向けた重要な一歩であると評価しつつ、それでも科学活動の全体の自動化には届いていないと述べている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。既存の閉ループの研究自動化は、一人の科学者の研究過程を再現するものであり、多くの研究者が一つの現象の理解に向けて協働し、査読によって互いの成果を検証するという社会的な側面を組み込んでいないからである。</p>
+<h3 id="subsec:ch18-ai-diversity">18.8.2　多様性の増加と共通基盤の喪失</h3>
+<p>AI が研究の生産性を高める効果は、CPC-MS の言葉では、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>
+と仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>
+のサンプリング量が飛躍的に増えることにあたる<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al. 2025)</span>。AI
+は人間が読み切れない量の文献を処理し、人間をはるかに超える速さで計算し、休まず動き、容易に複製できる。</p>
+<p>より根本的な変化は、AI
+が科学共同体の中に研究者として入ってくることである。人間は生物学的・認知的な制約や社会的な圧力のもとで偏った認知をもち、CPC-MS
+ではその偏りがパラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+に表される。人間だけの共同体では、前節で見たように偏りが共同体の推論を通じて増幅され、盲点の理論や収束の遅れを生みうる。AI
+は人間とは異なる
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+をもつと考えられるので、人間とは異なる観測と仮説を生み出し、研究対象のより多様な側面を反映した
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+を可能にするかもしれない<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。この意味で、AI
+の参加は社会的客観性の条件である多様性を共同体にもたらしうる。</p>
+<p>一方で、同じ式は逆向きの危険も示している。原論文は、人間のエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>l</mi><annotation encoding="application/x-tex">l</annotation></semantics></math></span>
+が AI のエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の提案を判定する二体の MHNG を例に挙げる<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。受諾確率は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>→</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>l</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo>,</mo><msub><mi>θ</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>l</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \alpha(w_d \to w_d^\star) = \min\!\left(1,\; \frac{p(z_{l,d} \mid w_d^\star, \theta_l)}{p(z_{l,d} \mid w_d, \theta_l)}\right)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch18-ai-acceptance">(18.15)</span></span></span> である。AI
+と人間の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>l</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{l,d}</annotation></semantics></math></span>、そしてそれらが従う分布が大きく異なれば、AI
+が生成する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><annotation encoding="application/x-tex">w_d^\star</annotation></semantics></math></span>
+と人間が保持する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+も大きく異なり、人間の内部表現のもとでの比は小さくなる。受諾率が下がり、連鎖の収束は遅くなる。現在の科学で研究者どうしのコミュニケーションが機能しているのは、似た身体と言語を共有する人間どうしだからであり、AI
+にはその共通性がない。</p>
+<p>ここに根本的なトレードオフがある<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。エージェントの多様性と異質性が増すほど、社会的客観性は高まりうるが、効果的なコミュニケーションと協働に必要な共通基盤は痩せていく。原論文は、この意味で
+AI を含む科学を、AI
+アライメントの問題の一つの具体例として捉えている。異質なエージェントのあいだで外部表現を共に形成する問題は、第19章の
+Symbiotic Alignment（共生的アライメント）で扱う。</p>
+<p>さらに原論文は、反対方向の可能性にも注意を促している<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。AI と人間が似た偏りを共有していることや、異なる AI
+の内部表現が互いに似通っていくこと<span class="citation"
+data-cites="Huh2024PRH">(Huh et al.
+2024)</span>も指摘されている。その場合、AI
+の参加は偏りを和らげるのではなく、既存の人間の偏りを強め、科学をその方向へさらに引っ張るかもしれない。式<a href="#eq:ch18-blind-spot">(18.11)</a>に照らせば、多数の
+AI エージェントが同じ提案分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></span>
+を共有するとき、提案の数は増えても提案分布の台は広がらず、盲点の理論は盲点のまま残る。AI
+科学者が人間の科学者とどれだけ似ているか、その類似が探究の軌跡にどう影響するかは開かれた問いであり、CPC-MS
+はそれを議論するための枠組みを与える。</p>
+<h3 id="subsec:ch18-ai-review">18.8.3　AI が書き、AI が査読するとき</h3>
+<p>生成 AI で書かれた論文が大量に投稿され、査読の一部も生成 AI
+に任されるようになると、何が起きるだろうか。ボランティアの査読に支えられた現在の自律分散的な科学のシステムにとって、これは現実的な懸念である。</p>
+<p>第<a href="#subsec:ch18-review-bias">18.5.3</a>項の式<a href="#eq:ch18-biased-target">(18.12)</a>は、この状況を読むための一つの手がかりになる。著者と査読者が同じ
+AI
+モデルであり、同じ学習データから同じパラメータを得ているなら、査読者の尤度は著者の尤度とほぼ同じになり、受諾判定は同じ証拠を二度数えることになる。査読は新しい証拠を持ち込まず、共同体の知識は、著者一人の局所事後分布を実際の証拠以上に尖らせたものになる。逆に、査読者が判定をせずにほとんどすべてを通すなら、第<a href="#subsec:ch18-lenient-strict">18.3.4</a>項で見たように、共同体の知識は各提案の分布の混合になる。どちらの場合も、受け入れられた理論の系列は、共同体全員の証拠の積という標的から離れる。CPC-MS
+の観点から問うべきは、AI
+が書いたか人間が書いたかではなく、判定の場に著者とは独立な証拠と知識が持ち込まれているかどうかである。</p>
+<h3 id="subsec:ch18-guideline">18.8.4　科学活動全体の自動化への指針</h3>
+<p>科学活動の全体を自動化するには、科学の社会的な側面と、発見から知識の表現と伝達までの全過程を、特定の分野の慣行に縛られずに捉え、しかも計算機に実装できるように数学的に書かれたモデルが必要になる。原論文は、CPC-MS
+がそのようなモデルの出発点になりうると述べている<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。科学を確率的生成過程として捉えることで、科学活動の全体を統計的機械学習のモデルとして実装する道が開け、生成
+AI の発展もその一部として取り込める。</p>
+<p>CPC-MS
+は計算モデルなので、計算機の上で実行すれば、科学共同体が知識を生み出す過程をシミュレートできる。実際の実験が不可能な社会的営みである科学について、疑似的な実験を行えるのである。原論文は今後の研究として次のような実験を挙げている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。研究者ごとの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+が従う分布を変えて、研究者の多様性が科学活動に与える影響を調べる。同じクラスタ内のエージェントにコミュニケーションを限り、クラスタ間の交流を制限して、共同体の分断が大域的科学表現の生成に与える影響を調べる。不合理な受諾率をもつエージェントや、自分の仮説と無関係に提案をするエージェントのような、虚偽の報告をする悪意あるプレイヤーを導入する。個体の認識的価値や実用的価値を過度に優先するエージェントが科学の健全性に与える影響を調べる。本章で式の上から見てきた多様性の喪失や査読の偏りの効果は、こうしたシミュレーションによって定量的に確かめられるべき仮説である。</p>
+<h2 id="sec:ch18-limits">18.9　CPC-MS の留保と開かれた問い</h2>
+<p>CPC-MS
+は、科学活動を集合的予測符号化として読む概念的・計算論的な枠組みであり、実際の科学史や査読データによってその妥当性が実証されたモデルではない。原論文は、モデルの数学的な精緻化、実際の科学研究をモデル化する経験的研究、科学政策や研究管理や研究倫理への含意の探究を今後の課題として挙げている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。本章で示した式の読みも、既発表の定式化から直接に導かれる構造上の対応を述べたものであり、現実の査読がこの規則に従っているという主張ではない。</p>
+<p>原論文自身が挙げる拡張の方向も確認しておこう<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。第一に、現在の CPC-MS は簡単のため
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+の従う分布が定常であると暗黙に仮定している。検証が難しく、新しい証拠で確立した理論が大きく変わりうる分野では、この分布は非定常であり、その扱いは課題として残る。第二に、現在の枠組みは観測と表現のあいだの相関の構造を扱っており、何が何の原因であるかという因果の主張を、介入による実験データからどう確立するかを明示的には扱っていない。パール（Judea
+Pearl）の因果推論の枠組み<span class="citation"
+data-cites="Pearl2009Causality">(Pearl
+2009)</span>が区別するように、因果の主張には対象への介入が必要であり、因果ベイジアンネットワークや
+do
+演算子を取り込むことが拡張の候補になる。第三に、資金提供者や教育者のように、研究者以外の主体も科学に欠かせない。資金提供者は、世界のどの対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+を研究するかの選択に間接的に影響するが、現在の枠組みは対象がどう選ばれ、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+が社会でどう使われるかを扱っていない。第四に、研究テーマの選択には、社会や個人にとっての価値が大きく関わる。報酬と価値にもとづく意思決定はベイズ推論として書き直せることが多く<span
+class="citation" data-cites="Levine2018">(Levine 2018)</span>、CPC
+にもとづく MHNG を多エージェント強化学習へ広げた研究<span
+class="citation" data-cites="Ebara2023MARL">(Ebara et al.
+2023)</span>もある（第12章）。能動的推論の実用的価値を使って効用と価値を
+CPC-MS に組み込むことが、次の課題になる。</p>
+<p>最後に、分散型の研究資金配分や分散型科学（decentralized science;
+DeSci）のような新しい科学の運営形態との関係も、原論文は今後の方向として挙げている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。CPC-MS
+が分散ベイズ推論として科学を捉える以上、中央の権威を置かずに知識を集約する制度の設計を、受諾判定と提案分布の設計問題として論じる道が開かれている。共有表現を価格や制度にまで広げたときに何が言えるかは、第20章で別の角度から扱う。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>到達点：構成論的アプローチは、理解のためのモデルの提供、実験仮説の示唆、不可能性の反証という三つの役割で分析的アプローチを補う。その視線を科学自身に向けた
+CPC-MS は、研究者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>、実験データ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>、仮説
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>、共有される論文や理論
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+を第3章の基本生成モデルに対応づけ、論文執筆を提案、査読と追試を受諾判定として、科学的コミュニケーションを集合事後分布の分散推論と読む<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。著者が自分の局所事後分布から提案するとき、受諾確率は査読者自身の尤度比だけで決まる（第7章の結果の再読）。社会的客観性は個人の公平さではなく相互批判から生じ、多様性は積の因子の偏り、連鎖の既約性、提案の独立性という推論の条件と結びつく。通常科学は一つのモード内の更新、パラダイム転換はモード間遷移として読め、進歩は事後予測分布の改善として測られる（生成科学）。</p></li>
+<li><p>留保と限界：</p>
+<ul>
+<li><p>既発表の限界：CPC-MS
+は概念的・計算論的な枠組みとして提案されたものであり、実際の科学史や査読の記録との定量的な照合は行われていない。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+の分布の定常性を仮定しており、因果推論、研究者以外の主体、価値と効用は明示的に扱われていない<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。</p></li>
+<li><p>未検証：査読者の偏りや同一モデルによる査読が式<a href="#eq:ch18-biased-target">(18.12)</a>のような分布の歪みとして現れること、AI
+の参加が多様性を増すか偏りを強めるかは、本章では式の構造から読んだにとどまる。原論文が提案する、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+の分布やクラスタ構造や悪意あるプレイヤーを操作した計算機シミュレーションによる検証が必要である。</p></li>
+<li><p>未定式化：パラダイム転換を特異学習理論の相転移と結びつける議論は、深層学習モデルについての知見からの類推として述べられており、科学共同体のモデルでの相転移の条件は定式化されていない。研究者ネットワークの構造（マタイ効果、分野の分断）を提案分布と受諾判定にどう書き込むかも未定式化である。</p></li>
+</ul></li>
+<li><p>次章への接続：本章の後半で見た、異質なエージェントが加わることで多様性が増す一方、共通基盤が痩せて受諾率が下がるというトレードオフは、AI
+と人間が共に記号系を形成する社会一般の問題である。第19章では、この問題を
+Symbiotic Alignment（共生的アライメント）として、人間と AI
+が互いの外部表現を共に編み直す枠組みの中で扱う。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Asada2009" class="csl-entry" role="listitem">
+Asada, Minoru, Koh Hosoda, Yasuo Kuniyoshi, et al. 2009.
+<span>“Cognitive Developmental Robotics: A Survey.”</span> <em>IEEE
+Transactions on Autonomous Mental Development</em> 1 (1): 12–34. <a
+href="https://doi.org/10.1109/TAMD.2009.2021702">https://doi.org/10.1109/TAMD.2009.2021702</a>.
+</div>
+<div id="ref-Baker2016Reproducibility" class="csl-entry"
+role="listitem">
+Baker, Monya. 2016. <span>“1,500 Scientists Lift the Lid on
+Reproducibility.”</span> <em>Nature</em> 533: 452–54. <a
+href="https://doi.org/10.1038/533452a">https://doi.org/10.1038/533452a</a>.
+</div>
+<div id="ref-Ebara2023MARL" class="csl-entry" role="listitem">
+Ebara, H., Tomoaki Nakamura, Akira Taniguchi, and Tadahiro Taniguchi.
+2023. <span>“Multi-Agent Reinforcement Learning with Emergent
+Communication Using Discrete and Indifferentiable Message.”</span>
+<em>2023 15th International Congress on Advanced Applied Informatics
+Winter (IIAI-AAI-Winter)</em>, 366–71.
+</div>
+<div id="ref-Fortunato2018SciSci" class="csl-entry" role="listitem">
+<span class="nocase">Fortunato, Santo et al.</span> 2018. <span>“Science
+of Science.”</span> <em>Science</em> 359: eaao0185. <a
+href="https://doi.org/10.1126/science.aao0185">https://doi.org/10.1126/science.aao0185</a>.
+</div>
+<div id="ref-Hashimoto2002" class="csl-entry" role="listitem">
+Hashimoto, Takashi. 2002. <span>“The Constructive Approach to the
+Dynamic View of Language.”</span> In <em>Simulating the Evolution of
+Language</em>, edited by Angelo Cangelosi and Domenico Parisi. Springer.
+</div>
+<div id="ref-Huh2024PRH" class="csl-entry" role="listitem">
+Huh, Minyoung, Brian Cheung, Tongzhou Wang, and Phillip Isola. 2024.
+<span>“The <span>Platonic</span> Representation Hypothesis.”</span>
+<em>Proceedings of the 41st International Conference on Machine Learning
+(ICML)</em>, Proceedings of machine learning research, vol. 235.
+</div>
+<div id="ref-Inukai2023" class="csl-entry" role="listitem">
+Inukai, Junya, Tadahiro Taniguchi, Akira Taniguchi, and Yoshinobu
+Hagiwara. 2023. <span>“Recursive <span>Metropolis-Hastings</span> Naming
+Game: Symbol Emergence in a Multi-Agent System Based on Probabilistic
+Generative Models.”</span> <em>Frontiers in Artificial Intelligence</em>
+6: 1229127.
+</div>
+<div id="ref-Jumper2021AlphaFold" class="csl-entry" role="listitem">
+<span class="nocase">Jumper, John, Richard Evans, Alexander Pritzel, et
+al.</span> 2021. <span>“Highly Accurate Protein Structure Prediction
+with <span>AlphaFold</span>.”</span> <em>Nature</em> 596: 583–89. <a
+href="https://doi.org/10.1038/s41586-021-03819-2">https://doi.org/10.1038/s41586-021-03819-2</a>.
+</div>
+<div id="ref-King2004RobotScientist" class="csl-entry" role="listitem">
+<span class="nocase">King, Ross D. et al.</span> 2004. <span>“Functional
+Genomic Hypothesis Generation and Experimentation by a Robot
+Scientist.”</span> <em>Nature</em> 427: 247–52. <a
+href="https://doi.org/10.1038/nature02236">https://doi.org/10.1038/nature02236</a>.
+</div>
+<div id="ref-King2009Automation" class="csl-entry" role="listitem">
+<span class="nocase">King, Ross D., Jem Rowland, Stephen G. Oliver, et
+al.</span> 2009. <span>“The Automation of Science.”</span>
+<em>Science</em> 324: 85–89. <a
+href="https://doi.org/10.1126/science.1165620">https://doi.org/10.1126/science.1165620</a>.
+</div>
+<div id="ref-Kitcher1993" class="csl-entry" role="listitem">
+Kitcher, Philip. 1993. <em>The Advancement of Science: Science Without
+Legend, Objectivity Without Illusions</em>. Oxford University Press.
+</div>
+<div id="ref-Kuhn1962" class="csl-entry" role="listitem">
+Kuhn, Thomas S. 1962. <em>The Structure of Scientific Revolutions</em>.
+University of Chicago Press.
+</div>
+<div id="ref-Levine2018" class="csl-entry" role="listitem">
+Levine, Sergey. 2018. <em>Reinforcement Learning and Control as
+Probabilistic Inference: Tutorial and Review</em>. arXiv preprint
+arXiv:1805.00909. <a
+href="https://arxiv.org/abs/1805.00909">https://arxiv.org/abs/1805.00909</a>.
+</div>
+<div id="ref-Longino1990" class="csl-entry" role="listitem">
+Longino, Helen E. 1990. <em>Science as Social Knowledge: Values and
+Objectivity in Scientific Inquiry</em>. Princeton University Press.
+</div>
+<div id="ref-Lu2024AIScientist" class="csl-entry" role="listitem">
+Lu, Chris, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and
+David Ha. 2024. <em>The <span>AI</span> Scientist: Towards Fully
+Automated Open-Ended Scientific Discovery</em>. arXiv:2408.06292. <a
+href="https://arxiv.org/abs/2408.06292">https://arxiv.org/abs/2408.06292</a>.
+</div>
+<div id="ref-Mayo2018" class="csl-entry" role="listitem">
+Mayo, Deborah G. 2018. <em>Statistical Inference as Severe Testing: How
+to Get Beyond the Statistics Wars</em>. Cambridge University Press.
+</div>
+<div id="ref-McGeer1990" class="csl-entry" role="listitem">
+McGeer, Tad. 1990. <span>“Passive Dynamic Walking.”</span> <em>The
+International Journal of Robotics Research</em> 9 (2): 62–82.
+</div>
+<div id="ref-Merton1968Matthew" class="csl-entry" role="listitem">
+Merton, Robert K. 1968. <span>“The <span>M</span>atthew Effect in
+Science.”</span> <em>Science</em> 159 (3810): 56–63.
+</div>
+<div id="ref-vonNeumann1966" class="csl-entry" role="listitem">
+Neumann, John von. 1966. <em>Theory of Self-Reproducing Automata</em>.
+University of Illinois Press.
+</div>
+<div id="ref-Okumura2023" class="csl-entry" role="listitem">
+Okumura, Ryota, Tadahiro Taniguchi, Yoshinobu Hagiwara, and Akira
+Taniguchi. 2023. <span>“<span>Metropolis-Hastings</span> Algorithm in
+Joint-Attention Naming Game: Experimental Semiotics Study.”</span>
+<em>Frontiers in Artificial Intelligence</em> 6: 1235231.
+</div>
+<div id="ref-Otsuka2022Stats" class="csl-entry" role="listitem">
+Otsuka, Jun. 2022. <em>Thinking about Statistics: The Philosophical
+Foundations</em>. Routledge.
+</div>
+<div id="ref-Pearl2009Causality" class="csl-entry" role="listitem">
+Pearl, Judea. 2009. <em>Causality: Models, Reasoning, and
+Inference</em>. 2nd ed. Cambridge University Press.
+</div>
+<div id="ref-PfeiferBongard2006" class="csl-entry" role="listitem">
+Pfeifer, Rolf, and Josh C. Bongard. 2006. <em>How the Body Shapes the
+Way We Think: A New View of Intelligence</em>. MIT Press.
+</div>
+<div id="ref-Pfeifer1999" class="csl-entry" role="listitem">
+Pfeifer, Rolf, and Christian Scheier. 1999. <em>Understanding
+Intelligence</em>. MIT Press.
+</div>
+<div id="ref-Polanyi1966" class="csl-entry" role="listitem">
+Polanyi, Michael. 1966. <em>The Tacit Dimension</em>. Doubleday.
+</div>
+<div id="ref-Popper1959" class="csl-entry" role="listitem">
+Popper, Karl R. 1959. <em>The Logic of Scientific Discovery</em>.
+Hutchinson.
+</div>
+<div id="ref-Taniguchi2026SERBook" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro. 2026. <em>Symbol Emergence in Robotics: From
+Cognition to Language</em>. Springer.
+</div>
+<div id="ref-Taniguchi2025CPCMS" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Shiro Takagi, Jun Otsuka, Yusuke Hayashi, and Hiro
+Taiyo Hamada. 2025. <span>“Collective Predictive Coding as Model of
+Science: Formalizing Scientific Activities Towards Generative
+Science.”</span> <em>Royal Society Open Science</em> 12 (6): 241678.
+</div>
+<div id="ref-Wang2023AIScience" class="csl-entry" role="listitem">
+<span class="nocase">Wang, Hanchen, Tianfan Fu, Yuanqi Du, et al.</span>
+2023. <span>“Scientific Discovery in the Age of Artificial
+Intelligence.”</span> <em>Nature</em> 620: 47–60. <a
+href="https://doi.org/10.1038/s41586-023-06221-2">https://doi.org/10.1038/s41586-023-06221-2</a>.
+</div>
+<div id="ref-Watanabe2009SLT" class="csl-entry" role="listitem">
+Watanabe, Sumio. 2009. <em>Algebraic Geometry and Statistical Learning
+Theory</em>. Cambridge University Press.
+</div>
+<div id="ref-Watanabe2018Bayes" class="csl-entry" role="listitem">
+Watanabe, Sumio. 2018. <em>Mathematical Theory of <span>B</span>ayesian
+Statistics</em>. CRC Press.
+</div>
+<div id="ref-Weisberg2013" class="csl-entry" role="listitem">
+Weisberg, Michael. 2013. <em>Simulation and Similarity: Using Models to
+Understand the World</em>. Oxford University Press.
+</div>
+<div id="ref-Williams2015Eve" class="csl-entry" role="listitem">
+<span class="nocase">Williams, Kevin, Elizabeth Bilsland, Andrew
+Sparkes, et al.</span> 2015. <span>“Cheaper Faster Drug Development
+Validated by the Repositioning of Drugs Against Neglected Tropical
+Diseases.”</span> <em>Journal of the Royal Society Interface</em> 12:
+20141289. <a
+href="https://doi.org/10.1098/rsif.2014.1289">https://doi.org/10.1098/rsif.2014.1289</a>.
+</div>
+</div>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>原論文は観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+と書いているが<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>、本書では第3章の記法に合わせて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+と書く。また原論文の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>
+は、第7章の MHNG で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo>,</mo><msub><mi>ϕ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{k,d} \mid w_d, \phi_k)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_{k,d} \mid z_{k,d}, \theta_k)</annotation></semantics></math></span>
+に分けて書いた二つのパラメータをまとめた、エージェント固有のパラメータにあたる。<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>原論文は、研究予算のような研究者ごとの報酬
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>k</mi></msub><annotation encoding="application/x-tex">C_k</annotation></semantics></math></span>
+も条件に含めている<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。本章では式を見やすくするため
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>k</mi></msub><annotation encoding="application/x-tex">C_k</annotation></semantics></math></span>
+を省いた。<a href="#fnref2" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>原論文は集団の項を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>z</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">}</mo><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}_q[\log q(w \mid \{z_k\}_k)]</annotation></semantics></math></span>
+と書き、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}_q[\log p(w)]</annotation></semantics></math></span>
+を推論モデルのパラメータ推定に影響しない項として別に扱っている<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi et al.
+2025)</span>。本書では第11章の書き方に合わせ、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を KLダイバージェンスの中に含めた。<a href="#fnref3"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li
+id="fn4"><p>原論文の式は、変分自由エネルギーの各項を将来の変数について期待をとった形で書かれている。第6章で導いた期待自由エネルギーの二項分解では、予測される観測について期待をとることで認識的価値が情報利得の形で現れ、価値は大きいほど良い量として
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></span>
+に負号付きで入っていた。原論文の三項と第6章の二項とは、符号と期待のとり方が一対一には対応しないので、本章では原論文の名づけに従って各項の役割を紹介するにとどめる。<a
+href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

@@ -1,0 +1,1317 @@
+<div id="chap:pc-fep-wm">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>転がってくるボールを受け止めようとする子どもは、いまボールが見えている場所ではなく、少し先にボールが来るはずの場所へ手を伸ばす。私たちの脳は感覚をただ受け取っているのではなく、次に来る感覚を絶えず予測し、予測と現実の食い違いを手がかりに内側の状態を更新していると考えられている。本章では、第4章で学んだ静止データの表現学習を、時間とともに変化し、自分の行動によっても変わる世界へと広げる。まずラオとバラードが視覚野のモデルとして示した予測符号化を取り上げ、上の階層が下の階層を予測し、下からは予測誤差だけが送り返される仕組みを一行ずつ導く。次にフリストンの自由エネルギー原理を第2章の変分自由エネルギーの言葉で読み直し、知覚・学習・行動が一つの量の最小化として統一されることを確かめる。そのうえで、人工知能研究で急速に発展した世界モデルを、強化学習の系譜と、認知発達ロボティクスにおける予測符号化の系譜という二つの潮流として整理する。どちらの潮流も、個体が自分の身体経験から環境の予測モデルを組み立てるという点で、第3章の基本式における個体の側の経路を具体化したものである。行動の選択そのものを推論として扱う能動的推論は、第6章で扱う。</p>
+</blockquote>
+<h2 id="sec:ch05-from-static-to-dynamic">5.1　静止した世界から動く世界へ</h2>
+<p>第4章で扱った変分オートエンコーダ（variational autoencoder;
+VAE）は、一枚の画像のような静止したデータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を、低次元の潜在変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+に圧縮して再構成する仕組みであった。そこでは、観測と観測のあいだに時間の前後関係はなく、エージェントが何をしたかによって次の観測が変わることもない。しかし、身体をもって環境の中で生きる主体にとって、世界はそのような静止画の束ではない。では、時間とともに移ろい、しかも自分の働きかけによって姿を変える世界を、主体はどのように内側に写し取るのだろうか。本章はこの問いから出発する。</p>
+<blockquote>
+<p><strong>具体例：転がるボールと伸ばす手</strong></p>
+<p>床の上を転がってくるボールを、幼い子どもが受け止めようとしている場面を考えよう。子どもの目に入ってくるのは、各瞬間の網膜像の列である。もし子どもがその瞬間の網膜像だけからボールの位置を読み取り、そこへ手を伸ばしていたら、手が届くころにはボールはもう先へ進んでいる。うまく受け止められる子どもは、少し先の位置を予測してそこへ手を出している。</p>
+<p>この予測には少なくとも三つの要素が含まれている。第一に、網膜像という高次元の感覚から「ボールの位置と速さ」のような低次元の内部状態を推し量ること。第二に、その内部状態が次の瞬間にどう変わるかを見積もること。第三に、自分が手を動かせば見え方そのものが変わる、つまり自分の行動が次の感覚に影響することを織り込むことである。一枚の画像を再構成するだけの静的な表現学習は、第一の要素しか扱っていない。</p>
+</blockquote>
+<p>例が示すように、動く世界を扱うには、各時刻の観測に加えて、内部状態の時間発展と行動の効果をモデルに取り込む必要がある。この三つをまとめて学習した内部モデルを、近年の人工知能研究では世界モデル（world
+model）と呼ぶ<span class="citation"
+data-cites="Ha2018Recurrent Friston2021 Taniguchi2023WM">(Ha and
+Schmidhuber 2018a; Friston et al. 2021; Taniguchi et al.
+2023)</span>。筆者らのサーベイ<span class="citation"
+data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>は、世界モデルを「世界の状態がどのように変化し、エージェントの行動にどう応じ、与えられた感覚入力とどう関係するかを符号化した、エージェントの内部モデル」と位置づけている。ここで「世界」とは神の視点から見た客観的な世界ではなく、エージェントの視点から理解された世界を指す。この見方は、第3章でも触れたユクスキュル（Jakob
+von Uexküll）の環世界（Umwelt）<span class="citation"
+data-cites="Uexkull1992">(Uexküll 1992)</span>に対応する<span
+class="citation"
+data-cites="Taniguchi2023WM Taniguchi2022RSJWM">(Taniguchi et al. 2023;
+谷口 et al. 2022)</span>。</p>
+<h3 id="subsec:ch05-notation">5.1.1　第3章の記法との対応</h3>
+<p>本章では、強化学習・予測符号化・能動的推論の文献で標準的に用いられる記法に合わせ、時刻
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span>
+の感覚観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span>（第3章の基本式における
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+に対応）、状態潜在変数を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>（第3章の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+に対応）と記す。さらに、時刻
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span>
+にエージェントがとる行動を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math></span>
+と書く。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+は
+observation、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+は
+state、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></span>
+は action の頭文字である。依拠するサーベイ<span class="citation"
+data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>は観測と状態に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, z)</annotation></semantics></math></span>
+を用いているが、本章では上の対応に従って書き換えて引用する。</p>
+<p>本章が扱うのは一体のエージェントの内側である。そのため、第3章でエージェントを区別していた添字
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+は原則として省略し、複数のエージェントを区別する必要がある場合に限り
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">o_{k,t}</annotation></semantics></math></span>
+のように二重の添字で書く。対応関係を表<a href="#tab:ch05-notation">5.1</a>にまとめておこう。</p>
+<div id="tab:ch05-notation">
+<table>
+<caption>表5.1　第3章の基本記法と本章の記法の対応。本章は一体のエージェントの内部を扱うため、エージェント番号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+を省き、代わりに時刻
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span>
+を添字に用いる。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>第3章</strong></th>
+<th style="text-align: left;"><strong>本章</strong></th>
+<th style="text-align: left;"><strong>意味と補足</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span></td>
+<td style="text-align: left;">（省略）</td>
+<td style="text-align: left;">エージェント番号。必要な場合のみ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">o_{k,t}</annotation></semantics></math></span>,
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">s_{k,t}</annotation></semantics></math></span>
+と書く</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span>（系列は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">o_{1:T}</annotation></semantics></math></span>）</td>
+<td style="text-align: left;">時刻
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span>
+の感覚観測。第3章の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を時系列に開いたものが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">o_{1:T}</annotation></semantics></math></span>
+にあたる</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>（系列は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">s_{1:T}</annotation></semantics></math></span>）</td>
+<td
+style="text-align: left;">状態潜在変数（内部表現）。予測符号化の階層では第
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span>
+層の状態を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(\ell)}</annotation></semantics></math></span>
+と書く</td>
+</tr>
+<tr>
+<td style="text-align: left;">――</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math></span></td>
+<td style="text-align: left;">行動。本章で新たに加わる変数</td>
+</tr>
+<tr>
+<td style="text-align: left;">――</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math></span></td>
+<td
+style="text-align: left;">報酬。強化学習系の世界モデルでのみ用いる</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o_t \mid s_t)</annotation></semantics></math></span></td>
+<td style="text-align: left;">観測モデル（感覚の生成・予測）</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_t \mid s_{t-1}, a_{t-1})</annotation></semantics></math></span></td>
+<td
+style="text-align: left;">状態に対する事前分布の役割を、本章では遷移モデルが担う</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span></td>
+<td style="text-align: left;">（本章では登場しない）</td>
+<td style="text-align: left;">共有記号。第<a href="#sec:ch05-back-to-cpc">5.7</a>節で個体の世界モデルとの関係を述べる</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch05-notation">5.1</a>の下から二行目に注目してほしい。第3章では、内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+に対する事前分布は共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から与えられていた（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>）。本章の時系列モデルでは、いまの状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+に対する事前の予測を与えるのは、直前の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{t-1}</annotation></semantics></math></span>
+と直前の行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">a_{t-1}</annotation></semantics></math></span>
+である。つまり「上から降りてくる予測」の出どころが、第3章では社会の記号であったのに対し、本章では自分自身の過去と行動になる。第<a href="#sec:ch05-back-to-cpc">5.7</a>節では、二つの予測をどう組み合わせるかを考える。</p>
+<h2 id="sec:ch05-predictive-coding">5.2　予測符号化――視覚野の階層的予測</h2>
+<p>脳は感覚入力をどのように処理しているのか。古典的な見方では、網膜から入った信号は低次の視覚野から高次の視覚野へと一方向に送られ、段階的に複雑な特徴が抽出されていく。しかし解剖学的には、高次の領野から低次の領野へ戻る逆向きの結合も豊富に存在する。この逆向きの結合は何を運んでいるのだろうか。ヘルムホルツ（Hermann
+von
+Helmholtz）は、知覚を感覚の背後にある原因の無意識的な推論とみなした<span
+class="citation" data-cites="Helmholtz1867">(Helmholtz
+1867)</span>。この発想を神経回路の言葉で具体化したのが予測符号化である。</p>
+<blockquote>
+<p><strong>具体例：止まった冷蔵庫の音</strong></p>
+<p>台所で本を読んでいるとき、冷蔵庫のモーター音は鳴り続けているのに、私たちはほとんど意識しない。ところがモーターが止まった瞬間、静けさの方に気づく。音が「ある」ことではなく、予測していた音が「来ない」ことが知覚を呼び起こしたのである。</p>
+<p>もう一つ例を挙げよう。見慣れた単語の一文字がインクのしみで欠けていても、私たちは苦もなく読める。単語の水準にある知識が「ここにはこの文字が来るはずだ」と下の水準を予測し、欠けた部分を補っているからである。逆に、予測どおりの部分については、下から上へ改めて詳しい情報を送り返す必要はない。上に伝える価値があるのは、予測が外れた部分、つまり予測誤差だけである。</p>
+</blockquote>
+<h3 id="subsec:ch05-rao-ballard">5.2.1　ラオとバラードのモデル</h3>
+<p>ラオ（Rajesh P. N. Rao）とバラード（Dana H.
+Ballard）は、この考え方を視覚野の階層的ネットワークとして定式化した<span
+class="citation" data-cites="Rao1999">(Rao and Ballard
+1999)</span>。彼らのモデルは階層的に組織されたネットワークを仮定し、各階層でトップダウンとボトムアップの二つの相互作用が起こる<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。トップダウンの過程では、上位の階層が下位の階層の神経活動を予測し、最下層は感覚入力そのものを予測する。ボトムアップの過程では、予測と実際の活動（あるいは感覚入力）との残差、つまり予測誤差が計算され、各階層の予測を修正するために上へ送られる。このように、上位から下位への結合が予測を運び、下位から上位への結合が予測誤差を運ぶという情報処理の様式が、第1章でも触れた予測符号化（predictive
+coding）である。</p>
+<p>ラオとバラードは自然画像で学習したこのネットワークが、古典的な受容野の外側からの影響として知られていた視覚野ニューロンの性質を説明できることを示した。代表例が端点抑制（end-stopping）である。ある長さを超えて受容野からはみ出す線分に対して、ニューロンの応答がかえって弱まる現象である。自然画像では線分は受容野を越えて続いていることが多いため、上位の階層は「この線分は続く」と予測する。予測が当たっていれば予測誤差は小さくなり、誤差を運ぶニューロンの応答は弱まる。つまり、応答の抑制は「予測が当たった」ことの表れとして解釈できるのである<span
+class="citation" data-cites="Rao1999">(Rao and Ballard
+1999)</span>。</p>
+<p>予測符号化の各階層は、データの空間的・時間的な統計的規則性を学習し、下位の活動のうち予測可能な冗長な部分を取り除いて効率よく符号化する<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。その背後にある原理は<strong>予測誤差最小化</strong>（prediction
+error minimization; PEM）である<span class="citation"
+data-cites="Friston2005 FristonKiebel2009 Friston2010">(Friston 2005,
+2010; Friston and Kiebel
+2009)</span>。この原理を知覚だけでなく認知過程全般に広げた枠組みは、予測処理（predictive
+processing）と呼ばれる<span class="citation"
+data-cites="Clark2013">(Clark 2013)</span>。</p>
+<h3 id="subsec:ch05-gaussian-hierarchy">5.2.2　ガウス階層生成モデルとしての定式化</h3>
+<p>それでは、予測誤差の伝搬が確率的生成モデルからどのように導かれるかを確かめよう。ラオとバラードの原論文は、非線形な生成関数や、疎な表現を促す事前分布も含めた一般的な形で書かれている<span
+class="citation" data-cites="Rao1999">(Rao and Ballard
+1999)</span>。ここでは、線形の生成関数とガウス事前分布を用いた二階層モデルで、予測誤差の伝搬を導く。</p>
+<blockquote>
+<p><strong>定義：2階層ガウス生成モデル</strong></p>
+<p>感覚観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><msub><mi>D</mi><mn>0</mn></msub></msup></mrow><annotation encoding="application/x-tex">o \in \mathbb{R}^{D_0}</annotation></semantics></math></span>、第1層の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><msub><mi>D</mi><mn>1</mn></msub></msup></mrow><annotation encoding="application/x-tex">s^{(1)} \in \mathbb{R}^{D_1}</annotation></semantics></math></span>、第2層の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><msub><mi>D</mi><mn>2</mn></msub></msup></mrow><annotation encoding="application/x-tex">s^{(2)} \in \mathbb{R}^{D_2}</annotation></semantics></math></span>
+の同時分布が、上位から下位への連鎖 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∣</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(o, s^{(1)}, s^{(2)}) = p(s^{(2)})\,p(s^{(1)} \mid s^{(2)})\,p(o \mid s^{(1)})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-hier-joint">(5.1)</span></span></span> に分解され、各因子が
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi mathvariant="script">𝒩</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>o</mi><mo>∣</mo><msub><mi>U</mi><mn>1</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup><mi>I</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∣</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi mathvariant="script">𝒩</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∣</mo><msub><mi>U</mi><mn>2</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mi>I</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi mathvariant="script">𝒩</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∣</mo><mn>0</mn><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mi>I</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    p(o \mid s^{(1)}) &amp;= \mathcal{N}\bigl(o \mid U_1 s^{(1)},\, \sigma_0^2 I\bigr),\\
+    p(s^{(1)} \mid s^{(2)}) &amp;= \mathcal{N}\bigl(s^{(1)} \mid U_2 s^{(2)},\, \sigma_1^2 I\bigr),\\
+    p(s^{(2)}) &amp;= \mathcal{N}\bigl(s^{(2)} \mid 0,\, \sigma_2^2 I\bigr)
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-hier-gauss">(5.2)</span></span></span>
+で与えられるとき、これを<strong>2階層ガウス生成モデル</strong>と呼ぶ。ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mn>1</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><msub><mi>D</mi><mn>0</mn></msub><mo>×</mo><msub><mi>D</mi><mn>1</mn></msub></mrow></msup></mrow><annotation encoding="application/x-tex">U_1 \in \mathbb{R}^{D_0 \times D_1}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mn>2</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><msub><mi>D</mi><mn>1</mn></msub><mo>×</mo><msub><mi>D</mi><mn>2</mn></msub></mrow></msup></mrow><annotation encoding="application/x-tex">U_2 \in \mathbb{R}^{D_1 \times D_2}</annotation></semantics></math></span>
+は上位の状態から下位の状態を予測する重み行列、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sigma_0^2, \sigma_1^2, \sigma_2^2</annotation></semantics></math></span>
+は各層の予測のばらつきを表す分散、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math></span>
+は適切な次元の単位行列である。</p>
+</blockquote>
+<p>式<a href="#eq:ch05-hier-gauss">(5.2)</a>は、第2層の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(2)}</annotation></semantics></math></span>
+が「第1層はだいたい
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mn>2</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">U_2 s^{(2)}</annotation></semantics></math></span>
+になるはずだ」と予測し、第1層の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(1)}</annotation></semantics></math></span>
+が「感覚入力はだいたい
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mn>1</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">U_1 s^{(1)}</annotation></semantics></math></span>
+になるはずだ」と予測している、と読める。図<a href="#fig:ch05-pc-hierarchy">5.1</a>(a)はこの生成モデルを第2章のPGMの文法で描いたものである。構造としては、第3章の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>→</mo><msub><mi>z</mi><mi>k</mi></msub><mo>→</mo><msub><mi>x</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">w \to z_k \to x_k</annotation></semantics></math></span>
+という一本の枝と同じ形をしている。違いは、第3章の頂点
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が集団で共有される記号であったのに対し、ここでの頂点
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(2)}</annotation></semantics></math></span>
+は一つの脳の中のより抽象的な表現だという点にある。</p>
+<p>分散の逆数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>ℓ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><annotation encoding="application/x-tex">\sigma_\ell^{-2}</annotation></semantics></math></span>
+は、第
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span>
+層の予測がどれだけ信頼できるかを表す量であり、第2章の式<a href="02.html#eq:ch02-gaussian-posterior-mean">(2.5)</a>でも登場した精度（precision）である。精度が高い層の予測誤差は大きな重みで扱われ、精度が低い層の予測誤差は割り引かれる。この重みづけが知覚にどう効くかは、後の手計算例で確かめる。</p>
+<figure id="fig:ch05-pc-hierarchy" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch05-pc-hierarchy.png" alt=""
+style="width:95.0%" />
+<figcaption>図5.1　予測符号化の2階層モデル。(a)
+生成モデルとしての表現。実線矢印は上位から下位への生成（予測）を、破線矢印は観測から状態への推論を表す。(b)
+神経回路としての実装の模式図<span class="citation"
+data-cites="Rao1999">(Rao and Ballard
+1999)</span>を本章の線形ガウス版に合わせて描き直したもの。状態ユニット
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(\ell)}</annotation></semantics></math></span>
+は下位への予測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>ℓ</mi></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">U_\ell s^{(\ell)}</annotation></semantics></math></span>
+を送り、誤差ユニット
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\varepsilon^{(\ell-1)}</annotation></semantics></math></span>
+は「下位の実際の値
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>−</mi><annotation encoding="application/x-tex">-</annotation></semantics></math></span>
+予測」を計算する。誤差は精度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">\sigma^{-2}</annotation></semantics></math></span>
+で重みづけされて上位の状態ユニットへ送り返され（破線）、同じ層の誤差は自層の状態を事前の予測へ引き戻す。</figcaption>
+</figure>
+<h3 id="subsec:ch05-pc-derivation">5.2.3　予測誤差の伝搬を導く</h3>
+<p>観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+が与えられたとき、脳は状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">s^{(1)}, s^{(2)}</annotation></semantics></math></span>
+をどう決めればよいだろうか。ラオとバラードのモデルでは、観測のもとで最も確からしい状態、つまり事後確率を最大にする状態（maximum
+a posteriori; MAP推定）を、勾配法によって少しずつ探す。事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∣</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s^{(1)}, s^{(2)} \mid o)</annotation></semantics></math></span>
+は同時分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o, s^{(1)}, s^{(2)})</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+によらない定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o)</annotation></semantics></math></span>
+で割ったものなので、事後確率の最大化は同時分布の対数の最大化、すなわち負の対数同時確率の最小化と同じである。この最小化の勾配を計算すると、図<a href="#fig:ch05-pc-hierarchy">5.1</a>(b)の信号の流れがそのまま現れる。</p>
+<blockquote>
+<p><strong>導出：2階層ガウスモデルにおける予測誤差の伝搬と学習則</strong></p>
+<p><span>【第1歩：ガウス分布の対数】</span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></span>
+次元ガウス分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>m</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{N}(y \mid m, \sigma^2 I)</annotation></semantics></math></span>
+の確率密度の対数は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>m</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>y</mi><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>−</mo><mfrac><mi>D</mi><mn>2</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \log \mathcal{N}(y \mid m, \sigma^2 I) = -\frac{1}{2\sigma^2}\lVert y - m \rVert^2 - \frac{D}{2}\log(2\pi\sigma^2)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-log-gauss">(5.3)</span></span></span> である。第2項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span>
+にも
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>
+にもよらない定数である。</p>
+<p><span>【第2歩：負の対数同時確率の書き下し】</span> 式<a href="#eq:ch05-hier-joint">(5.1)</a>の対数をとると積が和になる。そこへ式<a href="#eq:ch05-hier-gauss">(5.2)</a>の三つのガウス分布それぞれに式<a href="#eq:ch05-log-gauss">(5.3)</a>を当てはめ、符号を反転させる。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>∣</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>o</mi><mo>−</mo><msub><mi>U</mi><mn>1</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msub><mi>U</mi><mn>2</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>C</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{align}
+  -\log p(o, s^{(1)}, s^{(2)})
+  &amp;= -\log p(o \mid s^{(1)}) - \log p(s^{(1)} \mid s^{(2)}) - \log p(s^{(2)}) \\
+  &amp;= \frac{1}{2\sigma_0^2}\lVert o - U_1 s^{(1)} \rVert^2
+   + \frac{1}{2\sigma_1^2}\lVert s^{(1)} - U_2 s^{(2)} \rVert^2
+   + \frac{1}{2\sigma_2^2}\lVert s^{(2)} \rVert^2 + C
+\end{align}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-neg-log-joint">(5.4)</span></span></span> ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><msub><mi>D</mi><mn>0</mn></msub><mn>2</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msub><mi>D</mi><mn>1</mn></msub><mn>2</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msub><mi>D</mi><mn>2</mn></msub><mn>2</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C = \frac{D_0}{2}\log(2\pi\sigma_0^2) + \frac{D_1}{2}\log(2\pi\sigma_1^2) + \frac{D_2}{2}\log(2\pi\sigma_2^2)</annotation></semantics></math></span>
+は状態にも重みにもよらない定数である。</p>
+<p><span>【第3歩：予測誤差の定義】</span> 各層について「実際の値
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>−</mi><annotation encoding="application/x-tex">-</annotation></semantics></math></span>
+上位からの予測」を予測誤差として定める。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>≔</mo><mi>o</mi><mo>−</mo><msub><mi>U</mi><mn>1</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>≔</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msub><mi>U</mi><mn>2</mn></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>≔</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><mn>0</mn><mo>=</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \varepsilon^{(0)} \coloneqq o - U_1 s^{(1)},\qquad
+  \varepsilon^{(1)} \coloneqq s^{(1)} - U_2 s^{(2)},\qquad
+  \varepsilon^{(2)} \coloneqq s^{(2)} - 0 = s^{(2)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-pred-errors">(5.5)</span></span></span> これを用いて、式<a href="#eq:ch05-neg-log-joint">(5.4)</a>から定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>
+を除いた部分をエネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℰ</mi><annotation encoding="application/x-tex">\mathcal{E}</annotation></semantics></math></span>
+と名づける。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℰ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mrow></mfrac><mo>+</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mrow></mfrac><mo>+</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{E}(s^{(1)}, s^{(2)}) \coloneqq
+  \frac{\lVert \varepsilon^{(0)} \rVert^2}{2\sigma_0^2}
+  + \frac{\lVert \varepsilon^{(1)} \rVert^2}{2\sigma_1^2}
+  + \frac{\lVert \varepsilon^{(2)} \rVert^2}{2\sigma_2^2}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-energy">(5.6)</span></span></span> エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℰ</mi><annotation encoding="application/x-tex">\mathcal{E}</annotation></semantics></math></span>
+は、精度で重みづけした予測誤差の二乗和に他ならない。</p>
+<p><span>【第4歩：第1層の状態に関する勾配】</span> ベクトル値関数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varepsilon(s)</annotation></semantics></math></span>
+について、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>∂</mi><mrow><mi>∂</mi><mi>s</mi></mrow></mfrac><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>ε</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>∂</mi><mi>ε</mi></mrow><mrow><mi>∂</mi><mi>s</mi></mrow></mfrac><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>⊤</mi></msup><mi>ε</mi></mrow><annotation encoding="application/x-tex">\frac{\partial}{\partial s}\frac{1}{2}\lVert \varepsilon \rVert^2 = \bigl(\frac{\partial \varepsilon}{\partial s}\bigr)^{\top}\varepsilon</annotation></semantics></math></span>
+が成り立つ（連鎖律）。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(1)}</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\varepsilon^{(0)}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\varepsilon^{(1)}</annotation></semantics></math></span>
+の二つに含まれ、それぞれのヤコビ行列は式<a href="#eq:ch05-pred-errors">(5.5)</a>より
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mrow><mi>∂</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><mi>−</mi><msub><mi>U</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\frac{\partial \varepsilon^{(0)}}{\partial s^{(1)}} = -U_1</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mrow><mi>∂</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">\frac{\partial \varepsilon^{(1)}}{\partial s^{(1)}} = I</annotation></semantics></math></span>
+である。したがって <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℰ</mi></mrow><mrow><mi>∂</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>U</mi><mn>1</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>+</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><msup><mi>I</mi><mi>⊤</mi></msup><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><msubsup><mi>U</mi><mn>1</mn><mi>⊤</mi></msubsup><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>+</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\partial \mathcal{E}}{\partial s^{(1)}}
+  = \frac{1}{\sigma_0^2}(-U_1)^{\top}\varepsilon^{(0)} + \frac{1}{\sigma_1^2} I^{\top}\varepsilon^{(1)}
+  = -\frac{1}{\sigma_0^2}U_1^{\top}\varepsilon^{(0)} + \frac{1}{\sigma_1^2}\varepsilon^{(1)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-grad-s1">(5.7)</span></span></span> を得る。</p>
+<p><span>【第5歩：第2層の状態に関する勾配】</span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(2)}</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\varepsilon^{(1)}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\varepsilon^{(2)}</annotation></semantics></math></span>
+に含まれ、ヤコビ行列は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mrow><mi>∂</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><mi>−</mi><msub><mi>U</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\frac{\partial \varepsilon^{(1)}}{\partial s^{(2)}} = -U_2</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mrow><mi>∂</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">\frac{\partial \varepsilon^{(2)}}{\partial s^{(2)}} = I</annotation></semantics></math></span>
+である。同じ計算により <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℰ</mi></mrow><mrow><mi>∂</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><msubsup><mi>U</mi><mn>2</mn><mi>⊤</mi></msubsup><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>+</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mfrac><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\partial \mathcal{E}}{\partial s^{(2)}}
+  = -\frac{1}{\sigma_1^2}U_2^{\top}\varepsilon^{(1)} + \frac{1}{\sigma_2^2}\varepsilon^{(2)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-grad-s2">(5.8)</span></span></span> となる。</p>
+<p><span>【第6歩：状態の更新則（知覚）】</span> 正の定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math></span>
+を速さとして、状態をエネルギーの勾配の逆向きに動かす
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><mi>s</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mi>κ</mi><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℰ</mi></mrow><mrow><mi>∂</mi><mi>s</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{\mathrm{d}s}{\mathrm{d}\tau} = -\kappa\frac{\partial \mathcal{E}}{\partial s}</annotation></semantics></math></span>
+を考える（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span>
+は推論の内部時間）。式<a href="#eq:ch05-grad-s1">(5.7)</a>・式<a href="#eq:ch05-grad-s2">(5.8)</a>を代入すると、
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac><mo>=</mo><mi>κ</mi><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><msubsup><mi>U</mi><mn>1</mn><mi>⊤</mi></msubsup><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi mathvariant="normal">d</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac><mo>=</mo><mi>κ</mi><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><msubsup><mi>U</mi><mn>2</mn><mi>⊤</mi></msubsup><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mfrac><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\mathrm{d}s^{(1)}}{\mathrm{d}\tau} = \kappa\left[\frac{1}{\sigma_0^2}U_1^{\top}\varepsilon^{(0)} - \frac{1}{\sigma_1^2}\varepsilon^{(1)}\right],\qquad
+  \frac{\mathrm{d}s^{(2)}}{\mathrm{d}\tau} = \kappa\left[\frac{1}{\sigma_1^2}U_2^{\top}\varepsilon^{(1)} - \frac{1}{\sigma_2^2}\varepsilon^{(2)}\right]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-state-dynamics">(5.9)</span></span></span> が得られる。</p>
+<p><span>【第7歩：重みの更新則（学習）】</span> 重み
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mn>1</mn></msub><annotation encoding="application/x-tex">U_1</annotation></semantics></math></span>
+が現れるのは第1項だけである。行列微分の公式
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>∂</mi><mrow><mi>∂</mi><mi>U</mi></mrow></mfrac><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>o</mi><mo>−</mo><mi>U</mi><mi>s</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>−</mo><mi>U</mi><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>s</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\frac{\partial}{\partial U}\frac{1}{2}\lVert o - U s \rVert^2 = -(o - U s)\,s^{\top}</annotation></semantics></math></span>
+を用いると
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℰ</mi></mrow><mrow><mi>∂</mi><msub><mi>U</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\frac{\partial \mathcal{E}}{\partial U_1} = -\frac{1}{\sigma_0^2}\varepsilon^{(0)}\bigl(s^{(1)}\bigr)^{\top}</annotation></semantics></math></span>
+となる。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mn>2</mn></msub><annotation encoding="application/x-tex">U_2</annotation></semantics></math></span>
+についても同様である。学習率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\eta &gt; 0</annotation></semantics></math></span>
+で勾配の逆向きに動かせば、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>U</mi><mn>1</mn></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac><mo>=</mo><mfrac><mi>η</mi><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mfrac><mspace width="0.167em"></mspace><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>⊤</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>U</mi><mn>2</mn></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac><mo>=</mo><mfrac><mi>η</mi><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><mspace width="0.167em"></mspace><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\mathrm{d}U_1}{\mathrm{d}\tau} = \frac{\eta}{\sigma_0^2}\,\varepsilon^{(0)}\bigl(s^{(1)}\bigr)^{\top},\qquad
+  \frac{\mathrm{d}U_2}{\mathrm{d}\tau} = \frac{\eta}{\sigma_1^2}\,\varepsilon^{(1)}\bigl(s^{(2)}\bigr)^{\top}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-weight-learning">(5.10)</span></span></span>
+を得る。ラオとバラードのモデルでは、状態の更新は速く、重みの更新は多くの入力にわたってゆっくり進むと仮定されている<span
+class="citation" data-cites="Rao1999">(Rao and Ballard
+1999)</span>。</p>
+</blockquote>
+<p>導出の結果を、言葉と式で整理しておこう。</p>
+<blockquote>
+<p><strong>命題：予測誤差の階層的伝搬</strong></p>
+<p>2階層ガウス生成モデル（式<a href="#eq:ch05-hier-gauss">(5.2)</a>）のもとで、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+が与えられたときの状態のMAP推定を勾配法で行うと、各層の状態は「下の層から送られてくる、精度で重みづけされた予測誤差」と「自分の層の予測誤差」の二つの信号だけによって更新される。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac><mo>=</mo><mi>κ</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><munder><munder><mrow><msubsup><mi>σ</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mspace width="0.167em"></mspace><msubsup><mi>U</mi><mi>ℓ</mi><mi>⊤</mi></msubsup><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">下からの誤差</mtext></munder><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><munder><munder><mrow><msubsup><mi>σ</mi><mi>ℓ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mspace width="0.167em"></mspace><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">自層の誤差</mtext></munder><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\mathrm{d}s^{(\ell)}}{\mathrm{d}\tau}
+  = \kappa\Bigl[\underbrace{\sigma_{\ell-1}^{-2}\,U_\ell^{\top}\varepsilon^{(\ell-1)}}_{\text{下からの誤差}}
+  \;-\; \underbrace{\sigma_{\ell}^{-2}\,\varepsilon^{(\ell)}}_{\text{自層の誤差}}\Bigr]
+  \qquad (\ell = 1, 2)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-prop-pc">(5.11)</span></span></span> また重み
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">U_\ell</annotation></semantics></math></span>
+の学習は、下位の予測誤差
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\varepsilon^{(\ell-1)}</annotation></semantics></math></span>
+と上位の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">s^{(\ell)}</annotation></semantics></math></span>
+の積に比例する局所的な規則（式<a href="#eq:ch05-weight-learning">(5.10)</a>）で行われる。各層の計算に必要なのは、隣接する層の状態と誤差だけである。</p>
+</blockquote>
+<p>式<a href="#eq:ch05-prop-pc">(5.11)</a>の第1項は、下の層で「予測が外れた分」を重み行列の転置
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>U</mi><mi>ℓ</mi><mi>⊤</mi></msubsup><annotation encoding="application/x-tex">U_\ell^{\top}</annotation></semantics></math></span>
+で逆向きに送り返し、それを説明できる方向へ状態を動かす力である。第2項は、上の層からの予測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msub><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">U_{\ell+1}s^{(\ell+1)}</annotation></semantics></math></span>
+に状態を引き戻す力である。二つの力が釣り合ったところで状態は止まり、そこが事後確率の最大点になる。つまり、知覚とは「感覚に合わせよ」というボトムアップの力と「上からの予測に従え」というトップダウンの力の綱引きの結果として読めるのである。第2章の式<a href="02.html#eq:ch02-vfe-two-terms">(2.18)</a>で、変分自由エネルギーを予測誤差の項と正則化の項の綱引きとして読んだことを思い出そう。ここで見ているのは、その綱引きを神経回路の信号の流れとして書き直したものである。</p>
+<p>もう一つ注目したいのは、学習則<a href="#eq:ch05-weight-learning">(5.10)</a>が、誤差を運ぶユニットの活動と状態ユニットの活動の積という、シナプスの両側で手に入る量だけで書けていることである。全体のエネルギーを中央で集計する必要はない。この局所性は、予測符号化が脳の回路として実装可能だと考えられてきた理由の一つである。</p>
+<blockquote>
+<p><strong>具体例：精度による重みづけを手計算で確かめる</strong></p>
+<p>最も単純な1次元・1階層の場合で、式<a href="#eq:ch05-prop-pc">(5.11)</a>の動きを追ってみよう。状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+の事前分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>∣</mo><mn>0</mn><mo>,</mo><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s) = \mathcal{N}(s \mid 0, \sigma_1^2)</annotation></semantics></math></span>、観測モデルを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><mi>s</mi><mo>,</mo><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o \mid s) = \mathcal{N}(o \mid s, \sigma_0^2)</annotation></semantics></math></span>
+とし（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">U_1 = 1</annotation></semantics></math></span>）、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">o = 2</annotation></semantics></math></span>
+を得たとする。予測誤差は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>o</mi><mo>−</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">\varepsilon^{(0)} = o - s</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>s</mi><mo>−</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon^{(1)} = s - 0</annotation></semantics></math></span>
+であり、更新則は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><mi>s</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac><mo>=</mo><mi>κ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup><mo>−</mo><mi>s</mi><mi>/</mi><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\frac{\mathrm{d}s}{\mathrm{d}\tau} = \kappa\bigl[(o - s)/\sigma_0^2 - s/\sigma_1^2\bigr]</annotation></semantics></math></span>
+となる。</p>
+<p>まず
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_0^2 = \sigma_1^2 = 1</annotation></semantics></math></span>
+とし、刻み幅
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>τ</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\kappa\,\Delta\tau = 0.25</annotation></semantics></math></span>
+のオイラー法で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s = 0</annotation></semantics></math></span>
+から更新する。1回の更新は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>←</mo><mi>s</mi><mo>+</mo><mn>0.25</mn><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>s</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>=</mo><mn>0.5</mn><mspace width="0.167em"></mspace><mi>s</mi><mo>+</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">s \leftarrow s + 0.25\bigl[(2 - s) - s\bigr] = 0.5\,s + 0.5</annotation></semantics></math></span>
+となるので、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>:</mo><mspace width="0.222em"></mspace><mn>0</mn><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mn>0.5</mn><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mn>0.75</mn><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mn>0.875</mn><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mn>0.9375</mn><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mi>⋯</mi><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mn>1</mn></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  s:\ 0 \;\to\; 0.5 \;\to\; 0.75 \;\to\; 0.875 \;\to\; 0.9375 \;\to\; \cdots \;\to\; 1
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span> と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mo>*</mo></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s^\ast = 1</annotation></semantics></math></span>
+に収束する。収束点では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varepsilon^{(0)} = 1</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varepsilon^{(1)} = 1</annotation></semantics></math></span>
+であり、二つの誤差が同じ重みで釣り合っている。</p>
+<p>次に、感覚の精度を4倍に上げて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\sigma_0^2 = 0.25</annotation></semantics></math></span>
+とする。釣り合いの条件
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>0.25</mn><mo>=</mo><mi>s</mi><mi>/</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">(2 - s)/0.25 = s/1</annotation></semantics></math></span>
+を解くと
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>−</mo><mn>4</mn><mi>s</mi><mo>=</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">8 - 4s = s</annotation></semantics></math></span>
+より
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mo>*</mo></msup><mo>=</mo><mn>1.6</mn></mrow><annotation encoding="application/x-tex">s^\ast = 1.6</annotation></semantics></math></span>
+である。このとき
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">\varepsilon^{(0)} = 0.4</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mn>1.6</mn></mrow><annotation encoding="application/x-tex">\varepsilon^{(1)} = 1.6</annotation></semantics></math></span>
+と誤差の大きさは違うが、精度をかけた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4</mn><mi>/</mi><mn>0.25</mn><mo>=</mo><mn>1.6</mn></mrow><annotation encoding="application/x-tex">0.4/0.25 = 1.6</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.6</mn><mi>/</mi><mn>1</mn><mo>=</mo><mn>1.6</mn></mrow><annotation encoding="application/x-tex">1.6/1 = 1.6</annotation></semantics></math></span>
+はやはり釣り合っている。感覚が信頼できるほど、状態は事前の予測から離れて感覚の側へ引き寄せられる。収束点
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mo>*</mo></msup><annotation encoding="application/x-tex">s^\ast</annotation></semantics></math></span>
+は、第2章の式<a href="02.html#eq:ch02-gaussian-posterior-mean">(2.5)</a>で求めたガウス事後分布の平均と一致する。実際、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu_0 = 0</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math></span>
+を代入すると
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>⋅</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>⋅</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.6</mn></mrow><annotation encoding="application/x-tex">(1 \cdot 0 + 4 \cdot 2)/(1 + 4) = 1.6</annotation></semantics></math></span>
+である。</p>
+</blockquote>
+<p>この手計算は、精度が知覚の性質を大きく左右することを示している。認知ロボティクスでは、精度による予測誤差の重みづけを学習に取り入れることで、感覚運動系列の確率的な揺らぎの構造をロボットが抽出できることが示されている<span
+class="citation" data-cites="Murata2017">(Murata et al.
+2017)</span>。さらに、精度の異常によって自閉スペクトラム症などにみられる知覚や行動の特性を説明しようとする研究もある<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。この系譜は第<a href="#sec:ch05-two-streams">5.5</a>節で改めて取り上げる。</p>
+<h2 id="sec:ch05-fep">5.3　自由エネルギー原理――知覚・学習・行動の統一</h2>
+<p>前節の予測符号化は、状態の点推定を勾配法で求める仕組みであった。しかし脳が扱っているのは、本来は不確かさを伴う信念であるはずだ。予測誤差の最小化を、不確かさを含む確率的な推論の言葉で書き直すことはできないだろうか。そしてその言葉で、知覚だけでなく学習や行動まで語ることはできないだろうか。フリストン（Karl
+Friston）の自由エネルギー原理（free energy principle;
+FEP）は、この問いに対する一つの答えである<span class="citation"
+data-cites="Friston2010">(Friston 2010)</span>。</p>
+<blockquote>
+<p><strong>具体例：暗い部屋で照明のスイッチを探す</strong></p>
+<p>停電から復旧した夜、真っ暗な廊下で壁のスイッチを手探りで探している場面を思い浮かべよう。指先が「スイッチがあるはずの場所」に触れたが、予想していた出っ張りがなく、平らな壁の感触しかない。このとき私たちが予測誤差を減らす方法は二つある。</p>
+<p>一つは解釈を変えることである。「ここはスイッチではなく壁だ。スイッチはもう少し右だろう」と、頭の中の状態についての信念を更新する。これが知覚にあたる。もう一つは身体を動かすことである。手を少し右へずらし、予想どおりの出っ張りの感触を実際に得にいく。これが行動にあたる。さらに、この家に住み続けるうちに、スイッチの位置そのものについての知識が身についていく。これが学習にあたる。</p>
+</blockquote>
+<p>例の三つの営みは、いずれも「予想した感覚と実際の感覚の食い違いを減らす」という点で共通している。自由エネルギー原理は、この共通点を一つの量の最小化として表現する。</p>
+<h3 id="subsec:ch05-surprise-vfe">5.3.1　サプライズと変分自由エネルギー</h3>
+<p>自由エネルギー原理は、生物の脳や細胞のような自己組織化するシステムが、環境とのあいだで平衡を保つしくみを、感覚に伴うサプライズ、あるいは変分自由エネルギーの最小化として定式化したものである<span
+class="citation" data-cites="Friston2010 Taniguchi2023WM">(Friston 2010;
+Taniguchi et al. 2023)</span>。第2章で触れたように、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+の負の対数周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log p(o)</annotation></semantics></math></span>
+は、その観測がどれだけ予想外であったかを表すサプライズ（surprise）と呼ばれる。機械学習では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(o)</annotation></semantics></math></span>
+をエビデンス（evidence）と呼ぶことが多く、サプライズとエビデンスは符号が逆なだけで同じ量を指している<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。</p>
+<p>サプライズを直接計算するには、第2章で見たとおり潜在変数についての積分が必要であり、一般には計算できない。そこで、計算可能な上界である変分自由エネルギーで代用する。第2章で導いた式<a href="02.html#eq:ch02-logpx-decomposition">(2.17)</a>・式<a href="02.html#eq:ch02-vfe-two-terms">(2.18)</a>を、本章の記法
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(o, s)</annotation></semantics></math></span>
+で書き直し、符号の関係を命題として明示しておこう。</p>
+<blockquote>
+<p><strong>命題：変分自由エネルギー・ELBO・サプライズの関係</strong></p>
+<p>生成モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o, s) = p(s)\,p(o \mid s)</annotation></semantics></math></span>
+と任意の近似事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s)</annotation></semantics></math></span>
+について、変分自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(q)</annotation></semantics></math></span>
+は ELBO の符号を反転させたものであり、サプライズの上界を与える。さらに
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(q)</annotation></semantics></math></span>
+は二通りに分解できる。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">O</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><munder><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">複雑さ</mtext></munder><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">正確さ</mtext></munder></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><munder><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>∣</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">事後分布とのずれ</mtext></munder><mspace width="0.278em"></mspace><munder><munder><mrow><mi>−</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">サプライズ</mtext></munder><mspace width="0.278em"></mspace><mo>≥</mo><mspace width="0.278em"></mspace><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{align}
+  F(q) &amp;= -\mathrm{ELBO}(q) \;=\; \mathbb{E}_{q(s)}\bigl[\log q(s) - \log p(o, s)\bigr]
+  \\
+  &amp;= \underbrace{D_{\mathrm{KL}}\bigl(q(s) \parallel p(s)\bigr)}_{\text{複雑さ}}
+  \;-\; \underbrace{\mathbb{E}_{q(s)}\bigl[\log p(o \mid s)\bigr]}_{\text{正確さ}}
+  \\
+  &amp;= \underbrace{D_{\mathrm{KL}}\bigl(q(s) \parallel p(s \mid o)\bigr)}_{\text{事後分布とのずれ}}
+  \;\underbrace{-\,\log p(o)}_{\text{サプライズ}}
+  \;\ge\; -\log p(o)
+\end{align}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-vfe-def">(5.12)</span><span id="eq:ch05-vfe-complexity-accuracy">(5.13)</span><span id="eq:ch05-vfe-divergence-surprise">(5.14)</span></span></span> 等号は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>∣</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s) = p(s \mid o)</annotation></semantics></math></span>
+のときに限り成り立つ。</p>
+</blockquote>
+<p>この命題の三つの式は、どれも第2章の導出ノートで一行ずつ確かめた恒等式の書き換えである。式<a href="#eq:ch05-vfe-complexity-accuracy">(5.13)</a>は第2章の式<a href="02.html#eq:ch02-vfe-two-terms">(2.18)</a>そのものであり、フリストンは第1項を複雑さ（complexity）、第2項の符号を反転させたものを正確さ（accuracy）と呼ぶ<span
+class="citation" data-cites="Friston2010">(Friston 2010)</span>。式<a href="#eq:ch05-vfe-divergence-surprise">(5.14)</a>は第2章の式<a href="02.html#eq:ch02-logpx-decomposition">(2.17)</a>の両辺の符号を反転させたものである。</p>
+<p>符号の取り違えは初学者がつまずきやすい点なので、まとめておく。機械学習の文献は
+ELBO
+を最大化すると書き、自由エネルギー原理の文献は変分自由エネルギーを最小化すると書く。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">O</mi></mrow></mrow><annotation encoding="application/x-tex">F = -\mathrm{ELBO}</annotation></semantics></math></span>
+であるから、二つはまったく同じ操作である。同様に、機械学習では対数エビデンス
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(o)</annotation></semantics></math></span>
+の下界を押し上げると言い、自由エネルギー原理ではサプライズ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log p(o)</annotation></semantics></math></span>
+の上界を押し下げると言う。つまり、両分野は同じ不等式を反対側から眺めているにすぎない。</p>
+<h3 id="subsec:ch05-pc-as-fep">5.3.2　予測符号化は自由エネルギー最小化の特殊例である</h3>
+<p>前節の予測符号化は、変分自由エネルギーの最小化とどう関係するのだろうか。サーベイ<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>は、自由エネルギー原理における知覚を、MAP推定を用いた元来の予測符号化の変分ベイズ版とみなせると述べている<span
+class="citation" data-cites="FristonKiebel2009">(Friston and Kiebel
+2009)</span>。また、変分自由エネルギーは単純化の仮定のもとで予測誤差の量として理解できる<span
+class="citation" data-cites="Friston2005 Friston2010">(Friston 2005,
+2010)</span>。この関係を、第<a href="#sec:ch05-predictive-coding">5.2</a>節の線形ガウスモデルで厳密に確かめよう。近似事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+をガウス分布に限ると、変分自由エネルギーの平均に依存する部分は、予測符号化のエネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℰ</mi><annotation encoding="application/x-tex">\mathcal{E}</annotation></semantics></math></span>
+に一致する。</p>
+<blockquote>
+<p><strong>導出：線形ガウスモデルで変分自由エネルギーが予測誤差エネルギーに帰着すること</strong></p>
+<p>第<a href="#sec:ch05-predictive-coding">5.2</a>節のモデルで、二つの層の状態をまとめて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><msup><mi>s</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s = (s^{(1)}, s^{(2)})</annotation></semantics></math></span>
+と書く。近似事後分布を平均
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span>、共分散行列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></span>
+のガウス分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>∣</mo><mi>μ</mi><mo>,</mo><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s) = \mathcal{N}(s \mid \mu, \Sigma)</annotation></semantics></math></span>
+に限る。</p>
+<p><span>【第1歩：負の対数同時確率が二次式であること】</span> 式<a href="#eq:ch05-neg-log-joint">(5.4)</a>の各項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+の一次式の二乗ノルムなので、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log p(o, s)</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+の二次式である。二次式は、その最小点
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>s</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{s}</annotation></semantics></math></span>
+と、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+によらない対称行列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math></span>（ヘッセ行列）を用いて
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+  -\log p(o, s) = \tfrac{1}{2}(s - \hat{s})^{\top}\Lambda\,(s - \hat{s}) + c
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-quadratic-form">(5.15)</span></span></span>
+と書ける。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+によらない定数である。線形ガウスモデルでは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+にも
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+にもよらない点が重要である。</p>
+<p><span>【第2歩：変分自由エネルギーを二つの期待値に分ける】</span> 式<a href="#eq:ch05-vfe-def">(5.12)</a>より <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>+</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F(q) = \mathbb{E}_{q(s)}\bigl[-\log p(o, s)\bigr] + \mathbb{E}_{q(s)}\bigl[\log q(s)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-vfe-split">(5.16)</span></span></span> である。第2項はガウス分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+のエントロピー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">H[q]</annotation></semantics></math></span>
+の符号を反転させたもので、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>−</mi><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>e</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-H[q] = -\tfrac{1}{2}\log\det(2\pi e\,\Sigma)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></span>
+だけで決まる。</p>
+<p><span>【第3歩：二次式の期待値を計算する】</span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s - \hat{s} = (s - \mu) + (\mu - \hat{s})</annotation></semantics></math></span>
+と分けて式<a href="#eq:ch05-quadratic-form">(5.15)</a>を展開すると
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  (s - \hat{s})^{\top}\Lambda(s - \hat{s})
+  = (s - \mu)^{\top}\Lambda(s - \mu) + 2(\mu - \hat{s})^{\top}\Lambda(s - \mu) + (\mu - \hat{s})^{\top}\Lambda(\mu - \hat{s})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-quadratic-expand">(5.17)</span></span></span>
+となる。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+のもとで期待値をとると、第1項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}_q[(s-\mu)^{\top}\Lambda(s-\mu)] = \mathrm{tr}(\Lambda\Sigma)</annotation></semantics></math></span>、第2項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>s</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbb{E}_q[s - \mu] = 0</annotation></semantics></math></span>
+より
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>、第3項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></span>
+を含まないのでそのまま残る。したがって <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>−</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>c</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathbb{E}_{q(s)}\bigl[-\log p(o, s)\bigr]
+  = \tfrac{1}{2}(\mu - \hat{s})^{\top}\Lambda(\mu - \hat{s}) + c + \tfrac{1}{2}\mathrm{tr}(\Lambda\Sigma)
+  = -\log p(o, \mu) + \tfrac{1}{2}\mathrm{tr}(\Lambda\Sigma)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-expected-energy">(5.18)</span></span></span>
+である。最後の等号では、式<a href="#eq:ch05-quadratic-form">(5.15)</a>に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">s = \mu</annotation></semantics></math></span>
+を代入したものが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log p(o, \mu)</annotation></semantics></math></span>
+であることを使った。</p>
+<p><span>【第4歩：平均に依存する部分の同定】</span> 式<a href="#eq:ch05-expected-energy">(5.18)</a>と第2歩の結果を式<a href="#eq:ch05-vfe-split">(5.16)</a>に代入すると
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>e</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F(\mu, \Sigma) = -\log p(o, \mu) + \tfrac{1}{2}\mathrm{tr}(\Lambda\Sigma) - \tfrac{1}{2}\log\det(2\pi e\,\Sigma)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-vfe-gauss">(5.19)</span></span></span> を得る。右辺で平均
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span>
+を含むのは第1項だけである。さらに式<a href="#eq:ch05-neg-log-joint">(5.4)</a>と式<a href="#eq:ch05-energy">(5.6)</a>より
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">ℰ</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">-\log p(o, \mu) = \mathcal{E}(\mu) + C</annotation></semantics></math></span>
+であるから、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>F</mi></mrow><mrow><mi>∂</mi><mi>μ</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℰ</mi></mrow><mrow><mi>∂</mi><mi>s</mi></mrow></mfrac><msub><mo minsize="240%" maxsize="240%" stretchy="true" form="prefix">|</mo><mrow><mi>s</mi><mo>=</mo><mi>μ</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\partial F}{\partial \mu} = \frac{\partial \mathcal{E}}{\partial s}\bigg|_{s = \mu}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-vfe-grad-equals-pc">(5.20)</span></span></span> が成り立つ。つまり、平均
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span>
+について変分自由エネルギーを勾配降下する動きは、式<a href="#eq:ch05-state-dynamics">(5.9)</a>の予測誤差の伝搬と完全に一致する。</p>
+<p><span>【第5歩：共分散の最適値】</span>
+参考までに、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></span>
+についての勾配
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi mathvariant="normal">Λ</mi><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\tfrac{1}{2}\Lambda - \tfrac{1}{2}\Sigma^{-1}</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+と置くと
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">Σ</mi><mo>*</mo></msup><mo>=</mo><msup><mi mathvariant="normal">Λ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Sigma^\ast = \Lambda^{-1}</annotation></semantics></math></span>
+を得る。最適な不確かさは、エネルギーの曲がり具合（精度の総和）の逆数で与えられる。</p>
+</blockquote>
+<p>導出ノートが示したのは、線形ガウスモデルでは、予測符号化による状態の更新が、ガウス近似のもとでの変分自由エネルギー最小化の平均の部分そのものだということである。予測符号化は自由エネルギー原理の一つの特殊例として位置づけられる<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。逆に言えば、自由エネルギー原理は予測符号化に「どれくらい確信しているか」を表す共分散
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></span>
+を加え、確率的な推論として拡張したものと見ることができる。非線形なモデルでは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math></span>
+が状態に依存するため一致は近似になり、その近似はラプラス近似と呼ばれる手法の考え方に対応する。</p>
+<h3 id="subsec:ch05-perception-learning-action">5.3.3　知覚・学習・行動を一つの量で語る</h3>
+<p>ここで、暗い廊下の例に戻ろう。変分自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+は、近似事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s)</annotation></semantics></math></span>、生成モデルのパラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span>（前節の重み
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">U_\ell</annotation></semantics></math></span>
+など）、そして観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+の三つに依存する。観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+は外界から来るものだが、エージェントが行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></span>
+をとれば変わるので、ここでは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">o(a)</annotation></semantics></math></span>
+と書こう。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>o</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F\bigl(q, \theta, o(a)\bigr) = \mathbb{E}_{q(s)}\bigl[\log q(s) - \log p_\theta(o(a), s)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-vfe-three-args">(5.21)</span></span></span> 式<a href="#eq:ch05-vfe-three-args">(5.21)</a>は、変分自由エネルギーを下げる方法が三つあることを述べている。</p>
+<p>第一は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s)</annotation></semantics></math></span>
+を動かすことである。これは観測を説明する内部状態についての信念を更新すること、すなわち知覚にあたる。前節で見たとおり、この操作は予測と感覚の食い違いを、予測の側を変えることで縮める。</p>
+<p>第二は、パラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span>
+を動かすことである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span>
+についての勾配は
+<span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>F</mi></mrow><mrow><mi>∂</mi><mi>θ</mi></mrow></mfrac><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mfrac><mi>∂</mi><mrow><mi>∂</mi><mi>θ</mi></mrow></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\frac{\partial F}{\partial \theta} = \mathbb{E}_{q(s)}\bigl[-\frac{\partial}{\partial \theta}\log p_\theta(o, s)\bigr]</annotation></semantics></math></span>
+となり、エントロピーの項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span>
+を含まないので消える。前節の学習則<a href="#eq:ch05-weight-learning">(5.10)</a>はこの特殊例であった。知覚が一つひとつの観測に対して速く進むのに対し、学習は多くの観測にわたってゆっくり進む。これは、知覚と学習を同じ量の異なる時間尺度での最小化として捉える見方である。</p>
+<p>第三は、行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></span>
+を選んで観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+そのものを変えることである。式<a href="#eq:ch05-vfe-complexity-accuracy">(5.13)</a>を見ると、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+を含むのは正確さの項
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>∣</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}_{q(s)}[\log p(o \mid s)]</annotation></semantics></math></span>
+だけである。したがって行動は、感覚が予測に合うように感覚の方を変えることで変分自由エネルギーを下げる。サーベイ<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>の言葉を借りれば、知覚は感覚の予測を感覚入力に近づけ、行動は感覚入力を感覚の予測に近づける。この、行動による自由エネルギー最小化を能動的推論（active
+inference）と呼ぶ<span class="citation"
+data-cites="Friston2010 Parr2022AIF">(Friston 2010; Parr et al.
+2022)</span>。</p>
+<p>つまり、自由エネルギー原理のもとでは、知覚・学習・行動は「変分自由エネルギーを下げる」という一つの目的に対する、変数と時間尺度の異なる三つの手段として統一される。第2章で純粋に数学的な道具として導いた変分自由エネルギーが、ここでは脳と身体の働きを統一的に語る言葉になっている。</p>
+<h3 id="subsec:ch05-fep-caveats">5.3.4　自由エネルギー原理をどう受け止めるか</h3>
+<p>統一性の高い原理であるからこそ、その主張の強さと射程には注意が必要である。第一に、自由エネルギー原理は個々の神経回路の詳細を指定するものではなく、自己組織化するシステムの振る舞いを記述する枠組みである。それがどの神経基盤でどう実装されるかは別の経験的な問いであり、予測や予測誤差に対応する脳活動の証拠は蓄積されつつあるものの、理論はなお発展途上にある<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。</p>
+<p>第二に、現在の観測に対する変分自由エネルギーだけでは、行動の選び方について語れることが限られる。ボールを受け止めるには、これから先にどのような観測が得られるかを予測し、それにもとづいて行動の系列を選ばなければならない。未来の観測はまだ得られていないので、予測される観測についての期待値をとった期待自由エネルギー（expected
+free energy）が必要になる<span class="citation"
+data-cites="Parr2022AIF Taniguchi2023WM">(Parr et al. 2022; Taniguchi et
+al.
+2023)</span>。また、知らない場所を探索するとすぐには予測が当たらないので、予測誤差を減らすことと探索とは一見矛盾する。期待自由エネルギーは、この探索と活用のジレンマに対しても一つの答えを与える<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。この話題は第6章の中心主題であり、本章では予告にとどめる。</p>
+<h2 id="sec:ch05-world-model">5.4　世界モデル――部分観測マルコフ決定過程としての定式化</h2>
+<p>予測符号化と自由エネルギー原理は、主に神経科学と認知科学の文脈で育ってきた。一方、近年の人工知能研究では、深層学習による表現学習と強化学習の発展を背景に、世界モデルが改めて注目を集めている<span
+class="citation" data-cites="Ha2018Recurrent Taniguchi2023WM">(Ha and
+Schmidhuber 2018a; Taniguchi et al.
+2023)</span>。この節では世界モデルを確率的生成モデルとして定式化し、変分自由エネルギーとの結びつきを確かめる。</p>
+<blockquote>
+<p><strong>具体例：カップを押すロボットの「頭の中の試行」</strong></p>
+<p>テーブルの上のカップを、ロボットアームで押して所定の位置まで動かす課題を考えよう。ロボットが受け取る観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span>
+は、カメラ画像という高次元の配列である。ロボットは、画像からカップとアームのおおよその位置関係を状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+として推し量る。そして「いまアームを右へ動かす行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math></span>
+をとれば、次の時刻の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{t+1}</annotation></semantics></math></span>
+はこうなり、画像
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">o_{t+1}</annotation></semantics></math></span>
+はこう見えるだろう」と予測する。</p>
+<p>実際にアームを動かす前に、この予測を何ステップも頭の中で繰り返せば、どの行動系列がカップを目標に近づけるかを試すことができる。私たちが新しい家具の配置を実際に動かす前に頭の中で思い描くのと同じである。このような頭の中の試行を可能にするのが世界モデルである。</p>
+</blockquote>
+<h3 id="subsec:ch05-umwelt-vs-map">5.4.1　俯瞰的な地図と主観的な世界モデル</h3>
+<p>ロボティクスには、内部モデルを扱う長い伝統がある。たとえば、自己位置と地図を同時に推定するSLAM（Simultaneous
+Localization and
+Mapping）では、部分的にしか観測できないことを前提にしながらも、地図を表す変数は実世界の二次元や三次元の空間配置と幾何学的に一致するように推定される<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。そこでは、主観的な部分観測から客観的な世界を復元することが目指されている。</p>
+<p>世界モデルの考え方はこれとは向きが異なる。人間の幼児は、自分の感覚器と運動器から得られる情報だけで環境に適応し、認知を発達させていく<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。世界モデルも同じく、主体自身の経験から世界を構成する。この点で世界モデルは、古典的な人工知能が構築を目指し、後に批判された俯瞰的な世界のモデルとも異なる<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。</p>
+<h3 id="subsec:ch05-pomdp">5.4.2　POMDPとしての生成モデル</h3>
+<p>世界モデルの定義は数学的というより現象的なものであり、数式での表し方にはさまざまな可能性がある。しかし大筋としては、部分観測マルコフ決定過程にもとづく定式化が標準的なものとして合意されてきている<span
+class="citation" data-cites="Taniguchi2022RSJWM Taniguchi2023WM">(谷口
+et al. 2022; Taniguchi et al. 2023)</span>。</p>
+<blockquote>
+<p><strong>定義：部分観測マルコフ決定過程にもとづく世界モデル</strong></p>
+<p>各時刻
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">t = 1, \ldots, T</annotation></semantics></math></span>
+において、エージェントは観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span>
+を受け取り、行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math></span>
+をとる。環境の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+は直接観測できず、直前の状態と行動だけに依存して変化する（マルコフ性）。このとき、行動系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">a_{1:T-1}</annotation></semantics></math></span>
+が与えられたもとでの状態系列と観測系列の同時分布を <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>∣</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(o_{1:T}, s_{1:T} \mid a_{1:T-1}) = \prod_{t=1}^{T} p(s_t \mid s_{t-1}, a_{t-1})\,p(o_t \mid s_t)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-pomdp-joint">(5.22)</span></span></span> と書く。ただし
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t = 1</annotation></semantics></math></span>
+では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>∣</mo><msub><mi>s</mi><mn>0</mn></msub><mo>,</mo><msub><mi>a</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_1 \mid s_0, a_0) \coloneqq p(s_1)</annotation></semantics></math></span>
+と読む。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_t \mid s_{t-1}, a_{t-1})</annotation></semantics></math></span>
+を<strong>遷移モデル</strong>（transition
+model）、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o_t \mid s_t)</annotation></semantics></math></span>
+を<strong>観測モデル</strong>（observation
+model）と呼ぶ。このような生成過程に従う環境を<strong>部分観測マルコフ決定過程</strong>（partially
+observable Markov decision process;
+POMDP）といい、遷移モデルと観測モデルの組をデータから学習したものを世界モデルと呼ぶ<span
+class="citation" data-cites="Taniguchi2022RSJWM Taniguchi2023WM">(谷口
+et al. 2022; Taniguchi et al. 2023)</span>。</p>
+</blockquote>
+<p>式<a href="#eq:ch05-pomdp-joint">(5.22)</a>は、状態空間モデルやカルマンフィルタが仮定するモデルと数式の上では同じ形をしている。現代制御論の状態方程式を確率モデルに変え、離散時間にしたものと言ってもよい<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。図<a href="#fig:ch05-pomdp-rssm">5.2</a>(a)はこの生成モデルをPGMで描いたものである。</p>
+<p>それでは、従来の状態空間モデルと世界モデルは何が違うのだろうか。和文解説<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>は違いを三点にまとめている。第一に、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span>
+が位置や角度のような明示的な物理量ではなく、画像や音声などの高次元のデータである。第二に、状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+は表現学習によって形成される潜在変数であり、客観的な世界の量との対応を求めない。第三に、遷移モデルも観測モデルも、データから教師なしで学習する。つまり世界モデルとは、第4章の表現学習と古典的な状態空間モデルが、深層学習を介して合流したものなのである。</p>
+<h3 id="subsec:ch05-sequential-elbo">5.4.3　時系列のELBOと変分自由エネルギー</h3>
+<p>生成モデルが決まれば、次は推論である。観測系列から状態を推し量る推論モデルとしては、現在の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+の事後分布を、直前の状態と行動、そして現在の観測で条件づけた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_t \mid s_{t-1}, a_{t-1}, o_t)</annotation></semantics></math></span>
+を考えることが多い<span class="citation"
+data-cites="Hafner2019PlaNet">(Hafner et al.
+2019)</span>。この推論モデルは、オートエンコーダの視点から見ればエンコーダに、現代制御論の視点から見ればオブザーバ（状態観測器）にあたる<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。世界モデルの学習は、第2章の ELBO
+を時系列へ広げた目的関数の最大化として書ける<span class="citation"
+data-cites="Hafner2019PlaNet Hafner2020Dreamer Taniguchi2023WM">(Hafner
+et al. 2019, 2020; Taniguchi et al.
+2023)</span>。その導出を一行ずつ追おう。</p>
+<blockquote>
+<p><strong>導出：POMDPの世界モデルに対する時系列ELBOの導出</strong></p>
+<p><span>【第1歩：第2章のELBOを系列全体に当てはめる】</span> 第2章の式<a href="02.html#eq:ch02-logpx-decomposition">(2.17)</a>と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}\ge 0</annotation></semantics></math></span>
+より、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">o_{1:T}</annotation></semantics></math></span>
+に、潜在変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">s_{1:T}</annotation></semantics></math></span>
+に置き換え、すべてを行動系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">a_{1:T-1}</annotation></semantics></math></span>
+で条件づけると、任意の近似事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_{1:T})</annotation></semantics></math></span>
+について <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>∣</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≥</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>∣</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \log p(o_{1:T} \mid a_{1:T-1}) \;\ge\; \mathbb{E}_{q(s_{1:T})}\bigl[\log p(o_{1:T}, s_{1:T} \mid a_{1:T-1}) - \log q(s_{1:T})\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-seq-elbo-step1">(5.23)</span></span></span> が成り立つ。</p>
+<p><span>【第2歩：推論モデルの因子分解を置く】</span>
+近似事後分布を、各時刻の推論モデルの積 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q(s_{1:T}) = \prod_{t=1}^{T} q(s_t \mid s_{t-1}, a_{t-1}, o_t)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-seq-q">(5.24)</span></span></span>
+とする（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t = 1</annotation></semantics></math></span>
+では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>∣</mo><msub><mi>o</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_1 \mid o_1)</annotation></semantics></math></span>
+と読む）。</p>
+<p><span>【第3歩：対数の中の積を和に分解する】</span> 式<a href="#eq:ch05-pomdp-joint">(5.22)</a>と式<a href="#eq:ch05-seq-q">(5.24)</a>を式<a href="#eq:ch05-seq-elbo-step1">(5.23)</a>の右辺に代入し、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">log</mi><annotation encoding="application/x-tex">\log</annotation></semantics></math></span>
+の加法性を使う。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">右辺</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="300%" maxsize="300%" stretchy="true" form="prefix">[</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo minsize="300%" maxsize="300%" stretchy="true" form="postfix">]</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \text{右辺}
+    &amp;= \mathbb{E}_{q(s_{1:T})}\Biggl[\sum_{t=1}^{T}\Bigl(
+      \log p(o_t \mid s_t)
+      + \log p(s_t \mid s_{t-1}, a_{t-1}) \\
+    &amp;\qquad\qquad
+      - \log q(s_t \mid s_{t-1}, a_{t-1}, o_t)
+    \Bigr)\Biggr]
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-seq-elbo-step3">(5.25)</span></span></span></p>
+<p><span>【第4歩：期待値を各項に必要な変数だけに絞る】</span>
+期待値は和について線形なので、時刻ごとの項に分けられる。第1項
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(o_t \mid s_t)</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+だけを含むので、期待値は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+の周辺分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_t)</annotation></semantics></math></span>
+についてとればよい。第2項と第3項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{t-1}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+を含むので、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_{t-1})</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_t \mid s_{t-1}, a_{t-1}, o_t)</annotation></semantics></math></span>
+についての入れ子の期待値に書き直せる。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">右辺</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">{</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mo>+</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">}</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \text{右辺}
+    &amp;= \sum_{t=1}^{T}\Bigl\{\mathbb{E}_{q(s_t)}\bigl[\log p(o_t \mid s_t)\bigr] \\
+    &amp;\qquad
+    + \mathbb{E}_{q(s_{t-1})}\Bigl[\mathbb{E}_{q(s_t \mid s_{t-1}, a_{t-1}, o_t)}\Bigl[
+      \log\frac{p(s_t \mid s_{t-1}, a_{t-1})}{q(s_t \mid s_{t-1}, a_{t-1}, o_t)}
+    \Bigr]\Bigr]\Bigr\}
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-seq-elbo-step4">(5.26)</span></span></span></p>
+<p><span>【第5歩：KLダイバージェンスへの同定】</span>
+内側の期待値は、第2章の定義式<a href="02.html#eq:ch02-def-kl">(2.11)</a>により、推論モデルから遷移モデルへのKLダイバージェンスの符号を反転させたものである。したがって
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>∣</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mo minsize="300%" maxsize="300%" stretchy="true" form="prefix">{</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">負の予測誤差</mtext></munder></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mo>−</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">正則化</mtext></munder><mo minsize="300%" maxsize="300%" stretchy="true" form="postfix">}</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≕</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>L</mi><mi>t</mi></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \log p(o_{1:T} \mid a_{1:T-1})
+    &amp;\ge \sum_{t=1}^{T}\Biggl\{
+      \underbrace{\mathbb{E}_{q(s_t)}\bigl[\log p(o_t \mid s_t)\bigr]}_{\text{負の予測誤差}} \\
+    &amp;\qquad
+      - \underbrace{\mathbb{E}_{q(s_{t-1})}\Bigl[D_{\mathrm{KL}}\bigl(
+        q(s_t \mid s_{t-1}, a_{t-1}, o_t)
+        \parallel
+        p(s_t \mid s_{t-1}, a_{t-1})
+      \bigr)\Bigr]}_{\text{正則化}}
+    \Biggr\} \\
+    &amp;\eqqcolon \sum_{t=1}^{T} L_t
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-seq-elbo">(5.27)</span></span></span> を得る。</p>
+<p><span>【第6歩：変分自由エネルギーとしての読み替え】</span>
+各時刻の項の符号を反転させた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>t</mi></msub><mo>≔</mo><mi>−</mi><msub><mi>L</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">F_t \coloneqq -L_t</annotation></semantics></math></span>
+が、時刻
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></span>
+における変分自由エネルギーである<span class="citation"
+data-cites="Taniguchi2023WM">(Taniguchi et al. 2023)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>F</mi><mi>t</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    F_t
+    &amp;= \mathbb{E}_{q(s_t)}\bigl[-\log p(o_t \mid s_t)\bigr] \\
+    &amp;\quad
+    + \mathbb{E}_{q(s_{t-1})}\Bigl[D_{\mathrm{KL}}\bigl(
+      q(s_t \mid s_{t-1}, a_{t-1}, o_t)
+      \parallel
+      p(s_t \mid s_{t-1}, a_{t-1})
+    \bigr)\Bigr]
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch05-seq-vfe">(5.28)</span></span></span></p>
+</blockquote>
+<p>式<a href="#eq:ch05-seq-vfe">(5.28)</a>の第1項は、各時刻の観測の予測誤差（再構成誤差）である。観測が分散一定の対角ガウス分布に従うと仮定すれば、この項は平均二乗誤差に比例する量になる<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。第2項は、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span>
+を見たあとの推論モデルが、観測を見る前に遷移モデルが予測していた状態からどれだけ離れたかを測る正則化である。これは、遷移モデルと推論モデルが同じ状態表現を与えるように促す働きをもつ<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。</p>
+<p>式<a href="#eq:ch05-seq-vfe">(5.28)</a>を第2章の式<a href="02.html#eq:ch02-vfe-two-terms">(2.18)</a>と見比べてほしい。変わったのは、正則化の項で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+を引き寄せる先が、固定された事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z)</annotation></semantics></math></span>
+から、直前の状態と行動にもとづく遷移モデルの予測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_t \mid s_{t-1}, a_{t-1})</annotation></semantics></math></span>
+に置き換わった点だけである。表<a href="#tab:ch05-notation">5.1</a>で「状態に対する事前分布の役割を遷移モデルが担う」と書いたのは、この意味である。つまり、世界モデルの学習とは、毎時刻「さっきの自分の予測」を事前分布として新しい観測を解釈し、予測誤差と予測からのずれの和を小さくしていく営みであり、予測符号化と同じ構造を時間方向に展開したものなのである。</p>
+<figure id="fig:ch05-pomdp-rssm" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch05-pomdp-rssm.png" alt="" style="width:98.0%" />
+<figcaption>図5.2　世界モデルの生成モデル。(a)
+部分観測マルコフ決定過程（POMDP）。状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+は直前の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{t-1}</annotation></semantics></math></span>
+と行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">a_{t-1}</annotation></semantics></math></span>
+から遷移モデルによって生成され、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span>
+は観測モデルによって
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+から生成される。破線は観測から状態への推論を表す。(b) Recurrent
+State-Space Model（RSSM）の1ステップ<span class="citation"
+data-cites="Hafner2019PlaNet">(Hafner et al. 2019)</span>。二重丸の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>t</mi></msub><annotation encoding="application/x-tex">h_t</annotation></semantics></math></span>
+はリカレントニューラルネットワークで計算される決定論的な状態であり、過去の状態と行動の文脈を保持する。確率的な状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+の事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>h</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_t \mid h_t)</annotation></semantics></math></span>
+と推論モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>h</mi><mi>t</mi></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_t \mid h_t, o_t)</annotation></semantics></math></span>
+の両方が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>t</mi></msub><annotation encoding="application/x-tex">h_t</annotation></semantics></math></span>
+に条件づけられる。</figcaption>
+</figure>
+<h2 id="sec:ch05-two-streams">5.5　世界モデル研究の二つの潮流</h2>
+<p>世界モデルと予測符号化をめぐる研究は、大きく二つの系譜に分けて眺めることができる<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。一つは、人工知能と強化学習の分野で、深層生成モデルを用いて環境の予測モデルを学習し、方策の学習や行動計画に役立てる系譜である。もう一つは、認知ロボティクスと神経ロボティクスの分野で、予測符号化や能動的推論の考え方にもとづいてロボットの知覚と行動を構成してきた系譜である。サーベイ<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>は、両者がそれぞれ多くの成果を挙げてきたにもかかわらず、その関係が統合的に論じられることはまれであったと指摘している。本節では二つの潮流を順にたどり、最後に両者の違いと共通点を整理する。</p>
+<h3 id="subsec:ch05-rl-world-models">5.5.1　強化学習系の世界モデル</h3>
+<p>行動に条件づけられた時系列の世界モデルを方策の学習に用いる発想自体は古く、シュミットフーバー（Jürgen
+Schmidhuber）は1990年に、自己教師あり学習で得たリカレントニューラルネットワーク（RNN）の世界モデルを介してエージェントの方策を学習することを提案していた<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。この発想を深層学習の時代に大規模に実現したのが、ハ（David
+Ha）とシュミットフーバーの研究である<span class="citation"
+data-cites="Ha2018WorldModels Ha2018Recurrent">(Ha and Schmidhuber
+2018b, 2018a)</span>。彼らは、画像の系列を VAE
+で低次元に圧縮し、その時間発展を RNN
+で予測する世界モデルを構成した。そして、この世界モデルの中だけで訓練したエージェントの方策が、実際のゲーム環境でも機能することを示した。以後、観測から直接、自己教師あり学習で環境のモデルを学ぶ研究が「世界モデル」の名のもとに広がっていく。ただしこの研究では、空間的な圧縮（VAE）と時間的な遷移（RNN）を別々に学習しており、状態表現そのものを時間的な予測のために学習するという観点は含まれていなかった<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。</p>
+<p>この点を乗り越えたのが、ハフナー（Danijar
+Hafner）らの<strong>Recurrent State-Space
+Model</strong>（RSSM）である<span class="citation"
+data-cites="Hafner2019PlaNet">(Hafner et al.
+2019)</span>。RSSMは、状態空間モデルの中に RNN
+を組み込み、潜在空間の中だけで遷移を予測する。図<a href="#fig:ch05-pomdp-rssm">5.2</a>(b)に示すように、状態は二つの部分からなる。一つは
+RNN が計算する決定論的な状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h_t = f(h_{t-1}, s_{t-1}, a_{t-1})</annotation></semantics></math></span>
+で、過去の文脈を保持する。もう一つは確率的な状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+で、事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>h</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_t \mid h_t)</annotation></semantics></math></span>
+と推論モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>h</mi><mi>t</mi></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(s_t \mid h_t, o_t)</annotation></semantics></math></span>
+をもつ。状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+の事後分布は過去のすべての観測と行動に依存するので、推論ネットワークは過去の文脈を考慮する必要がある。そのため
+RNN を用いるのが妥当な設計となる<span class="citation"
+data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。RSSMの学習では、生成モデルと推論モデルを、式<a href="#eq:ch05-seq-elbo">(5.27)</a>の時系列 ELBO
+の最大化によって同時に最適化する。これは VAE
+を素直に時系列方向へ拡張したものと解釈できる<span class="citation"
+data-cites="Taniguchi2022RSJWM">(谷口 et al. 2022)</span>。</p>
+<p>RSSMを用いた最初の手法 PlaNet
+は、学習した潜在空間の中で既存のモデル予測制御の手法（クロスエントロピー法）を用いて行動を計画した<span
+class="citation" data-cites="Hafner2019PlaNet">(Hafner et al.
+2019)</span>。後続の Dreamer
+は、方策と価値関数をニューラルネットワークで明示的に表し、世界モデルが生成する想像上の軌道の上で
+actor-critic の枠組みにより方策を学習することで、PlaNet
+を上回る性能を得た<span class="citation"
+data-cites="Hafner2020Dreamer Taniguchi2023WM">(Hafner et al. 2020;
+Taniguchi et al.
+2023)</span>。この「頭の中の試行による学習」が、前節の例で述べたカップを押すロボットの想像に対応する。その後、潜在変数を離散値に置き換えた
+DreamerV2
+はアタリのゲーム環境でモデルフリー強化学習を大きく上回る性能を示し<span
+class="citation" data-cites="Hafner2021DreamerV2">(Hafner et al.
+2021)</span>、さらに後続の研究は、人間の手本なしに Minecraft
+でダイヤモンドを採掘するという長期の行動計画が必要な課題を達成した<span
+class="citation"
+data-cites="Hafner2023DreamerV3 Taniguchi2023WM">(Hafner et al. 2023;
+Taniguchi et al. 2023)</span>。</p>
+<p>強化学習の文脈では、世界モデルに報酬の予測モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(r_t \mid s_t)</annotation></semantics></math></span>
+を加え、期待累積報酬を最大化するように方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi(a_t \mid s_t)</annotation></semantics></math></span>
+を最適化する<span class="citation" data-cites="Taniguchi2022RSJWM">(谷口
+et al.
+2022)</span>。世界モデルにもとづく強化学習は、POMDPを仮定したモデルベース強化学習に相当する。ここで注意したいのは、世界モデルと方策は相互に依存してはいるが基本的に別物であり、研究の上でも混同しないことが重要だという点である<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。</p>
+<p>筆者らもこの系譜で研究を進めてきた。デコーダによる画素ごとの再構成誤差に大きく頼る学習では、画素としては小さいがタスクにとっては重要な対象、たとえば手を伸ばすべき小さなボールが、再構成されず潜在状態に表現されないという問題が起こる<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。そこで筆者らは、RSSMのデコーダを取り除き、代わりに対照学習による表現学習を導入した
+Dreaming を提案した<span class="citation"
+data-cites="Okada2021Dreaming">(Okada and Taniguchi
+2021)</span>。また、潜在空間のダイナミクスにニュートンの運動方程式に似た制約を課す
+NewtonianVAE<span class="citation"
+data-cites="Jaques2021NewtonianVAE">(Jaques et al.
+2021)</span>を実ロボットに応用し、触覚情報で目標位置を補正することで、産業用コネクタの精密な挿入を世界モデルにもとづく制御で実現した<span
+class="citation" data-cites="Okumura2022TSNVAE">(Okumura et al.
+2022)</span>。他の研究グループも、DreamerV2
+を用いて実ロボットが環境との相互作用からオンラインで高い効率で学習できることを示している<span
+class="citation" data-cites="Wu2022DayDreamer">(Wu et al.
+2022)</span>。ただし、これらの成果はいずれも単一の環境・単一のタスクについてのものであり、多様な環境とタスクでロボットがどのような世界モデルを獲得すべきかは、なお明らかではない<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。</p>
+<h3 id="subsec:ch05-pc-robotics">5.5.2　予測符号化系の認知ロボティクス</h3>
+<p>もう一つの潮流は、強化学習系の世界モデルが脚光を浴びるより前から、認知ロボティクスと神経ロボティクスの分野で育ってきた。谷淳（Jun
+Tani）らは、階層的に組織された RNN
+を用いた初期の研究以来、予測誤差の最小化と伝搬の考え方をロボットの行動学習に生かす多様な手法を提案してきた<span
+class="citation" data-cites="Tani2003 Taniguchi2023WM">(Tani 2003;
+Taniguchi et al.
+2023)</span>。そこでは、上位の層（内部表現）が下位の層のダイナミクスを感覚運動の水準まで予測し、観測が与えられたときの感覚運動水準での予測誤差が階層を上向きに伝搬して内部状態を修正し、誤差を小さくする。第<a href="#sec:ch05-predictive-coding">5.2</a>節で導いた予測誤差の伝搬を、時間方向のダイナミクスに展開したものと言ってよい。</p>
+<p>谷らのアプローチは、その後いくつかの方向に拡張された<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。異なる時定数をもつニューロン群を階層的に組み合わせることで、速い運動要素の上に遅い行動の文脈が自己組織化する多時間尺度の
+RNN<span class="citation" data-cites="Yamashita2008MTRNN">(Yamashita and
+Tani
+2008)</span>、予測の確率的な揺らぎを扱う拡張、そして確率的な潜在表現をもつ変分
+RNN<span class="citation" data-cites="Ahmadi2019PVRNN">(Ahmadi and Tani
+2019)</span>などである。とくに、予測誤差の最小化に精度による重みづけの仕組みを導入した研究は、時系列の感覚運動系列に含まれる確率的な、あるいは揺らぎのある構造をロボットが抽出し、それを行動の生成に用いることを可能にした<span
+class="citation" data-cites="Murata2017">(Murata et al.
+2017)</span>。第<a href="#sec:ch05-predictive-coding">5.2</a>節の手計算例で確かめた精度の働きが、ここでは学習によって獲得される性質として現れている。</p>
+<p>階層的な RNN
+以外にも、ロボットアームやヒューマノイドのための能動的推論にもとづく制御器が開発されてきた<span
+class="citation" data-cites="Lanillos2021AIF">(<span
+class="nocase">Lanillos et al.</span>
+2021)</span>。これらの手法は、物体の操作、模倣、言語の獲得、社会的相互作用、ナビゲーションなどに広く応用されている<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。予測処理と能動的推論のロボティクスへの応用については、それぞれ包括的なレビューがある<span
+class="citation" data-cites="Ciria2021PP Lanillos2021AIF">(Ciria et al.
+2021; <span class="nocase">Lanillos et al.</span> 2021)</span>。</p>
+<h3 id="subsec:ch05-compare-streams">5.5.3　二つの潮流を並べてみる</h3>
+<p>二つの潮流は、どこが同じでどこが違うのだろうか。共通しているのは、どちらも観測の予測と、観測からの状態の推論という二つの要素を中核にもつ点である<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。どちらの系譜でも、学習の目的関数は本質的には予測誤差と正則化の和、すなわち変分自由エネルギー（あるいは符号を反転させた
+ELBO）に帰着する。違いは、何を重視し、どのような問題に適用してきたかにある。表<a href="#tab:ch05-two-streams">5.2</a>に対比をまとめる。</p>
+<div id="tab:ch05-two-streams">
+<table>
+<caption>表5.2　世界モデル研究の二つの潮流の対比<span class="citation"
+data-cites="Taniguchi2023WM Taniguchi2022RSJWM">(Taniguchi et al. 2023;
+谷口 et al.
+2022)</span>。共通の数理的基盤は時系列の変分自由エネルギー（式<a href="#eq:ch05-seq-vfe">(5.28)</a>）であるが、方策と世界モデルの関係のとらえ方に大きな違いがある。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>観点</strong></th>
+<th
+style="text-align: left;"><strong>強化学習系の世界モデル</strong></th>
+<th
+style="text-align: left;"><strong>予測符号化系の認知ロボティクス</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">主な出自</td>
+<td style="text-align: left;">人工知能・深層強化学習</td>
+<td
+style="text-align: left;">神経科学・認知ロボティクス・神経ロボティクス</td>
+</tr>
+<tr>
+<td style="text-align: left;">代表的な手法</td>
+<td style="text-align: left;">World Models、PlaNet／RSSM、Dreamer
+系、Dreaming</td>
+<td style="text-align: left;">階層的 RNN、多時間尺度 RNN、変分
+RNN、能動的推論の制御器</td>
+</tr>
+<tr>
+<td style="text-align: left;">行動の決め方</td>
+<td
+style="text-align: left;">報酬にもとづく方策学習・モデル予測制御</td>
+<td style="text-align: left;">予測誤差の最小化、能動的推論</td>
+</tr>
+<tr>
+<td style="text-align: left;">方策と世界モデル</td>
+<td
+style="text-align: left;">分離する：<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi(a_t \mid s_t)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_{t+1} \mid s_t, a_t)</annotation></semantics></math></span>,
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o_t \mid s_t)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;">意図的に絡み合わせる：<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o_{t+1}, a_{t+1} \mid o_{1:t}, a_{1:t})</annotation></semantics></math></span>
+を直接学習</td>
+</tr>
+<tr>
+<td style="text-align: left;">主な検証の場</td>
+<td
+style="text-align: left;">シミュレーション環境が中心、近年は実ロボットにも</td>
+<td style="text-align: left;">実ロボットでの行動学習・相互作用</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch05-two-streams">5.2</a>の中で、もっとも考えさせられるのは「方策と世界モデル」の行である。従来の世界モデルのアプローチでは、方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi(a_t \mid s_t)</annotation></semantics></math></span>
+と世界モデル（遷移モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s_{t+1} \mid s_t, a_t)</annotation></semantics></math></span>
+と観測モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o_t \mid s_t)</annotation></semantics></math></span>）を切り離して扱う。これに対し、神経ロボティクスにおける予測符号化の一連の研究は、方策と世界モデルを意図的に絡み合わせ、観測と行動の系列の同時予測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>o</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(o_{t+1}, a_{t+1} \mid o_{1:t}, a_{1:t})</annotation></semantics></math></span>
+をロボットに直接学習させ、ロボティクスで多くの成果を挙げてきた<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。環境が行為者に提供する行為の可能性を指すアフォーダンス（affordance）の概念が示唆するように、行動と知覚は一般に独立ではなく絡み合っている。世界モデルと方策をどこまで切り離すべきかは、それ自体が開かれた問いである<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。</p>
+<p>つまり、二つの潮流は同じ数理の上に立ちながら、「世界を予測すること」と「行動を決めること」の関係について異なる設計判断を下してきたのである。この違いは、次の第6章で能動的推論と
+Control as Inference を比べるときに、別の角度から再び現れる。</p>
+<h2 id="sec:ch05-representation">5.6　世界モデルの表現に求められる性質と限界</h2>
+<p>世界モデルの研究で中心的な課題の一つは、潜在状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+にどのような情報を、どのような形で符号化すべきかという問題である。どのアーキテクチャや手法を使うかに議論を狭めるのではなく、表現が感覚運動の過程、とりわけ運動制御から切り離されないようにすることが重要である<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。サーベイ<span class="citation"
+data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>は、望ましい状態表現の性質として、低次元であること、意味のある抽象化と要因の分離（disentanglement）、合成性、ダイナミクスの予測しやすさ、価値の符号化、タスクに依存しない汎用性、そして多種多様なマルチモーダル情報の融合を挙げている。</p>
+<p>これらの性質のいくつかは、本書の主題と深く関わる。合成性は物体どうしの関係や階層を表現に取り込むことを求め、記号の組み合わせ構造の問題とつながる。マルチモーダル情報の融合については、実環境で本質的であるにもかかわらず、世界モデルにもとづく強化学習の多くの研究が画像という単一のモダリティにとどまっていることが指摘されている<span
+class="citation" data-cites="Taniguchi2022RSJWM">(谷口 et al.
+2022)</span>。複数の感覚を共通の潜在状態で束ねる発想は、第3章や第4章で見たマルチモーダル概念形成と同じものである。</p>
+<p>一方で、世界モデルというアプローチそのものへの問いもある。私たち動物は、必ずしも世界のすべてをモデル化して生きているわけではない。ブルックス（Rodney
+A.
+Brooks）は、古典的な人工知能が行き詰まった時期に「世界はそれ自身の最良のモデルである」と唱え、環境との相互作用を重視した<span
+class="citation"
+data-cites="Brooks1990Elephants Taniguchi2022RSJWM">(Brooks 1990; 谷口
+et al.
+2022)</span>。受動歩行機械が示すように、歩行という振る舞いは、脳による計算なしに身体と環境の相互作用だけからも生まれうる<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。振る舞いが脳と身体と環境の相互作用から創発するものであるならば、世界をモデル化し尽くそうとするアプローチだけでは十分ではない。モデル化せずとも環境を乗り切る身体の知能と、世界モデルの考え方をどう組み合わせるかは、重要な課題として残されている<span
+class="citation" data-cites="Taniguchi2022RSJWM Taniguchi2023WM">(谷口
+et al. 2022; Taniguchi et al.
+2023)</span>。この問いは、身体と環境の直接結合を System 0
+として位置づける第14章の議論へとつながっていく。</p>
+<h2 id="sec:ch05-back-to-cpc">5.7　第3章の基本式へ戻る――個体の世界モデルとCPC</h2>
+<p>ここまで本章では、一体のエージェントの内側に閉じた予測と推論の仕組みを見てきた。最後に、これらが第3章の基本式のどこに位置づくのかを確かめよう。</p>
+<p>第3章の基本生成モデル（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>）で、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を時系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mi>k</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">o_{k,1:T}</annotation></semantics></math></span>
+に、内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を状態系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>k</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">s_{k,1:T}</annotation></semantics></math></span>
+に開くと、個体の因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+は本章の観測モデルの積
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>t</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\prod_t p(o_{k,t} \mid s_{k,t})</annotation></semantics></math></span>
+に対応する。つまり本章で扱った予測符号化と世界モデルは、第3章の「左の経路」、すなわち身体経験から内部表現を立ち上げ、環境を予測する個体の側の経路を、時間と行動を含む形で具体化したものである。</p>
+<p>では、第3章で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+に上から事前分布を与えていた共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は、本章の世界モデルのどこに入るのだろうか。本章の時系列モデルでは、状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span>
+への事前の予測は自分の過去の状態と行動から来ていた（表<a href="#tab:ch05-notation">5.1</a>）。CPCの見方に立てば、個体の世界モデルの状態には、自分の過去に加えて、集団で共有される記号からの予測も上から降りてくることになる。言葉で「右の棚の上にあるよ」と教えられた子どもは、まだ見ていない棚の上の状態について予測をもつことができる。言語が世界モデルの事前分布として働くのである。</p>
+<p>サーベイ<span class="citation"
+data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>は、今後の課題として言語と世界モデルの関係を挙げ、人間の言語を上からロボットの世界モデルへ統合するだけでなく、世界モデルとの関係の中で言語を含む記号システムが下から形成される過程を考えることの重要性を指摘している。これはまさに、記号創発システムの考え方である。また、第3章の積の構造に従えば、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+体のエージェントの変分自由エネルギーは、個体ごとの項の和と、共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に関わる項に分かれるはずである。その具体的な形は、第11章の集合的自由エネルギーとして導かれる。さらに第12章では、複数のエージェントが各自の世界モデルを学びながら記号を介して協調する分散型の集合的世界モデルを、第13章では言語そのものを人類が集合的に形成した世界モデルとみなす見方を扱う。</p>
+<p>本章が残した最も直接的な課題は、行動の選び方である。第<a href="#subsec:ch05-perception-learning-action">5.3.3</a>項では、行動が感覚を予測に近づけることで変分自由エネルギーを下げると述べた。しかし、未来の行動系列を計画するには、まだ得ていない観測を予測し、その予測のもとで行動を評価しなければならない。強化学習系の世界モデルは報酬と方策によってこの問題を扱い、能動的推論は期待自由エネルギーによって扱う。この二つを確率推論の言葉で統一的に眺めるのが、次の第6章である。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>本章で確立した到達点：第3章の個体の観測因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+に状態遷移を組み合わせ、時間発展と行動を含む世界モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>t</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\prod_t p(s_t \mid s_{t-1}, a_{t-1})\,p(o_t \mid s_t)</annotation></semantics></math></span>
+へ拡張した。ラオとバラードの予測符号化を2階層ガウス生成モデルとして定式化し、MAP推定の勾配法から、精度で重みづけされた予測誤差が階層を上向きに伝搬する更新則と、誤差と状態の積による局所的な学習則を導いた。さらに、変分自由エネルギーが負の
+ELBO
+であってサプライズの上界を与えること、線形ガウスモデルでは予測符号化の状態更新がガウス近似のもとでの変分自由エネルギー最小化の平均の部分と厳密に一致することを示した。POMDP形式の世界モデルについて時系列
+ELBO
+を導出し、その正則化項で遷移モデルが事前分布の役割を担うことを確認した。そのうえで、強化学習系の世界モデルと予測符号化系の認知ロボティクスという二つの潮流を、共通の数理と、方策と世界モデルの関係についての設計判断の違いとして整理した。</p></li>
+<li><p>数理的・理論的な留保と限界：予測符号化と変分自由エネルギー最小化の厳密な一致は、線形ガウスモデルに限られる。非線形モデルではヘッセ行列が状態に依存するため、一致はラプラス近似の意味での近似になる。時系列
+ELBO は推論モデルの因子分解（式<a href="#eq:ch05-seq-q">(5.24)</a>）を仮定した下界であり、その仮定が実際の事後分布とどれだけ食い違うかは問題ごとに異なる。自由エネルギー原理は神経回路の詳細を指定する理論ではなく、予測や予測誤差に対応する脳活動の証拠は蓄積されつつあるものの、理論はなお発展途上にある（既発表の限界）。強化学習系の世界モデルの実ロボット応用は単一の環境・タスクにとどまり、多様な環境とタスクに通用する状態表現が何であるかは未解決である（既発表の限界）。世界モデルと方策をどこまで分離すべきか、モデル化に頼らない身体の知能とどう統合するかは、いずれも未定式化の問いである。</p></li>
+<li><p>次章・後続部への接続：第6章では、本章で予告にとどめた期待自由エネルギーを導出し、能動的推論と
+Control as Inference
+を比較したうえで、脳の機能モジュール群を確率的生成モデルとして統合する全脳確率的生成モデル（WB-PGM）<span
+class="citation" data-cites="Taniguchi2022WBPGM">(Taniguchi et al.
+2022)</span>へと個体の認知モデルを仕上げる。個体の世界モデルに共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を事前分布として接続する問題は、第11章の集合的自由エネルギー、第12章の分散型集合的世界モデル、第13章の集合的世界モデル仮説で回収される。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Ahmadi2019PVRNN" class="csl-entry" role="listitem">
+Ahmadi, Ahmadreza, and Jun Tani. 2019. <span>“A Novel
+Predictive-Coding-Inspired Variational <span>RNN</span> Model for Online
+Prediction and Recognition.”</span> <em>Neural Computation</em> 31 (11):
+2025–74.
+</div>
+<div id="ref-Brooks1990Elephants" class="csl-entry" role="listitem">
+Brooks, Rodney A. 1990. <span>“Elephants Don’t Play Chess.”</span>
+<em>Robotics and Autonomous Systems</em> 6 (1–2): 3–15.
+</div>
+<div id="ref-Ciria2021PP" class="csl-entry" role="listitem">
+Ciria, Alejandra, Guido Schillaci, Giovanni Pezzulo, Verena V. Hafner,
+and Bruno Lara. 2021. <span>“Predictive Processing in Cognitive
+Robotics: A Review.”</span> <em>Neural Computation</em> 33 (5): 1402–32.
+</div>
+<div id="ref-Clark2013" class="csl-entry" role="listitem">
+Clark, Andy. 2013. <span>“Whatever Next? Predictive Brains, Situated
+Agents, and the Future of Cognitive Science.”</span> <em>Behavioral and
+Brain Sciences</em> 36 (3): 181–204.
+</div>
+<div id="ref-Friston2005" class="csl-entry" role="listitem">
+Friston, Karl. 2005. <span>“A Theory of Cortical Responses.”</span>
+<em>Philosophical Transactions of the Royal Society B: Biological
+Sciences</em> 360 (1456): 815–36.
+</div>
+<div id="ref-Friston2010" class="csl-entry" role="listitem">
+Friston, Karl. 2010. <span>“The Free-Energy Principle: A Unified Brain
+Theory?”</span> <em>Nature Reviews Neuroscience</em> 11 (2): 127–38.
+</div>
+<div id="ref-FristonKiebel2009" class="csl-entry" role="listitem">
+Friston, Karl, and Stefan Kiebel. 2009. <span>“Predictive Coding Under
+the Free-Energy Principle.”</span> <em>Philosophical Transactions of the
+Royal Society B: Biological Sciences</em> 364 (1521): 1211–21.
+</div>
+<div id="ref-Friston2021" class="csl-entry" role="listitem">
+Friston, Karl, Rosalyn J. Moran, Yukie Nagai, Tadahiro Taniguchi,
+Hiroaki Gomi, and Josh Tenenbaum. 2021. <span>“World Model Learning and
+Inference.”</span> <em>Neural Networks</em> 144: 573–90.
+</div>
+<div id="ref-Ha2018Recurrent" class="csl-entry" role="listitem">
+Ha, David, and Jürgen Schmidhuber. 2018a. <span>“Recurrent World Models
+Facilitate Policy Evolution.”</span> <em>Advances in Neural Information
+Processing Systems (NeurIPS)</em> 31.
+</div>
+<div id="ref-Ha2018WorldModels" class="csl-entry" role="listitem">
+Ha, David, and Jürgen Schmidhuber. 2018b. <span>“World Models.”</span>
+<em>arXiv Preprint arXiv:1803.10122</em>.
+</div>
+<div id="ref-Hafner2020Dreamer" class="csl-entry" role="listitem">
+Hafner, Danijar, Timothy Lillicrap, Jimmy Ba, and Mohammad Norouzi.
+2020. <span>“Dream to Control: Learning Behaviors by Latent
+Imagination.”</span> <em>International Conference on Learning
+Representations (ICLR)</em>.
+</div>
+<div id="ref-Hafner2019PlaNet" class="csl-entry" role="listitem">
+Hafner, Danijar, Timothy Lillicrap, Ian Fischer, et al. 2019.
+<span>“Learning Latent Dynamics for Planning from Pixels.”</span>
+<em>International Conference on Machine Learning (ICML)</em>, 2555–65.
+</div>
+<div id="ref-Hafner2021DreamerV2" class="csl-entry" role="listitem">
+Hafner, Danijar, Timothy Lillicrap, Mohammad Norouzi, and Jimmy Ba.
+2021. <span>“Mastering <span>Atari</span> with Discrete World
+Models.”</span> <em>International Conference on Learning Representations
+(ICLR)</em>.
+</div>
+<div id="ref-Hafner2023DreamerV3" class="csl-entry" role="listitem">
+Hafner, Danijar, Jurgis Pasukonis, Jimmy Ba, and Timothy Lillicrap.
+2023. <span>“Mastering Diverse Domains Through World Models.”</span>
+<em>arXiv Preprint arXiv:2301.04104</em>.
+</div>
+<div id="ref-Helmholtz1867" class="csl-entry" role="listitem">
+Helmholtz, Hermann von. 1867. <em>Handbuch Der Physiologischen
+Optik</em>. Leopold Voss.
+</div>
+<div id="ref-Jaques2021NewtonianVAE" class="csl-entry" role="listitem">
+Jaques, Miguel, Michael Burke, and Timothy M. Hospedales. 2021.
+<span>“<span>NewtonianVAE</span>: Proportional Control and Goal
+Identification from Pixels via Physical Latent Spaces.”</span>
+<em>IEEE/CVF Conference on Computer Vision and Pattern Recognition
+(CVPR)</em>, 4454–63.
+</div>
+<div id="ref-Lanillos2021AIF" class="csl-entry" role="listitem">
+<span class="nocase">Lanillos, Pablo, Cristian Meo, Corrado Pezzato, et
+al.</span> 2021. <span>“Active Inference in Robotics and Artificial
+Agents: Survey and Challenges.”</span> <em>arXiv Preprint
+arXiv:2112.01871</em>.
+</div>
+<div id="ref-Murata2017" class="csl-entry" role="listitem">
+Murata, Shingo, Yuichi Yamashita, Hiroaki Arie, Tetsuya Ogata, Shigeki
+Sugano, and Jun Tani. 2017. <span>“Learning to Perceive the World as
+Probabilistic or Deterministic via Interaction with Others: A
+Neuro-Robotics Experiment.”</span> <em>IEEE Transactions on Neural
+Networks and Learning Systems</em> 28 (4): 830–48.
+</div>
+<div id="ref-Okada2021Dreaming" class="csl-entry" role="listitem">
+Okada, Masashi, and Tadahiro Taniguchi. 2021. <span>“Dreaming:
+Model-Based Reinforcement Learning by Latent Imagination Without
+Reconstruction.”</span> <em>IEEE International Conference on Robotics
+and Automation (ICRA)</em>, 4209–15.
+</div>
+<div id="ref-Okumura2022TSNVAE" class="csl-entry" role="listitem">
+Okumura, Ryo, Nobuki Nishio, and Tadahiro Taniguchi. 2022.
+<span>“Tactile-Sensitive <span>NewtonianVAE</span> for High-Accuracy
+Industrial Connector-Socket Insertion.”</span> <em>IEEE/RSJ
+International Conference on Intelligent Robots and Systems (IROS)</em>.
+</div>
+<div id="ref-Parr2022AIF" class="csl-entry" role="listitem">
+Parr, Thomas, Giovanni Pezzulo, and Karl J. Friston. 2022. <em>Active
+Inference: The Free Energy Principle in Mind, Brain, and Behavior</em>.
+MIT Press.
+</div>
+<div id="ref-Rao1999" class="csl-entry" role="listitem">
+Rao, Rajesh P. N., and Dana H. Ballard. 1999. <span>“Predictive Coding
+in the Visual Cortex: A Functional Interpretation of Some
+Extra-Classical Receptive-Field Effects.”</span> <em>Nature
+Neuroscience</em> 2 (1): 79–87.
+</div>
+<div id="ref-Tani2003" class="csl-entry" role="listitem">
+Tani, Jun. 2003. <span>“Learning to Generate Articulated Behavior
+Through the Bottom-up and the Top-down Interaction Processes.”</span>
+<em>Neural Networks</em> 16 (1): 11–23.
+</div>
+<div id="ref-Taniguchi2023WM" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Shingo Murata, Masahiro Suzuki, et al. 2023.
+<span>“World Models and Predictive Coding for Cognitive and
+Developmental Robotics: Frontiers and Challenges.”</span> <em>Advanced
+Robotics</em> 37 (13): 780–806.
+</div>
+<div id="ref-Taniguchi2022WBPGM" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Hiroshi Yamakawa, Takayuki Nagai, et al. 2022.
+<span>“A Whole Brain Probabilistic Generative Model: Toward Realizing
+Cognitive Architectures for Developmental Robots.”</span> <em>Neural
+Networks</em> 150: 293–312.
+</div>
+<div id="ref-Uexkull1992" class="csl-entry" role="listitem">
+Uexküll, Jakob von. 1992. <span>“A Stroll Through the Worlds of Animals
+and Men: A Picture Book of Invisible Worlds.”</span> <em>Semiotica</em>
+89 (4): 319–91.
+</div>
+<div id="ref-Wu2022DayDreamer" class="csl-entry" role="listitem">
+Wu, Philipp, Alejandro Escontrela, Danijar Hafner, Ken Goldberg, and
+Pieter Abbeel. 2022. <span>“<span>DayDreamer</span>: World Models for
+Physical Robot Learning.”</span> <em>arXiv Preprint
+arXiv:2206.14176</em>.
+</div>
+<div id="ref-Yamashita2008MTRNN" class="csl-entry" role="listitem">
+Yamashita, Yuichi, and Jun Tani. 2008. <span>“Emergence of Functional
+Hierarchy in a Multiple Timescale Neural Network Model: A Humanoid Robot
+Experiment.”</span> <em>PLoS Computational Biology</em> 4 (11):
+e1000220.
+</div>
+<div id="ref-Taniguchi2022RSJWM" class="csl-entry" role="listitem">
+谷口忠大, 岡田雅司, 前山功伊, 奥村亮, and 黄瀬輝. 2022.
+<span>“世界モデルと予測学習によるロボット制御.”</span>
+<em>日本ロボット学会誌</em>.
+</div>
+</div>

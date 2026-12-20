@@ -1,0 +1,857 @@
+<div id="chap:frontiers">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>本書は、台所で母と子が一つの果物に「みかん」という名を与える場面から出発し、その場面を一つの確率モデルに書き、そのモデルを身体の内側の世界モデル、言語ゲーム、協調行動、大規模言語モデル、感情、音楽、科学、人間とAIの社会へと広げてきた。最終章では、各章が共通の生成モデルをどう拡張したかを整理し、未解決の課題を挙げる。前半では、全章が第3章の一つの式のどこを保ち、どこを動かしたのかを、変数・時間・推論・応用という四つの軸で見渡す。後半では、既発表の論文がすでに未解決と認めている課題を五つの群に整理する。連続的で時間とともに変わる世界と大きな集団への拡張、言葉を交わさない集団的なサンプリング、記号の事前分布の階層、子どもの発達と人間の行動による検証、そして人間とAIが混ざった社会での記号の多様性である。最後に、読者がこの本を閉じたあと最初に手を動かすための小さな課題を並べる。どの課題も、本書の式だけで手をつけられる大きさに絞ってある。</p>
+</blockquote>
+<h2 id="sec:ch21-intro">21.1　地図を広げる前に</h2>
+<p>本書を通読した読者は、いくつもの式と命題を通ってきた。Metropolis–Hastings名付けゲームの受諾確率、集合的自由エネルギーの三項分解、System
+0/1/2/3 の四つの層、科学を集合的予測符号化として読む Collective
+Predictive Coding as a Model of
+Science（CPC-MS）。これらは一見ばらばらの道具に見えるかもしれない。では、それらはどのような関係にあり、まだ何が分かっていないのだろうか。</p>
+<p>この問いに答えるために、まず第3章の台所の場面をもう一度借りて、本書が扱ってきたことと扱いきれなかったことを一つの例の中に並べておこう。</p>
+<blockquote>
+<p><strong>具体例：台所の場面を少しずつ現実に近づける</strong></p>
+<p>第3章では、母と子が同じ一個のみかんを見ながら、一つの語を共有する場面を考えた。共有記号は一語、話し手と聞き手は二人、場面は一度きりであった。この場面を、四つの方向に少しずつ現実へ近づけてみる。</p>
+<p>第一に、時間を流す。子は成長し、同じ果物を毎年違う目で見るようになる。品種が変わり、店に並ぶ果物の種類も変わる。共有すべき語の分布は、もはや一つの固定した標的ではない。第二に、人数を増やす。台所の二人は、学校のクラスになり、町になり、方言を共有する地域になる。誰が誰と話すかは偏っており、全員が全員と語を交わすわけではない。第三に、世代を重ねる。子はやがて親になり、自分が覚えた語を次の子に渡す。そのとき渡されるのは語の使い方の一部だけである。第四に、新しい種類の参加者が加わる。台所の会話に音声アシスタントが加わり、果物の名前や料理の手順を答える。アシスタントの語彙は、膨大な文章から学ばれたものであり、台所で果物に触れた経験から学ばれたものではない。</p>
+<p>本書は、この四つの方向のそれぞれに一歩ずつ踏み出してきた。しかし、四つを同時に扱える理論は、まだない。</p>
+</blockquote>
+<p>例に挙げた四つの方向は、本章の後半で整理する開かれた課題にそのまま対応している。時間の流れは非定常性の問題に、人数の増加は大規模集団の問題に、世代の重なりは記号の事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の階層の問題に、新しい参加者は人間とAIが混在する社会の問題にあたる。つまり、本書が積み残した課題は、特殊な理論的難問である前に、日常の台所の場面を少し現実に近づけただけで現れる問いなのである。</p>
+<p>本章では、第<a href="#sec:ch21-overview">21.2</a>節で全章の総覧を表にまとめ、第<a href="#sec:ch21-target-procedure">21.3</a>節で開かれた課題を整理するための物差しを定める。第<a href="#sec:ch21-continuous">21.4</a>節から第<a href="#sec:ch21-mixed">21.8</a>節までで五つの課題群を順に扱い、第<a href="#sec:ch21-next">21.9</a>節で次の一歩を示す。扱う課題は、本書の各章の本文と章末のFrontierですでに述べた留保と、既発表の論文が自ら挙げている未解決点に限る。本章で新しい未発表の課題を付け加えることはしない。</p>
+<h2 id="sec:ch21-overview">21.2　一つの式から全章を見渡す</h2>
+<h3 id="subsec:ch21-four-knobs">21.2.1　基本式からの拡張を読む四つの観点</h3>
+<p>本書のすべての章は、第3章で定めた二本の式からの差分として書かれてきた。基本生成モデル（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>）は、共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>、観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+の同時分布を、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><munder><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">記号の事前分布</mtext></munder><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><munder><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">トップダウンの制約</mtext></munder><mspace width="0.167em"></mspace><munder><munder><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の感覚予測</mtext></munder></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(w, z_{1:K}, x_{1:K})
+  = \underbrace{p(w)}_{\text{記号の事前分布}}
+    \prod_{k=1}^{K}
+    \underbrace{p(z_k \mid w)}_{\text{トップダウンの制約}}\,
+    \underbrace{p(x_k \mid z_k)}_{\text{個体の感覚予測}}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-basic-annotated">(21.1)</span></span></span>
+と因子分解するものであった。集合事後分布（式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>）は、その逆向きの推論として、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K}) \propto p(w)\prod_k p(x_k \mid w)</annotation></semantics></math></span>
+を与えた。式<a href="#eq:ch21-basic-annotated">(21.1)</a>は第3章の式に、三つの因子の役割を書き添えただけのものである。</p>
+<p>この式から各章への拡張は、四つの観点で整理できる。第一は変数である。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+にどのような空間を入れるかを変えられる。第二は時間である。三つの変数に時刻の添字を付け、遷移を書き加えられる。第三は推論である。集合事後分布という標的に、誰がどのような手続で近づくかを選べる。第四は応用である。同じ形の式を、言語以外の共有表現――感情語彙、楽曲、科学理論、価格――に当てはめることができる。</p>
+<h3 id="subsec:ch21-table">21.2.2　全章の総覧</h3>
+<p>表<a href="#tab:ch21-overview">21.1</a>は、第1章から第20章までの各章が、どの仮定や変数を変え、何を引き継いだかを一覧にしたものである。第15章から第20章は、第V部の展望章として独立に読めるように書かれているので、章番号で示す。共有記号を置くモデルでは、それが集団の変数であることと、主体の内部状態を直接参照しないという作動的閉鎖とを区別する。第5・6章では個体のモデルを、第20章では共有記号とは役割の異なる価格を扱う。</p>
+<div id="tab:ch21-overview">
+<table>
+<caption>表21.1　第3章の基本式（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>・式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>）から見た全章の総覧。「軸」は主な変更点を表す（変＝変数、時＝時間、推＝推論、応＝応用）。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>章</strong></th>
+<th style="text-align: left;"><strong>軸</strong></th>
+<th style="text-align: left;"><strong>基本式からの差分</strong></th>
+<th style="text-align: left;"><strong>保ったもの</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">第1–3章</td>
+<td style="text-align: left;">――</td>
+<td style="text-align: left;">二経路の図式を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)\prod_k p(z_k\mid w)p(x_k\mid z_k)</annotation></semantics></math></span>
+に写し、集合事後分布を PoE として導く</td>
+<td style="text-align: left;">作動的閉鎖と記号の恣意性</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="04.html#chap:vae-serket">4</a>章</td>
+<td style="text-align: left;">変・推</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k\mid z_k)</annotation></semantics></math></span>
+を深層生成モデルで実装し、amortized inference で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を推論。要素PGMを共有潜在変数で結合</td>
+<td style="text-align: left;">個体内の因子の形</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="05.html#chap:pc-fep-wm">5</a>章</td>
+<td style="text-align: left;">時</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を状態系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">s_{k,t}</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を観測系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">o_{k,t}</annotation></semantics></math></span>
+へ。変分自由エネルギーと時系列 ELBO</td>
+<td style="text-align: left;">個体の生成モデルとしての読み</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="06.html#chap:aif-wbpgm">6</a>章</td>
+<td style="text-align: left;">時・推</td>
+<td style="text-align: left;">行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">a_{k,t}</annotation></semantics></math></span>
+と期待自由エネルギー、最適性を表す二値変数による Control as
+Inference、WB-PGM</td>
+<td style="text-align: left;">推論としての行動選択</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="07.html#chap:mhng">7</a>章</td>
+<td style="text-align: left;">推</td>
+<td style="text-align: left;">集合事後分布を
+MH法で標的とし、受諾確率が聞き手の尤度比に帰着することを証明</td>
+<td style="text-align: left;">標的は式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>のまま</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="08.html#chap:rmhng-jang">8</a>章</td>
+<td style="text-align: left;">推</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K\ge3</annotation></semantics></math></span>
+への再帰的拡張、共同注意の明示、人間の受諾行動の測定</td>
+<td style="text-align: left;">一対一の発話と判定</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="09.html#chap:vbng-gp">9</a>章</td>
+<td style="text-align: left;">推・変</td>
+<td
+style="text-align: left;">変分推論による名付けゲーム、逆温度による統一、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+をガウス過程の連続空間へ</td>
+<td style="text-align: left;">PoE 型の記号更新</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="10.html#chap:comp-mhcg">10</a>章</td>
+<td style="text-align: left;">変・応</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を記号列に、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を言語モデル型の構造事前分布に。異質な知覚のエージェント</td>
+<td style="text-align: left;">座標系によらない標的</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="11.html#chap:cfe">11</a>章</td>
+<td style="text-align: left;">推</td>
+<td
+style="text-align: left;">社会全体の変分自由エネルギー（CFE）と三項分解</td>
+<td style="text-align: left;">個体の項は個体の内側で評価</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="12.html#chap:marl-dcwm">12</a>章</td>
+<td style="text-align: left;">時・推</td>
+<td style="text-align: left;">時刻ごとの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>t</mi></msub><annotation encoding="application/x-tex">w_t</annotation></semantics></math></span>、行動、協調の望ましさ。分散型集合世界モデル</td>
+<td style="text-align: left;">記号を与えれば計画が分かれる</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="13.html#chap:emcom-cwm">13</a>章</td>
+<td style="text-align: left;">変・応</td>
+<td style="text-align: left;">シグナリングゲームを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+として読み、コーパス分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+とみなす集合的世界モデル仮説</td>
+<td style="text-align: left;">生成モデルとしての通信</td>
+</tr>
+<tr>
+<td style="text-align: left;">第<a href="14.html#chap:system0123">14</a>章</td>
+<td style="text-align: left;">時</td>
+<td
+style="text-align: left;">身体から社会記号までの四層を多時間尺度に配置し、個体の自由エネルギーを
+CFE に入れ子にする</td>
+<td style="text-align: left;">CFE の三項構造</td>
+</tr>
+<tr>
+<td style="text-align: left;">第15章</td>
+<td style="text-align: left;">変・応</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を外受容・固有受容・内受容の束へ。共有される感情語彙</td>
+<td style="text-align: left;">集合事後分布と受諾確率</td>
+</tr>
+<tr>
+<td style="text-align: left;">第16章</td>
+<td style="text-align: left;">変・応</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を楽曲へ。違いを観測ではなく嗜好のパラメータに置く</td>
+<td style="text-align: left;">受諾判定の形</td>
+</tr>
+<tr>
+<td style="text-align: left;">第17章</td>
+<td style="text-align: left;">応</td>
+<td
+style="text-align: left;">集合事後分布の座標系不変性と、言語とクオリア構造の双方向性</td>
+<td style="text-align: left;">作動的閉鎖</td>
+</tr>
+<tr>
+<td style="text-align: left;">第18章</td>
+<td style="text-align: left;">応</td>
+<td style="text-align: left;">研究者を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>、データを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>、仮説を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span>、論文と理論を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+に</td>
+<td style="text-align: left;">提案と受諾の構造</td>
+</tr>
+<tr>
+<td style="text-align: left;">第19章</td>
+<td style="text-align: left;">応</td>
+<td style="text-align: left;">人間とAIが共に記号系を形成する Symbiotic
+Alignment</td>
+<td style="text-align: left;">双方向の適応</td>
+</tr>
+<tr>
+<td style="text-align: left;">第20章</td>
+<td style="text-align: left;">応</td>
+<td
+style="text-align: left;">価格や制度を共有表現とみなし、分散した情報の集約と結ぶ</td>
+<td style="text-align: left;">局所計算による集約</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>第II部は主に変数と時間、第III部は推論、第IV部は推論と時間、第V部は応用を広げた。</p>
+<p>第5章は共有記号を置かずに個体の時系列を扱う。第12章は共有変数を時間方向に広げ、離散の記号と連続値のメッセージを扱う。第10章や第16章は、記号列や楽曲を扱う一方で主に二体の通信に焦点を当てる。大規模な集団で表現と環境が同時に変わる場合には、これらの拡張を組み合わせる必要がある。</p>
+<h2 id="sec:ch21-target-procedure">21.3　開かれた課題を整理する物差し</h2>
+<p>第3章の最後で、本書はベイズ推論の「標的」と「手続」を区別した。標的とは系全体がどの分布や目的関数に向かうかであり、手続とは誰がどのような局所的なやりとりでその標的に近づくかである。この区別は、開かれた課題を整理する物差しとしても使える。本書の各章のFrontierで述べた留保を並べ直すと、課題は次の三つの層のどれかに属している。</p>
+<p>第一は標的の層である。そもそもどの分布を標的とすべきかが定まっていない課題である。第3章は、連続空間で集合事後分布が正規化できるための条件と、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+にどのような構造を置くべきかを、留保として残した。第18章は、CPC-MS
+が理論の分布を定常と仮定していることを挙げた。標的そのものが時間とともに動くなら、「標的に収束する」という言い方自体を問い直さなければならない。</p>
+<p>第二は手続の層である。標的は定まっているが、局所的な手続がそこにどれだけ速く、どれだけ正確に近づくかが分かっていない課題である。第7章の保証は漸近的なものであり、有限回の対話でどこまで近づくかは扱わなかった。第8章の再帰的
+MHNG
+は、厳密版の発話回数が人数とともに指数的に増え、近似版の収束は証明されていない。第11章の交互最小化は、言語ゲームが最適解を正確に実現するという仮定のもとでの議論であった。</p>
+<p>第三は証拠の層である。式が正しく導かれていても、人間や社会が実際にそのように振る舞っているかは別の問いである。第7章の末尾で述べたように、MHNG
+が示したのはこういう仕組みがありうるという存在の主張であり、人間の言語がこの仕組みで動いているという主張ではない。集合的予測符号化の仮説を提示した論文自身が、この仮説を支持する経験的な証拠はまだ十分でないと述べている<span
+class="citation" data-cites="Taniguchi2024CPC">(Taniguchi
+2024)</span>。</p>
+<p>表<a href="#tab:ch21-open-map">21.2</a>は、本書の各章で述べた留保と既発表の論文が挙げる課題を、五つの課題群と三つの層に分けて並べたものである。右端の列の状態は、各章のFrontierと同じく、既発表の限界・予備的証拠・未検証・未定式化の四つで表す。つまり、この表は各章末の留保を一枚に集めた索引である。</p>
+<div id="tab:ch21-open-map">
+<table>
+<caption>表21.2　本書で述べた留保と既発表論文が挙げる課題の地図。「層」は第<a href="#sec:ch21-target-procedure">21.3</a>節の三つの層（標＝標的、手＝手続、証＝証拠）を表す。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>課題群</strong></th>
+<th
+style="text-align: left;"><strong>具体的な問いと本文の箇所</strong></th>
+<th style="text-align: left;"><strong>層</strong></th>
+<th style="text-align: left;"><strong>状態</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">連続・非定常・大規模集団</td>
+<td
+style="text-align: left;">連続空間での正規化可能性（第3章）、連続記号の近似（第9章）、高次元の楽曲空間（第16章）</td>
+<td style="text-align: left;">標・手</td>
+<td style="text-align: left;">既発表の限界</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td
+style="text-align: left;">理論の分布の定常性の仮定（第18章）、意味の変化と世代交代（第13章）</td>
+<td style="text-align: left;">標</td>
+<td style="text-align: left;">未定式化</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td
+style="text-align: left;">四体まで（第8章）、二体まで（第10・12・16章）、長期・大集団での安定性</td>
+<td style="text-align: left;">手</td>
+<td style="text-align: left;">未検証</td>
+</tr>
+<tr>
+<td style="text-align: left;">集団サンプリング</td>
+<td
+style="text-align: left;">言葉を交わさない身体的な分散サンプリング（本章第<a href="#sec:ch21-cocresam">21.5</a>節）</td>
+<td style="text-align: left;">手</td>
+<td style="text-align: left;">未検証</td>
+</tr>
+<tr>
+<td style="text-align: left;">階層的な
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の構造（第3章）、各自の言語モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_k(w)</annotation></semantics></math></span>
+のずれ（第10章）、世代間の伝達（第13章）</td>
+<td style="text-align: left;">標</td>
+<td style="text-align: left;">未定式化</td>
+</tr>
+<tr>
+<td style="text-align: left;">認知発達と人間での検証</td>
+<td
+style="text-align: left;">受諾判定の人間実験（第8章）、感情語彙の理論の検証（第15章）、クオリア構造の整列（第17章）</td>
+<td style="text-align: left;">証</td>
+<td style="text-align: left;">予備的証拠／未検証</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td
+style="text-align: left;">言語が個体の世界モデル学習を速めるか（第13章）、CFE
+の最小化の直接測定（第11章）</td>
+<td style="text-align: left;">証</td>
+<td style="text-align: left;">未検証</td>
+</tr>
+<tr>
+<td style="text-align: left;">人間とAIの混在</td>
+<td
+style="text-align: left;">多様性と共通基盤のトレードオフ、同一モデルによる査読（第18章）、LLM
+の出力のコーパスへの還流（第13章）</td>
+<td style="text-align: left;">標・証</td>
+<td style="text-align: left;">未検証</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="sec:ch21-continuous">21.4　連続・非定常・大規模集団</h2>
+<h3 id="subsec:ch21-continuous">21.4.1　連続な記号空間</h3>
+<p>離散的な語彙から連続的な空間へ移ると、何が変わるのだろうか。第3章のFrontierで述べたとおり、集合事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+が意味をもつためには、正規化定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">Z(x_{1:K}) = \int p(w)\prod_k p(x_k \mid w)\,\mathrm{d}w</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+より大きく有限でなければならない。語彙が有限で各項が有限なら和は有限である。ただし、積が正になる候補が少なくとも一つ必要である。連続で広い空間では、事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+が尤度の積を十分に抑えていなければ、この条件は保証されない。つまり、連続空間では事前分布は単なる好みの表現ではなく、標的そのものを成り立たせる条件になる。</p>
+<p>手続の側でも、有限語彙を前提とした議論はそのままでは使えない。第7章の収束の議論は有限の語彙を仮定していた。第9章の連続記号の変分ベイズ名付けゲームはヒューリスティックな近似を含み、第16章の楽曲の空間は連続で高次元であった。姉妹書の結論章は、記号創発を確率的推論として扱う本書のような定式化と、力学系の理論とをより深く統合することを重要な課題に挙げ、時間的に広がった潜在ダイナミクスの上での
+amortized inference
+として再帰型ニューラルネットワークを読むことが、両者の橋になりうると述べている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<h3 id="subsec:ch21-nonstationary">21.4.2　時間とともに動く標的</h3>
+<p>第3章の集合事後分布は、観測が与えられたもとでの静的な標的であった。しかし、冒頭の例のように、果物の品種は変わり、人は成長し、語の意味は移り変わる。姉妹書の結論章は、記号創発システムの理論が扱うべきものは意味の非定常性であると強調し、熱力学のたとえを用いている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。古典的な熱力学は平衡系を扱い、その多くは解析的に扱える。言語の研究では、記号と意味の関係を固定したものとして扱う傾向がこれに対応し、AI
+研究も長く言語の意味が定常な分布から生成されると暗黙に仮定してきた。これに対して記号創発システムの理論が扱うのは、現実世界とのやりとりを通じて認知と意味が共に変わり続ける非平衡の動態である。</p>
+<p>同書は、この非定常性が CPC
+のグラフィカルモデルに表れていることも指摘している。共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のノードは観測変数として塗りつぶされておらず、潜在変数として描かれている。言語には正解のデータがなく、私たちは他者の発話に上から制約されながら、それを共に推論し続けている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<p>この見方は、本書の手続の議論に一つの問いを投げかける。名付けゲームが標的に近づくのにかかる時間と、標的そのものが動く速さは、どちらが速いのだろうか。言語ゲームが十分速く混ざるなら、集団はその時々の集合事後分布を追いかけることができる。逆に環境の変化のほうが速ければ、集団の記号は常に過去の経験を反映したものになる。第18章のCPC-MS
+は、検証が難しく新しい証拠で確立した理論が大きく変わりうる分野では理論の分布が非定常であり、その扱いが残っていると述べていた<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi, Takagi, et
+al.
+2025)</span>。生成的創発コミュニケーションの原論文も、現在の定式化は世代をまたぐ言語進化や開かれた世界での多数のエージェントの相互作用といった、人間の言語進化の動的で相互作用的な性質を十分に捉えていないと認めている<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。二つの時間の速さの比をどう定式化するかは、まだ書かれていない（未定式化）。</p>
+<h3 id="subsec:ch21-large">21.4.3　大きな集団と長い時間</h3>
+<p>本書で扱った実験の多くは、二体から四体の小さな集団で行われたものである。第8章の再帰的
+MHNG
+の実験は四体まで、第10章の異質なエージェントの実験と第12章の分散型集合世界モデル、第16章の
+MH-MuG
+は二体であった。第9章の比較実験では、集団と対象の数が大きいときに変分ベイズ名付けゲームが再帰的
+MHNG より速く収束した<span class="citation"
+data-cites="Fukuoka2025NLP">(福岡 et al.
+2025)</span>が、これも人工データによるものである。</p>
+<p>姉妹書の結論章は、現在の MHNG
+の実験は主に小規模で短期間のものであると述べ、数十から数百のエージェントの集団で、数か月から数年の期間にわたって
+CPC がどのように安定するかを問うている<span class="citation"
+data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。収束の遅さ、局所解、系全体の崩壊の危険はどこにあるのか。こうした動態を実世界のロボット群で確かめられるのか。同書はさらに、記号創発は二者のあいだの現象にとどまらず複雑な社会ネットワークの上で展開するものであり、誰が誰と話し、情報がどう流れるかというネットワークの構造が記号創発の動態を形づくると述べる。そのうえで、対人のコミュニケーションのつながりと記号システムの共有とは異なる記述の層にあり、それらをより抽象的な水準でモデル化することを今後の方向に挙げている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<p>つまり、連続・非定常・大規模という三つの拡張は、それぞれが第3章の式の一つの前提――有限の語彙、静的な標的、全員が全員と話せる小さな集団――を外すことにあたる。三つを同時に外したとき、集合事後分布という標的の概念がどこまで保たれるかは、本書の範囲を越えた問いとして残る。</p>
+<h2 id="sec:ch21-cocresam">21.5　集団サンプリング――言葉を交わさない分散推論</h2>
+<h3 id="subsec:ch21-third-procedure">21.5.1　三つ目の手続を探す</h3>
+<p>本書で見た分散推論の手続は、大きく二つの系統に分かれていた。第7章と第8章の
+MHNG
+は、話し手が記号を一つ提案し、聞き手が自分の尤度比で受け入れるか退けるかを決めるサンプリングの系統であった。第9章の変分ベイズ名付けゲームと第12章の分散型集合世界モデルは、記号のサンプルを運んで各自の分布を更新する変分推論の系統であった。どちらも提案やサンプルをやり取りする。第9章後半や第12章には、連続値のメッセージを使う例もある。</p>
+<p>では、記号を順番に交わすことなく、複数の主体の知識が一つの分布に統合される手続はありうるだろうか。この問いに一つの具体例を与えたのが、筆者らが公開プレプリントとして提示した
+CoCre-Sam である<span class="citation"
+data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano, et al.
+2025)</span>。</p>
+<blockquote>
+<p><strong>具体例：こっくりさん</strong></p>
+<p>こっくりさん（欧米ではウィジャボード）では、数人が一枚の硬貨やプランシェットに指を載せ、文字を並べた盤の上でそれを動かす。誰も意図して動かしていないと感じているのに、硬貨は文字の上を渡り歩き、ときには文法的にまとまった言葉を綴る。参加者は「こっくりさんが動かした」と言う。</p>
+<p>古くからの心理学的な説明は、本人が気づかない微細な筋肉の動き、すなわち観念運動効果である。しかし、この説明は、なぜ意味のある語や文が出てくるのかを説明しない。参加者の一人ひとりは、次にどの文字が来そうかについて、自分なりの言語の知識をもっている。その知識が、言葉を交わすことなく、硬貨に加わる力の和を通じて一つに混ざっているのではないか。</p>
+</blockquote>
+<h3 id="subsec:ch21-langevin">21.5.2　集団ランジュバン動力学</h3>
+<p>CoCre-Sam
+は、この現象を、各参加者の言語モデルを融合した分布からの集団的なランジュバン動力学（Langevin
+dynamics）によるサンプリングとしてモデル化する<span class="citation"
+data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano, et al.
+2025)</span>。本書の記法に合わせて、参加者を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">k = 1, \ldots, K</annotation></semantics></math></span>、盤の上の硬貨の位置を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">y_t \in \mathbb{R}^d</annotation></semantics></math></span>
+と書く（原論文は位置を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+と書くが、本書では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を観測に使ってきたので記号を変える）。盤の上の各文字
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span>
+には位置
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>c</mi></msub><annotation encoding="application/x-tex">g_c</annotation></semantics></math></span>
+が割り当てられており、盤は文字を埋め込んだ空間として扱われる。</p>
+<p>各参加者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+は、それまでに綴られた文字列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mn>1</mn><mo>:</mo><mi>τ</mi></mrow></msub><annotation encoding="application/x-tex">c_{1:\tau}</annotation></semantics></math></span>
+のもとで次の文字の確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mrow><mi>τ</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>c</mi><mrow><mn>1</mn><mo>:</mo><mi>τ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_k(c_{\tau+1} \mid c_{1:\tau})</annotation></semantics></math></span>
+を与える内部の言語モデルをもつと仮定する。この言語モデルから、盤の上のエネルギー関数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><msub><mi>c</mi><mrow><mn>1</mn><mo>:</mo><mi>τ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E_k(y \mid c_{1:\tau})</annotation></semantics></math></span>
+が定まる。エネルギーが低い場所ほど、その参加者が次に来ると考える文字に近い場所である。各参加者は、自分のエネルギーの勾配に沿った力と、手の震えのような揺らぎを硬貨に加える。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mi>−</mi><mi>η</mi><mspace width="0.167em"></mspace><msub><mi>∇</mi><mi>y</mi></msub><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>c</mi><mrow><mn>1</mn><mo>:</mo><mi>τ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msqrt><mrow><mn>2</mn><msub><mi>D</mi><mi>k</mi></msub></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ξ</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>I</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  a_{k,t} = -\eta\,\nabla_y E_k(y_t \mid c_{1:\tau}) + \sqrt{2D_k}\,\xi_{k,t},
+  \qquad \xi_{k,t} \sim \mathcal{N}(0, I_d)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-agent-force">(21.2)</span></span></span> ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\eta &gt; 0</annotation></semantics></math></span>
+は一歩の大きさ、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>k</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D_k \ge 0</annotation></semantics></math></span>
+は参加者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の揺らぎの強さであり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\xi_{k,t}</annotation></semantics></math></span>
+は参加者ごと・時刻ごとに独立な標準正規分布の雑音である。硬貨は全員の力の和で動く。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>t</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>a</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  y_{t+1} = y_t + \sum_{k=1}^{K} a_{k,t}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-planchette">(21.3)</span></span></span> 式<a href="#eq:ch21-agent-force">(21.2)</a>は、各参加者が自分の言語の知識だけにもとづいて行動していることを述べている。誰も他者のエネルギー関数を知らず、硬貨に加わった力の和だけが共有される。</p>
+<blockquote>
+<p><strong>導出：集団の力の和が一つのランジュバン更新になる</strong></p>
+<p>式<a href="#eq:ch21-agent-force">(21.2)</a>を式<a href="#eq:ch21-planchette">(21.3)</a>に代入し、勾配の項と雑音の項を分けて書く。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>∇</mi><mi>y</mi></msub><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>c</mi><mrow><mn>1</mn><mo>:</mo><mi>τ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msqrt><mrow><mn>2</mn><msub><mi>D</mi><mi>k</mi></msub></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mrow><mi>k</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  y_{t+1} = y_t - \eta \sum_{k=1}^{K} \nabla_y E_k(y_t \mid c_{1:\tau})
+            + \sum_{k=1}^{K} \sqrt{2D_k}\,\xi_{k,t}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-sum-step1">(21.4)</span></span></span>
+勾配は線形なので、融合したエネルギーを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>≜</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>E</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">E_{\mathrm{fused}} \triangleq \sum_k E_k</annotation></semantics></math></span>
+と定義すれば、第2項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>η</mi><mspace width="0.167em"></mspace><msub><mi>∇</mi><mi>y</mi></msub><msub><mi>E</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>c</mi><mrow><mn>1</mn><mo>:</mo><mi>τ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\eta\,\nabla_y E_{\mathrm{fused}}(y_t \mid c_{1:\tau})</annotation></semantics></math></span>
+とまとめられる。</p>
+<p>第3項は独立な正規分布の確率変数の和である。平均は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+であり、分散共分散行列は各項の分散共分散行列の和 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mn>2</mn><msub><mi>D</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msub><mi>I</mi><mi>d</mi></msub><mo>=</mo><mn>2</mn><msub><mi>D</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>I</mi><mi>d</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>D</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>≜</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>D</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \sum_{k=1}^{K} 2D_k\, I_d = 2 D_{\mathrm{fused}}\, I_d,
+  \qquad D_{\mathrm{fused}} \triangleq \sum_{k=1}^{K} D_k
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-noise-sum">(21.5)</span></span></span>
+になる。独立な正規分布の和は正規分布なので、第3項は一つの標準正規雑音
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\xi_t</annotation></semantics></math></span>
+を用いて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><msub><mi>D</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\sqrt{2D_{\mathrm{fused}}}\,\xi_t</annotation></semantics></math></span>
+と書ける。したがって <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mspace width="0.167em"></mspace><msub><mi>∇</mi><mi>y</mi></msub><msub><mi>E</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>c</mi><mrow><mn>1</mn><mo>:</mo><mi>τ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msqrt><mrow><mn>2</mn><msub><mi>D</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  y_{t+1} = y_t - \eta\,\nabla_y E_{\mathrm{fused}}(y_t \mid c_{1:\tau}) + \sqrt{2D_{\mathrm{fused}}}\,\xi_t
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-ula">(21.6)</span></span></span> を得る。</p>
+<p>標準的な Unadjusted Langevin Algorithm（ULA）は、温度を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒯</mi><annotation encoding="application/x-tex">\mathcal{T}</annotation></semantics></math></span>
+として
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mspace width="0.167em"></mspace><mi>∇</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msqrt><mrow><mn>2</mn><mi>η</mi><mi mathvariant="script">𝒯</mi></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>ϵ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">y_{t+1} = y_t - \eta\,\nabla E(y_t) + \sqrt{2\eta\mathcal{T}}\,\epsilon_t</annotation></semantics></math></span>
+と書かれる。式<a href="#eq:ch21-ula">(21.6)</a>と項ごとに比べると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><msub><mi>E</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E = E_{\mathrm{fused}}</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>η</mi><mi mathvariant="script">𝒯</mi><mo>=</mo><mn>2</mn><msub><mi>D</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">2\eta\mathcal{T} = 2D_{\mathrm{fused}}</annotation></semantics></math></span>
+であるから、実効的な温度は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒯</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>D</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mi>η</mi></mfrac><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi mathvariant="script">𝒯</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="script">𝒯</mi><mi>k</mi></msub><mo>≜</mo><mfrac><msub><mi>D</mi><mi>k</mi></msub><mi>η</mi></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{T}_{\mathrm{fused}} = \frac{D_{\mathrm{fused}}}{\eta} = \sum_{k=1}^{K} \mathcal{T}_k,
+  \qquad \mathcal{T}_k \triangleq \frac{D_k}{\eta}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-temperature">(21.7)</span></span></span>
+となる。つまり、硬貨の動きは、融合したエネルギーの上で、各参加者の温度の和を温度とする一つのランジュバン更新になっている<span
+class="citation" data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano,
+et al. 2025)</span>。</p>
+</blockquote>
+<p>連続時間極限を考えるときは、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒯</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathcal{T}_{\mathrm{fused}}&gt;0</annotation></semantics></math></span>
+を固定し、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>k</mi></msub><mo>=</mo><mi>η</mi><msub><mi mathvariant="script">𝒯</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">D_k = \eta \mathcal{T}_k</annotation></semantics></math></span>
+として刻み幅
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span>
+を小さくする。固定した文脈に対し、ギブス密度が正規化でき、無限遠で確率流が消える条件では、対応する連続時間の拡散は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∝</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>E</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mi>/</mi><msub><mi mathvariant="script">𝒯</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\propto \exp(-E_{\mathrm{fused}}/\mathcal{T}_{\mathrm{fused}})</annotation></semantics></math></span>
+を不変密度にもつ。混合や一意性にはさらに条件が要る。原論文<span
+class="citation" data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano,
+et al.
+2025)</span>の定理4.6は離散更新にもギブス定常分布を述べているが、有限刻みの
+ULA にこの等式は一般には成り立たない。たとえば
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>y</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">E(y)=y^2/2</annotation></semantics></math></span>
+では、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>η</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;\eta&lt;2</annotation></semantics></math></span>
+における ULA の定常分散は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒯</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{T}/(1-\eta/2)</annotation></semantics></math></span>
+であり、ギブス分布の分散
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒯</mi><annotation encoding="application/x-tex">\mathcal{T}</annotation></semantics></math></span>
+と一致するのは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\eta\to 0</annotation></semantics></math></span>
+の極限である。</p>
+<p>この連続時間の不変密度を第3章の記法で書く。各参加者の温度は正で、各単独密度も正規化できるとする。各参加者が一人で硬貨を動かしたときに従う分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi mathvariant="script">𝒯</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi_k(y) \propto \exp(-E_k(y)/\mathcal{T}_k)</annotation></semantics></math></span>
+と書く。融合した分布は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi mathvariant="script">𝒯</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi mathvariant="script">𝒯</mi><mi>k</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><msub><mi mathvariant="script">𝒯</mi><mi>k</mi></msub><mi>/</mi><msub><mi mathvariant="script">𝒯</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow></msup><mo>∝</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><msub><mi mathvariant="script">𝒯</mi><mi>k</mi></msub><mi>/</mi><munder><mo>∑</mo><mi>j</mi></munder><msub><mi mathvariant="script">𝒯</mi><mi>j</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \pi_{\mathrm{fused}}(y)
+  \propto \exp\!\left(-\frac{\sum_k E_k(y)}{\mathcal{T}_{\mathrm{fused}}}\right)
+  = \prod_{k=1}^{K} \exp\!\left(-\frac{E_k(y)}{\mathcal{T}_k}\right)^{\mathcal{T}_k/\mathcal{T}_{\mathrm{fused}}}
+  \propto \prod_{k=1}^{K} \pi_k(y)^{\mathcal{T}_k/\sum_j \mathcal{T}_j}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-tempered-poe">(21.8)</span></span></span> と書き直せる。式<a href="#eq:ch21-tempered-poe">(21.8)</a>は、各参加者の分布を、揺らぎの強さに比例する指数で重みづけた積、すなわち温度つきの
+Product of Experts
+の形をしている。原論文が、集団の動きは各参加者の言語の事前知識の温度つき
+PoE に近い分布からのサンプリングになると述べるのは、この意味である<span
+class="citation" data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano,
+et al. 2025)</span>。</p>
+<p>つまり、言葉を一つも交わさず、物を一緒に押すだけで、第3章の集合事後分布と同じ「積」の形が現れる。MHNG
+では積は受諾判定の連鎖によって実現され、CoCre-Sam
+では力の和がエネルギーの和、すなわち確率の積になることで実現される。数理の上で積が生まれる場所が違うのである。</p>
+<h3 id="subsec:ch21-cocresam-limits">21.5.3　この手続が CPC
+について言えること、言えないこと</h3>
+<p>CoCre-Sam
+と第3章の基本式のあいだには、はっきりした違いもある。第一に、CoCre-Sam
+のエネルギーは各参加者の言語の事前知識から作られており、身体の感覚経験
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+からの尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+ではない。融合されるのは言語モデルどうしであり、世界についての私的な証拠ではない。原論文も、モデル化の仮定は
+CPC と異なると明記したうえで、CoCre-Sam
+を、エージェントの局所的な状態が共有された解釈の空間に写されるという CPC
+の考え方の一つの具体例とみなしうると位置づけている<span class="citation"
+data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano, et al.
+2025)</span>。</p>
+<p>第二に、原論文の結果は数理的な解析と計算機シミュレーションによるものであり、人間の参加者を対象とした検証はまだない。原論文は、実際のウィジャボードのような場面で人の身体の動きが予測されたランジュバン動力学に従うか、運動の揺らぎの性質が収束にどう影響するかを確かめる実験を今後の課題に挙げている<span
+class="citation" data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano,
+et al. 2025)</span>（未検証）。</p>
+<p>第三に、原論文は、複数の雑音を含む信号を混ぜて一つの制御信号を作る点で、CoCre-Sam
+が人とロボットの共有制御（shared
+control）の枠組みと構造的に似ていると述べ、集団的なランジュバン動力学が人間とAIの混成チームでの分散的な意思決定に新しい手がかりを与えうると示唆している<span
+class="citation" data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano,
+et al. 2025)</span>。これは第<a href="#sec:ch21-mixed">21.8</a>節の問いにつながる。一方で、提案と受諾による言語ゲームと、力の和による身体的な融合とが、一つの記号創発システムの中でどう組み合わさるかは、まだ定式化されていない（未定式化）。</p>
+<h2 id="sec:ch21-hierarchical-prior">21.6　記号の事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の階層</h2>
+<p>第3章で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は、観測を見る前に記号システムに置かれる事前分布として導入された。一語の名付けでは一様分布で十分であった。本書では、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を記号列の構造、主体間の違い、世代間の伝達という三つの観点から扱ってきた。</p>
+<p>第一は構造の階層である。第10章では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を記号列に広げ、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を言語モデル型の構造事前分布とした。第3章のFrontierは、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+に対称ディリクレ分布、文法的な階層構造、自己回帰分布のどれを置くべきかを、記号系の複雑さに応じて設計・学習されるべき開かれた課題として残した。姉妹書の結論章も、「テーブルの上の赤いボール」のような合成的な概念や、再帰的で階層的な言語構造が、身体をもつエージェントの内部表現からミクロ・マクロ・ループを通じてどう創発するかを、記号創発研究の最も深い謎の一つに挙げている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<p>第二は主体の階層である。第3章の式には一つの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+しか現れないが、現実にはそれを一人で保持している者はいない。各エージェントは自分の言語モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_k(w)</annotation></semantics></math></span>
+をもち、集団の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+はそれらのあいだで維持されている。生成的創発コミュニケーションの原論文は、各エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が共有メッセージの事前分布のパラメータを個別にもつ形でグラフィカルモデルを描いている<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。第10章のFrontierで述べたとおり、エージェントごとに異なる言語モデルをもつ場合に
+MHNG の受諾比に残るずれをどう扱うかは、まだ検証されていない。</p>
+<p>第三は時間の階層、すなわち世代である。姉妹書の結論章は、反復学習モデル（ILM）のような文化進化のモデルを
+CPC
+が十分に取り込んでいないことを認めたうえで、一つの方向を示している。前の世代の言語を次の世代の推論のベイズ事前分布として扱い、世代間の伝達を共有言語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の上のマルコフ過程として定式化する方向である<span class="citation"
+data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。この方向を式で書いてみよう。世代
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></span>
+の集団が観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">x^{(g)}_{1:K}</annotation></semantics></math></span>
+から集合事後分布を形成し、それが次の世代の事前分布になるとすると、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>P</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msubsup><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>∝</mo><msup><mi>p</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>x</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>∣</mo><mi>w</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p^{(g+1)}(w) = P^{(g)}\bigl(w \mid x^{(g)}_{1:K}\bigr)
+  \propto p^{(g)}(w) \prod_{k=1}^{K} p\bigl(x^{(g)}_k \mid w\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-generation">(21.9)</span></span></span>
+である。各世代と各主体の観測が、共通の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を条件として独立に得られるなら、これを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></span>
+世代くり返した結果は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msubsup><mo>∏</mo><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></msubsup><msubsup><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>x</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p^{(1)}(w)\prod_{g=1}^{G}\prod_{k=1}^{K} p(x^{(g)}_k \mid w)</annotation></semantics></math></span>
+に比例し、全世代の経験の積になる。式<a href="#eq:ch21-generation">(21.9)</a>は、言語が世代を越えて経験を蓄積する器になりうることを述べている。</p>
+<p>しかし、この素朴な書き方には二つの留保がある。一つは、第13章で見た
+<span class="citation" data-cites="Griffiths2007ILM">Griffiths and
+Kalish (2007)</span>
+の結果との関係である。そこでは、各世代の学習者が親の発話という限られたデータから事後分布を作り、そこから言語を一つサンプルして次の世代に渡すと、世代の連鎖の定常分布は学習者の事前分布に一致した。式<a href="#eq:ch21-generation">(21.9)</a>との違いは、各世代で世界からの新しい感覚の証拠が入るかどうか、そして渡されるのが分布か、そこからの限られたサンプルかにある。もう一つは、環境が非定常であれば、古い世代の証拠をいつまでも積み続けることは適応を妨げることである。つまり、世代間の伝達をどう書くかは、第<a href="#subsec:ch21-nonstationary">21.4.2</a>項の非定常性の問題と切り離せない。姉妹書は、この見方のもとで
+ILM を System 3
+の時間尺度で働く超低速の更新則として集合的自由エネルギーの最小化に取り込める可能性を述べているが<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>、具体的な定式化はまだない（未定式化）。</p>
+<p>この三つの階層は、第13章の大規模言語モデルの議論とも結びつく。そこでは、コーパスの分布が理想的な条件のもとで第3章の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+に一致することを導き、LLM
+が集合的世界モデルの統計的な近似を学ぶという仮説を読んだ<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。LLM は、構造の階層を学んだ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+であり、多くの主体の言語を混ぜ合わせた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+であり、ある時点までの世代の蓄積を固定した
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+でもある。そのような
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+が、次の世代の人間の事前分布として働き始めたとき何が起きるかは、第<a href="#sec:ch21-mixed">21.8</a>節で再び取り上げる。</p>
+<h2 id="sec:ch21-evidence">21.7　認知発達と人間での検証</h2>
+<h3 id="subsec:ch21-evidence-status">21.7.1　何が確かめられ、何が残っているか</h3>
+<p>集合的予測符号化の仮説は、人間の言語が集合的予測符号化によって形成されるという主張である<span
+class="citation" data-cites="Taniguchi2024CPC">(Taniguchi
+2024)</span>。この仮説を検証する方法として、原論文は少なくとも二つの道を挙げている。一つは、AI
+やロボットが多様な課題で記号創発を行えるような計算モデルを作り、仮説の実現可能性を構成論的に試す道である。もう一つは、CPC
+の仮説が想定する学習過程を人間が実際に行っているかを心理学の実験で確かめる道である<span
+class="citation" data-cites="Taniguchi2024CPC">(Taniguchi
+2024)</span>。</p>
+<p>後者について、本書は第8章で一つの結果を読んだ。人間の参加者が名付けゲームを行う実験で、MH法の受諾確率が、比較した他の規則よりも人間の受諾行動をよく予測した<span
+class="citation" data-cites="Okumura2023">(Okumura et al.
+2023)</span>。原論文は、これが仮説をある程度支持するとしつつ、CPC
+の原理にもとづく計算機シミュレーションを作り、その結果を人間のデータと比べることが、さらなる検証に欠かせないと述べている<span
+class="citation" data-cites="Taniguchi2024CPC">(Taniguchi
+2024)</span>。第8章のFrontierで述べたとおり、この実験は二人一組・色の刺激・五つ以下の名前という限られた条件のものであった。原論文はさらに、図のような生成モデルで共有記号の自由エネルギーがどこまで最小化されているかも確かめられなければならないと述べている<span
+class="citation" data-cites="Taniguchi2024CPC">(Taniguchi
+2024)</span>。第11章で述べたとおり、集合的自由エネルギーの最小化を人間の社会で直接測った研究はまだない。</p>
+<p>人間とAIのあいだでの検証も始まっている。奥村らは、人間とAIエージェントが
+MHNG の形式で相互作用する実験を行い、共創的学習（co-creative
+learning）の枠組みを示した<span class="citation"
+data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。姉妹書の結論章は、こうした人間とAIの共創的学習の実験を、より大きな集団とより長い時間尺度へ広げることが欠かせないと述べ、持続的な相互作用を通じて新しい記号が生まれるか、文脈の変化に適応しながら一貫性を保てるかを問うている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。同書は、言語のコーパスやソーシャルメディアのデータ、コミュニケーションのネットワークの大規模な分析によって、自然な場面での
+CPC の痕跡を探す道も挙げている。</p>
+<h3 id="subsec:ch21-development">21.7.2　発達の問い</h3>
+<p>子どもの言語発達は、CPC
+にとって特別な検証の場である。姉妹書の結論章は、人間の乳児が LLM
+の天文学的なデータ量に比べてはるかに少ない経験で言語を獲得するという対比を、データ量の逆説として取り上げている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。同書は、その説明は学習アルゴリズムや規模だけでなく、身体をもつエージェントと、彼らが受け継ぐ記号システムとの長期的な共進化にもあるのではないかと述べる。言語そのものが人間の身体と認知の仕組みに合う構造を発達させ、逆に人間の脳も言語の獲得に適するように共進化してきたという、ディーコン（Terrence
+W. Deacon）の議論<span class="citation" data-cites="Deacon1997">(Deacon
+1997)</span>と重なる見方である。CPC
+がこの逆説を解き明かせるかは、今後の重要な方向とされている。</p>
+<p>生成的創発コミュニケーションの原論文は、同じ問いを世界モデルの側から立てている。同じ身体をもち同じ環境で学ぶ複数のエージェントが形成した言語は、個体の世界モデルにとって適切な事前分布として働くはずであり、したがって創発した言語は世界モデルの学習とそれにもとづく環境への適応を速めるはずである。原論文は、この関係について構成論的な証拠を得ることが決定的に重要だと述べている<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。第3章の式でいえば、これは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+によるトップダウンの制約が、個体の学習の効率をどれだけ上げるかという問いである。</p>
+<p>さらに、神経科学との接点も残されている。姉妹書は、MHNG における
+Metropolis–Hastings
+の受諾確率に相当する計算を、脳がどこでどのように実装しうるかを問うことは興味深いと述べつつ、本書と同じく神経機構の詳細には立ち入っていない<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。第15章の感情の共構成の理論と、第17章のクオリア構造の双方向仮説も、人間を対象とした検証はこれからである。</p>
+<h3 id="subsec:ch21-other-aspects">21.7.3　言語の他の側面</h3>
+<p>最後に、本書が意味論的な側面に焦点を当ててきたことを確認しておく。CPC
+仮説の原論文は、その限界として次の点を挙げている<span class="citation"
+data-cites="Taniguchi2024CPC">(Taniguchi 2024)</span>。CPC
+は人間の記号的コミュニケーションの起源について新しい含意をもつが、なぜ記号的コミュニケーションが人間にだけ現れ、他の生物種には現れなかったのかを説明しない。また、CPC
+は記号システムの意味論的な側面に焦点を当てており、音韻体系のような音声の符号の創発を論じていない。音声の符号の自己組織化については、多エージェント系の計算モデルが長く研究されており<span
+class="citation" data-cites="Oudeyer2005Speech">(Oudeyer
+2005)</span>、音声コミュニケーションと音韻体系の創発をベイズの枠組みで扱う
+COSMO<span class="citation"
+data-cites="MoulinFrier2015COSMO">(Moulin-Frier et al.
+2015)</span>のような研究もある。原論文は、これらを CPC
+の枠組みに統合することが、記号創発システムのより一般的な計算モデルへの道になりうると述べている。</p>
+<p>語用論も同様である。第13章で述べたとおり、生成的創発コミュニケーションの原論文は、言語使用の語用論的な側面を十分に扱っていないことを限界に挙げている<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。第15章でも、感情語の語用論的な使用は生成モデルの外にあった。姉妹書の結論章は、言語行為、会話の含意、語用論を含む言語現象の全体を見渡し、そのうちどれだけを
+CPC
+の枠組みで捉えられるかを計算論の観点から調べることを、今後の課題に挙げている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<p>つまり、証拠の層の課題は二重になっている。一つは、本書で定式化した仕組みを人間が実際に使っているかを確かめることであり、もう一つは、本書がまだ定式化していない言語の側面を、同じ枠組みにどこまで取り込めるかを確かめることである。</p>
+<h2 id="sec:ch21-mixed">21.8　人間とAIが混在する記号の多様性</h2>
+<h3 id="subsec:ch21-whose-likelihood">21.8.1　誰の尤度が積に入るのか</h3>
+<p>冒頭の例の音声アシスタントに戻ろう。台所の会話にAIが加わるとき、第3章の集合事後分布には何が起きるのだろうか。</p>
+<p>第3章で確認したように、集合事後分布は内部表現の形式や次元が異なるエージェントのあいだでも定義される。第10章では座標系の不変性として、第17章ではクオリアの逆転の問題として、このことを確かめた。その意味で、人間とAIが一つの記号創発システムに参加することに、標的の側の障害はない。</p>
+<p>しかし、第18章は二つの懸念を示していた。第一は、多様性と共通基盤のトレードオフである。AI
+は人間とは異なる偏りをもつと考えられるので、研究対象のより多様な側面を反映した理論を可能にするかもしれない。一方で、AI
+と人間の内部表現が大きく異なれば、受諾確率が下がり、連鎖の収束は遅くなる<span
+class="citation" data-cites="Taniguchi2025CPCMS">(Taniguchi, Takagi, et
+al.
+2025)</span>。第二は、同じモデルが著者と査読者を兼ねるときに、受諾判定が同じ証拠を二度数えることになるという懸念であった。</p>
+<p>第二の懸念は、第3章の式からそのまま一般化できる。人間のエージェントの集合を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℋ</mi><annotation encoding="application/x-tex">\mathcal{H}</annotation></semantics></math></span>
+とし、そこに同じ学習済みモデルの複製である
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></span>
+体のAIエージェントが加わるとしよう。AIの複製は同じパラメータと同じ学習データをもち、互いに独立な新しい観測をもたないので、どの複製の局所的な評価も同じ関数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi mathvariant="normal">A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_{\mathrm{A}}(w)</annotation></semantics></math></span>
+になる。同じ評価を独立の因子として扱う近似を置くと、集計される分布は
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>⋅</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="script">ℋ</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>⋅</mo><mspace width="0.278em"></mspace><msub><mi>ℓ</mi><mi mathvariant="normal">A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>M</mi></msup></mrow><annotation encoding="application/x-tex">\begin{equation}
+  P(w \mid \cdot) \propto p(w) \prod_{k \in \mathcal{H}} p(x_k \mid w)\;\cdot\;\ell_{\mathrm{A}}(w)^{M}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch21-mixed-population">(21.10)</span></span></span> となる。式<a href="#eq:ch21-mixed-population">(21.10)</a>は、AIの複製を増やすことが新しい証拠を加えることではなく、同じ一つの証拠の指数を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></span>
+倍することにあたると述べている。第9章で、尤度に逆温度をかけると集合事後分布がその尤度の最大点へ集中していくことを見た。式<a href="#eq:ch21-mixed-population">(21.10)</a>でも同じことが起き、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></span>
+が大きくなるほど、集団の記号はAIの評価の最大点に引き寄せられ、事前分布と人間側の尤度積が正の範囲では、人間側の証拠は主に同率の候補の重みを決める。人間側で重みがゼロの候補は、複製を増やしても復活しない。この式は本書が第3章と第18章の議論から組み立てた整理であり、原論文の主張ではない。現実のAIがどこまで「同じ証拠の複製」とみなせるかも測られていない（未検証）。</p>
+<p>第13章で述べた、LLM
+の出力がコーパスに還流する問題も、同じ式の上で読める。LLM
+が生成した文が次の学習データに大量に混ざると、誰の感覚経験の尤度による検証も経ていない
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が、次の世代の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を形づくることになる。第<a href="#sec:ch21-hierarchical-prior">21.6</a>節の世代の式<a href="#eq:ch21-generation">(21.9)</a>でいえば、右辺の積に入るべき新しい証拠
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>x</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x^{(g)}_k \mid w)</annotation></semantics></math></span>
+が、前の世代の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+からのサンプルで置き換えられていく過程である。これが言語の変化にどのような影響を与えるかは、まだ検証されていない。</p>
+<h3 id="subsec:ch21-friction">21.8.2　不完全な整合の価値</h3>
+<p>ここで一つの疑問が生じる。集合的予測符号化が集合事後分布や集合的自由エネルギーの最小点を目指すなら、それは多様性を失わせ、全員を一つの解釈に収束させる理論ではないのか。姉妹書の結論章は、この批判を正面から取り上げている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。同書の応答は三点である。第一に、CPC
+は点推定ではなく分布の上で働き、エージェントが揃えるのは確率的な世界モデルであって、すべての信念ではない。第二に、世界は開かれており、新しい経験、新しい環境、新しいエージェントが絶えず揺らぎを持ち込むので、静的な平衡には至らない。第三に、CPC
+が求めるのは同一の信念ではなく、協調した行動と解釈を支えるのに足りる程度の両立可能性である。同書はさらに、異なる意味の世界のあいだの生産的な緊張を記号論的な摩擦（semiotic
+friction）と呼び、健全な記号創発システムとは不一致がすべて取り除かれた系ではなく、エージェントが進行中の記号的なやりとりを通じて違いを乗り越えていける系であると述べる<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<p>この応答は、同時に開かれた問いの一覧でもある。同書は、異なる記号システムをもつ共同体が、それぞれの意味の世界を保ちながら共通の基盤を形成するにはどうすればよいか、不完全な整合はどのような価値をもつか、人間とAIの混成集団が記号創発に関わるとき意味の普遍性と相対性の釣り合いはどう保たれるかを問うている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。また、本書が扱ってきた記述的な記号に対して、価値や倫理を担う規範的な記号がどう創発するかも問われている。そして、同じ仕組みが有害な規範、偏見、排他的な記号を集団的に強めてしまう危険を挙げ、多様性を保つ自由エネルギーや外部の倫理的制約のような仕組みを、こうした創発的な害を防ぐためにどう設計すべきかを、急を要する課題としている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。</p>
+<h3 id="subsec:ch21-symbiotic">21.8.3　Symbiotic Alignment への接続</h3>
+<p>人間とAIが一つの記号創発システムに参加するとき、アライメントはどのように捉え直されるのか。姉妹書の結論章は、アライメントを人間の価値をAIへ一方向に押しつけることとしてではなく、生物と人工のエージェントの両方を含む記号創発システムの中での双方向の相互適応として捉えるべきだと述べている<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。そのうえで、システムの外側からAIを制御しようとするのではなく、言語ゲームの規則――相互作用の手順、社会制度、共有表現――を設計することに道を見ている。この枠組みが第19章で扱う
+Symbiotic Alignment（共生的アライメント）である<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span>。</p>
+<p>本章の言葉で言い直せば、言語ゲームの規則の設計とは、手続の層の設計である。誰が提案し、誰の尤度で受諾が判定され、どのような力の和が共有の対象を動かすのか。式<a href="#eq:ch21-mixed-population">(21.10)</a>は、その設計を誤ると集団の記号が一つの評価関数に引き寄せられうることを示し、式<a href="#eq:ch21-tempered-poe">(21.8)</a>は、揺らぎの強さという一見些細な量が、融合された分布における各参加者の重みを決めることを示した。どのような手続が、人間の経験の証拠を失わずに、AIの多様な視点を集団の記号に取り込めるのか。この問いは、第18章の科学共同体、第19章の人間とAIの社会、第20章の市場と制度に共通する設計問題であり、本書の範囲では答えられていない（未定式化）。</p>
+<h2 id="sec:ch21-next">21.9　次に手を動かすために</h2>
+<h3 id="subsec:ch21-four-questions">21.9.1　四つの問いを持ち歩く</h3>
+<p>第3章の最後で、本書は一つの習慣を勧めた。どの章でどのようなモデルに出会っても、何が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+で、何が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+で、何が共有変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+にあたり、どのような分散手続で集合事後分布や集合的自由エネルギーの最小点に近づこうとしているのかを問い直すことである。本章の地図を踏まえて、この習慣にもう一つの問いを加えたい。そのモデルでは、変数・時間・推論手続・応用先のうち何を変え、何を固定しているか。固定した条件を変えたとき、標的・手続・証拠のどれを見直す必要があるか。</p>
+<p>この問いは、新しい論文を読むときにも、自分でモデルを作るときにも使える。たとえば、ある創発コミュニケーションの論文が大集団での合成性の創発を報告していれば、学習時に勾配を共有して作動的閉鎖の仮定を外していないかを確かめる。ある
+LLM の研究が言語モデルの世界知識を報告していれば、それを第13章の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の学習として読み、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+にあたる部分がどこにあるかを問う。つまり、本書の数理は答えを与える道具である以上に、問いを正確に立てるための道具なのである。</p>
+<h3 id="subsec:ch21-small-tasks">21.9.2　最初の小さな課題</h3>
+<p>最後に、本書を閉じた読者が最初に試せる小さな課題を、本章の五つの課題群に対応させて並べておく（表<a href="#tab:ch21-tasks">21.3</a>）。いずれも、本書の式だけで始められる大きさに絞った。結果がすぐに論文になるものではないが、開かれた課題がどこで開いているのかを自分の手で確かめるには十分である。</p>
+<div id="tab:ch21-tasks">
+<table>
+<caption>表21.3　本書の式だけで始められる小さな課題。各課題は第<a href="#sec:ch21-continuous">21.4</a>節から第<a href="#sec:ch21-mixed">21.8</a>節の課題群に対応する。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>課題群</strong></th>
+<th style="text-align: left;"><strong>課題</strong></th>
+<th style="text-align: left;"><strong>出発点</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">非定常</td>
+<td
+style="text-align: left;">第3章の数値例の二人の尤度を、一定の時刻ごとに少しずつ入れ替える。MHNG
+の連鎖が新しい集合事後分布を追いかけるのにかかるやりとりの回数を、入れ替えの速さを変えて数える</td>
+<td style="text-align: left;">第3章・第7章</td>
+</tr>
+<tr>
+<td style="text-align: left;">大規模集団</td>
+<td style="text-align: left;">同じ数値例を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人へ広げ、全員が全員と話す場合と、話し相手が近所に限られる場合とで、記号の分布が揃うまでの回数と、局所的に別の語が残る様子を比べる</td>
+<td style="text-align: left;">第8章</td>
+</tr>
+<tr>
+<td style="text-align: left;">集団サンプリング</td>
+<td
+style="text-align: left;">二人分の一次元のエネルギー関数を用意し、式<a href="#eq:ch21-agent-force">(21.2)</a>と式<a href="#eq:ch21-planchette">(21.3)</a>で硬貨を動かす。得られた位置のヒストグラムを式<a href="#eq:ch21-tempered-poe">(21.8)</a>と比べ、一歩の大きさを変えたときのずれを見る</td>
+<td style="text-align: left;">本章</td>
+</tr>
+<tr>
+<td style="text-align: left;">階層的な
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span></td>
+<td style="text-align: left;">式<a href="#eq:ch21-generation">(21.9)</a>の世代の更新を、分布を渡す場合と、分布から少数のサンプルを渡す場合とで比べ、第13章の
+ILM の結果との違いを確かめる</td>
+<td style="text-align: left;">第13章</td>
+</tr>
+<tr>
+<td style="text-align: left;">人間とAIの混在</td>
+<td style="text-align: left;">二人の人間に同じAIの複製を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></span>
+体加え、式<a href="#eq:ch21-mixed-population">(21.10)</a>の分布の最大点が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></span>
+とともにどう動くかを計算する。AIが人間と独立な観測をもつ場合と比べる</td>
+<td style="text-align: left;">第3章・第18章</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch21-tasks">21.3</a>のどの課題も、計算そのものは数十行のプログラムで書ける。難しいのは、結果を読むときに、それが標的の性質なのか、手続の性質なのか、選んだ数値例の性質なのかを区別することである。この区別こそ、本書が第3章から一貫して練習してきたことである。</p>
+<p>姉妹書の結論章は、私たちは言語を作りながらそれに形づくられ、規範を立てながらそれに縛られる存在であると述べ、それでも私たちは意味を受け取るだけの者ではなく、意味を作る者でもあると結んでいる<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。本書の式に即して言えば、共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は誰か一人が決めるものではなく、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人の経験の積として、そしてその積を局所的なやりとりで実現する手続として、絶えず推論され直している。表<a href="#tab:ch21-open-map">21.2</a>の空欄を埋める仕事も、その推論の一部である。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>本章で確立した到達点：第3章の基本生成モデルと集合事後分布を、変数・時間・推論・応用の四つの観点から整理し、第1章から第20章までが、どの仮定や変数を変え、何を引き継いだかを総覧表にまとめた（表<a href="#tab:ch21-overview">21.1</a>）。開かれた課題を標的・手続・証拠の三つの層で整理し、各章のFrontierで述べた留保と既発表論文が挙げる課題を、連続・非定常・大規模集団、集団サンプリング、階層的な
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>、認知発達と人間での検証、人間とAIの混在という五つの群の地図にした（表<a href="#tab:ch21-open-map">21.2</a>）。集団サンプリングについては、CoCre-Sam
+の集団ランジュバン動力学が、力の和を通じて温度つきの Product of Experts
+からのサンプリングになることを導いた<span class="citation"
+data-cites="Taniguchi2025CoCreSam">(Taniguchi, Nagano, et al.
+2025)</span>。世代間の伝達を前の世代の集合事後分布を次の世代の事前分布とする更新として書き、同じ評価をもつAIの複製が集合事後分布の中で証拠の指数を増やすことを第3章の式から示した。</p></li>
+<li><p>留保と限界：本章の総覧表の表は各章本文に基づく。四つの観点と三つの層による整理は本書による整理であり、原論文の主張ではない。CoCre-Sam
+は公開プレプリントであり、結果は数理的な解析と計算機シミュレーションに限られ、そのエネルギーは身体の感覚経験ではなく言語の事前知識から作られている（予備的証拠）。有限刻みの
+ULA
+の不変分布は、存在してもギブス分布とは一般に一致しない。世代の更新の式<a href="#eq:ch21-generation">(21.9)</a>と混成集団の式<a href="#eq:ch21-mixed-population">(21.10)</a>は、既発表の論文が示した方向を本書が式にしたものであり、既発表の定式化ではない（未定式化）。本章が挙げた課題は既発表の文献と本書の本文に現れたものに限っており、記号創発システムの研究の未解決問題を網羅するものではない。</p></li>
+<li><p>次への接続：本書の本文はここで終わる。付録A〜Cでは、本書の記法の一覧、日英の用語と人文社会系の概念との対応、出発点ごとの論文の読書案内を扱う。表<a href="#tab:ch21-tasks">21.3</a>の課題から一つを選び、第3章の式と第7章の受諾確率を手で計算するところから始めてほしい。そのとき、自分のモデルがどの仮定や変数を変え、どれを固定したのかを書き留めておけば、そのモデルを本章の地図のどこに置くかが分かる。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Deacon1997" class="csl-entry" role="listitem">
+Deacon, Terrence W. 1997. <em>The Symbolic Species: The Co-Evolution of
+Language and the Brain</em>. W. W. Norton.
+</div>
+<div id="ref-Griffiths2007ILM" class="csl-entry" role="listitem">
+Griffiths, Thomas L., and Michael L. Kalish. 2007. <span>“Language
+Evolution by Iterated Learning with <span>B</span>ayesian
+Agents.”</span> <em>Cognitive Science</em> 31 (3): 441–80.
+</div>
+<div id="ref-MoulinFrier2015COSMO" class="csl-entry" role="listitem">
+Moulin-Frier, Clément, Julien Diard, Jean-Luc Schwartz, and Pierre
+Bessière. 2015. <span>“<span>COSMO</span> (<span>‘Communicating about
+Objects Using Sensory–Motor Operations’</span>): A <span>Bayesian</span>
+Modeling Framework for Studying Speech Communication and the Emergence
+of Phonological Systems.”</span> <em>Journal of Phonetics</em> 53: 5–41.
+</div>
+<div id="ref-Okumura2023" class="csl-entry" role="listitem">
+Okumura, Ryota, Tadahiro Taniguchi, Yoshinobu Hagiwara, and Akira
+Taniguchi. 2023. <span>“<span>Metropolis-Hastings</span> Algorithm in
+Joint-Attention Naming Game: Experimental Semiotics Study.”</span>
+<em>Frontiers in Artificial Intelligence</em> 6: 1235231.
+</div>
+<div id="ref-Okumura2025CoCreative" class="csl-entry" role="listitem">
+Okumura, Ryota, Tadahiro Taniguchi, Akira Taniguchi, and Yoshinobu
+Hagiwara. 2025. <em>Co-Creative Learning via
+<span>Metropolis–Hastings</span> Interaction Between Humans and
+<span>AI</span></em>. <a
+href="https://arxiv.org/abs/2506.15468">https://arxiv.org/abs/2506.15468</a>.
+</div>
+<div id="ref-Oudeyer2005Speech" class="csl-entry" role="listitem">
+Oudeyer, Pierre-Yves. 2005. <span>“The Self-Organization of Speech
+Sounds.”</span> <em>Journal of Theoretical Biology</em> 233 (3): 435–49.
+</div>
+<div id="ref-Taniguchi2024CPC" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro. 2024. <span>“Collective Predictive Coding
+Hypothesis: Symbol Emergence as Decentralized <span>Bayesian</span>
+Inference.”</span> <em>Frontiers in Robotics and AI</em> 11: 1353870.
+</div>
+<div id="ref-Taniguchi2026SERBook" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro. 2026. <em>Symbol Emergence in Robotics: From
+Cognition to Language</em>. Springer.
+</div>
+<div id="ref-Taniguchi2025Symbiotic" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yusuke Hayashi, Momo Hirose, et al. 2025.
+<span>“Symbiotic Alignment via Collective Predictive Coding: A
+Theoretical Framework for Co-Creative Human–<span>AI</span>
+Ecosystems.”</span> <em>Artificial Life</em>.
+</div>
+<div id="ref-Taniguchi2025CoCreSam" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Masatoshi Nagano, Haruumi Omoto, and Yoshiki
+Hayashi. 2025. <em><span>CoCre-Sam</span> (<span
+class="nocase">Kokkuri-san</span>): Modeling <span>Ouija</span> Board as
+Collective <span>Langevin</span> Dynamics Sampling from Fused Language
+Models</em>. arXiv preprint arXiv:2507.11906. <a
+href="https://arxiv.org/abs/2507.11906">https://arxiv.org/abs/2507.11906</a>.
+</div>
+<div id="ref-Taniguchi2025CPCMS" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Shiro Takagi, Jun Otsuka, Yusuke Hayashi, and Hiro
+Taiyo Hamada. 2025. <span>“Collective Predictive Coding as Model of
+Science: Formalizing Scientific Activities Towards Generative
+Science.”</span> <em>Royal Society Open Science</em> 12 (6): 241678.
+</div>
+<div id="ref-Taniguchi2026GenEmCom" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Ryo Ueda, Tomoaki Nakamura, Masahiro Suzuki, and
+Akira Taniguchi. 2026. <span>“Generative Emergent Communication: Large
+Language Model Is a Collective World Model.”</span> <em>Advanced
+Robotics</em> 40 (9): 499–524.
+</div>
+<div id="ref-Fukuoka2025NLP" class="csl-entry" role="listitem">
+福岡慶太, 長野匡隼, 中村友昭, 谷口彰, and 谷口忠大. 2025.
+<span>“変分ベイズ名付けゲームに基づく多エージェントによる記号創発の評価.”</span>
+<em>言語処理学会第31回年次大会発表論文集</em>, 2290–95.
+</div>
+</div>

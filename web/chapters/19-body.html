@@ -1,0 +1,1104 @@
+<div id="chap:alignment">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>対話型の AI
+を「人間にとって望ましい振る舞い」に合わせるとき、現在の主流の方法は、人間がよいと判断した応答を正解として集め、AI
+をそれに近づける。そこには、人間の価値はあらかじめ決まった正解として存在し、AI
+はそれを受け取って従う側にいる、という見方が置かれている。本章はこの見方を、本書の第1章で見た問いの転換と重ねて読み直す。記号接地問題は、外から与えられた記号に意味をどう貼り付けるかを問うた。記号創発問題は、記号そのものが身体をもつ複数の主体の相互作用からどう立ち上がるかを問うた。価値についても同じ転換ができる。人間と、人間とは異なる身体と感覚をもつ
+AI
+とが、同じ記号創発システムの成員として共有の表現を一緒に作り直していく。この見方が
+Symbiotic
+Alignment（共生的アライメント）である。本章では、この考え方を第3章の基本式の上に書き、固定された正解への一方向の調整と何が違うのかを式で確かめる。さらに、人間と
+AI
+が互いの部分的な観測を持ち寄って、どちらか一方だけでは作れない記号系を作る共創的学習と、その人間実験を紹介する。最後に、意見の対立を共有表現の分布の複数の山として読む見方と、この枠組みにまだ残る限界を整理する。</p>
+</blockquote>
+<h2 id="sec:ch19-what-to-align">19.1　アライメントは何を何に揃えるのか</h2>
+<p>AI アライメント（AI alignment）という言葉は、AI
+の振る舞いを人間の意図や価値に沿わせる研究と技術の総称として使われている。強化学習のエージェントが設計者の意図しない抜け道で報酬を稼いでしまう現象への懸念から出発し、大規模言語モデル（large
+language model;
+LLM）が社会に広く使われるようになった現在では、モデルの応答を人間の選好に合わせる一連の手法がその中心にある<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al.
+2025)</span>。本節ではまず、その代表的な手法が数式の上で何をしているのかを確認する。そのうえで、そこに置かれている前提を取り出す。</p>
+<h3 id="subsec:ch19-rlhf">19.1.1　人間の選好から報酬を学ぶ</h3>
+<p>具体的な場面から始めよう。ある利用者が対話 AI
+に「来週の会議の議事次第を作って」と頼んだとする。AI は二通りの案
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>y</mi><mo>+</mo></msup><annotation encoding="application/x-tex">y^{+}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>y</mi><mo>−</mo></msup><annotation encoding="application/x-tex">y^{-}</annotation></semantics></math></span>
+を出し、評価者の人間は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>y</mi><mo>+</mo></msup><annotation encoding="application/x-tex">y^{+}</annotation></semantics></math></span>
+のほうがよいと判断する。こうした「どちらがよいか」の比較を数万件集め、AI
+が評価者に好まれる応答を出しやすくなるように調整する。これが人間のフィードバックからの強化学習（reinforcement
+learning from human feedback; RLHF）の骨格である<span class="citation"
+data-cites="Christiano2017Deep Ouyang2022InstructGPT">(Christiano et al.
+2017; <span class="nocase">Ouyang et al.</span> 2022)</span>。</p>
+<p>ここでは、本書の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>（観測）と記号が衝突しないよう、AI
+への入力（プロンプト）を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span>、AI
+の応答を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span>
+と書く。RLHF は二段階で進む。第一段階では、比較データから報酬モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(c, y)</annotation></semantics></math></span>
+を学習する。よく使われるのはブラッドリー（Ralph A.
+Bradley）とテリー（Milton E. Terry）の一対比較モデル<span
+class="citation" data-cites="BradleyTerry1952">(Bradley and Terry
+1952)</span>であり、評価者が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>y</mi><mo>+</mo></msup><annotation encoding="application/x-tex">y^{+}</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>y</mi><mo>−</mo></msup><annotation encoding="application/x-tex">y^{-}</annotation></semantics></math></span>
+より好む確率を <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>+</mo></msup><mo>≻</mo><msup><mi>y</mi><mo>−</mo></msup><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>σ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><msup><mi>y</mi><mo>+</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><msup><mi>y</mi><mo>−</mo></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  P(y^{+} \succ y^{-} \mid c) = \sigma\bigl(r(c, y^{+}) - r(c, y^{-})\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-bradley-terry">(19.1)</span></span></span>
+とおく。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>u</mi></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma(u) = 1/(1 + e^{-u})</annotation></semantics></math></span>
+はロジスティック関数である。式<a href="#eq:ch19-bradley-terry">(19.1)</a>は、報酬の差が大きいほど評価者がよいほうを選ぶ確率が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+に近づくことを述べている。</p>
+<p>第二段階では、学習した報酬を最大にするように AI
+の方策（応答の確率分布）<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi(y \mid c)</annotation></semantics></math></span>
+を調整する。ただし報酬だけを追うと、報酬モデルの癖を突いた不自然な応答に流れやすいので、調整前の参照モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi_{\mathrm{ref}}(y \mid c)</annotation></semantics></math></span>
+から離れすぎないよう KLダイバージェンスで縛る<span class="citation"
+data-cites="Ouyang2022InstructGPT">(<span class="nocase">Ouyang et
+al.</span> 2022)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">max</mi><mi>π</mi></munder><mspace width="0.278em"></mspace><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>y</mi><mo>∼</mo><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \max_{\pi}\;
+  \mathbb{E}_{y \sim \pi(\cdot \mid c)}\bigl[r(c, y)\bigr]
+  - \beta\,D_{\mathrm{KL}}\bigl(\pi(\cdot \mid c) \parallel \pi_{\mathrm{ref}}(\cdot \mid c)\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-rlhf-objective">(19.2)</span></span></span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta &gt; 0</annotation></semantics></math></span>
+は、報酬を追う強さと参照モデルにとどまる強さの釣り合いを決める係数である。この目的関数の最適解は、閉じた形で書ける。第6章で
+Control as Inference
+の考え方に触れた読者には見覚えのある形になるので、導出を一行ずつ追っておこう。</p>
+<blockquote>
+<p><strong>導出：KL 正則化つき報酬最大化の最適方策</strong></p>
+<p><span>【第1歩：目的関数を一つの期待値にまとめる】</span> 入力
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span>
+を固定し、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi(y \mid c)</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi(y)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi_{\mathrm{ref}}(y \mid c)</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi_{\mathrm{ref}}(y)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(c, y)</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(y)</annotation></semantics></math></span>
+と略す。KLダイバージェンスの定義
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo>∥</mo><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>π</mi></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(\pi \parallel \pi_{\mathrm{ref}}) = \mathbb{E}_{\pi}[\log \pi(y) - \log \pi_{\mathrm{ref}}(y)]</annotation></semantics></math></span>
+を代入すると、式<a href="#eq:ch19-rlhf-objective">(19.2)</a>の目的関数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(\pi)</annotation></semantics></math></span>
+は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>π</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  J(\pi) = \mathbb{E}_{\pi}\bigl[\, r(y) - \beta \log \pi(y) + \beta \log \pi_{\mathrm{ref}}(y) \,\bigr].
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span></p>
+<p><span>【第2歩：<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">-\beta</annotation></semantics></math></span>
+でくくる】</span> <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>β</mi><mspace width="0.167em"></mspace><msub><mi mathvariant="double-struck">𝔼</mi><mi>π</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>β</mi></mfrac></mstyle><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  J(\pi) = -\beta\,\mathbb{E}_{\pi}\Bigl[\, \log \pi(y) - \log \pi_{\mathrm{ref}}(y) - \tfrac{1}{\beta} r(y) \,\Bigr].
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span></p>
+<p><span>【第3歩：正規化定数を導入する】</span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mo>∑</mo><mi>y</mi></msub><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>β</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z = \sum_{y} \pi_{\mathrm{ref}}(y)\exp\bigl(r(y)/\beta\bigr)</annotation></semantics></math></span>
+とおき、分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>β</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>/</mi><mi>Z</mi></mrow><annotation encoding="application/x-tex">\pi^{*}(y) = \pi_{\mathrm{ref}}(y)\exp\bigl(r(y)/\beta\bigr)/Z</annotation></semantics></math></span>
+を定義する。両辺の対数をとると <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>β</mi></mfrac></mstyle><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  \log \pi^{*}(y) = \log \pi_{\mathrm{ref}}(y) + \tfrac{1}{\beta} r(y) - \log Z.
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+これを第2歩の括弧の中に使えば、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>β</mi></mfrac></mstyle><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi></mrow><annotation encoding="application/x-tex">\log \pi_{\mathrm{ref}}(y) + \tfrac{1}{\beta} r(y) = \log \pi^{*}(y) + \log Z</annotation></semantics></math></span>
+なので <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>β</mi><mspace width="0.167em"></mspace><msub><mi mathvariant="double-struck">𝔼</mi><mi>π</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>+</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  J(\pi) = -\beta\,\mathbb{E}_{\pi}\bigl[\, \log \pi(y) - \log \pi^{*}(y) \,\bigr] + \beta \log Z.
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span></p>
+<p><span>【第4歩：KLダイバージェンスとして読む】</span> 括弧の期待値は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo>∥</mo><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(\pi \parallel \pi^{*})</annotation></semantics></math></span>
+そのものである。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>β</mi><mspace width="0.167em"></mspace><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo>∥</mo><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  J(\pi) = -\beta\,D_{\mathrm{KL}}(\pi \parallel \pi^{*}) + \beta \log Z.
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi></mrow><annotation encoding="application/x-tex">\beta \log Z</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+によらない。KLダイバージェンスは非負で、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><msup><mi>π</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">\pi = \pi^{*}</annotation></semantics></math></span>
+のときに限り
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+になる。したがって
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(\pi)</annotation></semantics></math></span>
+を最大にする方策は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mi>β</mi></mfrac><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \pi^{*}(y \mid c) = \frac{1}{Z(c)}\,\pi_{\mathrm{ref}}(y \mid c)\,\exp\Bigl(\frac{1}{\beta} r(c, y)\Bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-optimal-policy">(19.3)</span></span></span> である。</p>
+</blockquote>
+<p>式<a href="#eq:ch19-optimal-policy">(19.3)</a>は、ベイズの定理と同じ形をしている。参照モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{ref}}</annotation></semantics></math></span>
+が事前分布、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mi>/</mi><mi>β</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(r/\beta)</annotation></semantics></math></span>
+が尤度の役を担い、その積を正規化したものが最適な方策になる。Control as
+Inference の言葉でいえば、最適性を表す二値変数（optimality
+variable）を観測したときの事後分布である<span class="citation"
+data-cites="Levine2018">(Levine 2018)</span>。</p>
+<p>直接選好最適化（Direct Preference Optimization;
+DPO）は、この関係を逆向きに使う<span class="citation"
+data-cites="Rafailov2023DPO">(Rafailov et al. 2023)</span>。式<a href="#eq:ch19-optimal-policy">(19.3)</a>を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>
+について解くと
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>π</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(c, y) = \beta \log \bigl(\pi^{*}(y \mid c)/\pi_{\mathrm{ref}}(y \mid c)\bigr) + \beta \log Z(c)</annotation></semantics></math></span>
+となる。これを式<a href="#eq:ch19-bradley-terry">(19.1)</a>に代入すると、報酬の差をとる段階で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\beta \log Z(c)</annotation></semantics></math></span>
+が打ち消し合う。その結果、報酬モデルを別に学習しなくても、比較データから方策を直接学習できる。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">O</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><msup><mi>y</mi><mo>+</mo></msup><mo>,</mo><msup><mi>y</mi><mo>−</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi mathvariant="script">𝒟</mi></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>σ</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>+</mo></msup><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>+</mo></msup><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>−</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>−</mo></msup><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>−</mo></msup><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{L}_{\mathrm{DPO}}(\pi)
+  = -\mathbb{E}_{(c, y^{+}, y^{-}) \sim \mathcal{D}}
+  \Bigl[\log \sigma\Bigl(
+    \beta \log \frac{\pi(y^{+} \mid c)}{\pi_{\mathrm{ref}}(y^{+} \mid c)}
+    - \beta \log \frac{\pi(y^{-} \mid c)}{\pi_{\mathrm{ref}}(y^{-} \mid c)}
+  \Bigr)\Bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-dpo">(19.4)</span></span></span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒟</mi><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math></span>
+は評価者が付けた比較データの集合である。式<a href="#eq:ch19-dpo">(19.4)</a>は、評価者が選んだ応答の確率を参照モデルより相対的に上げ、退けた応答の確率を相対的に下げるように方策を動かす。人間の評価の代わりに、あらかじめ書かれた原則の一覧（憲法）にもとづく
+AI 自身の評価を使う Constitutional AI<span class="citation"
+data-cites="Bai2022ConstitutionalAI">(<span class="nocase">Bai et
+al.</span>
+2022)</span>も、評価の出どころが違うだけで、外に定めた基準へ出力を合わせるという点は共通している。</p>
+<h3 id="subsec:ch19-hidden-premise">19.1.2　隠れた前提――固定された正解</h3>
+<p>式<a href="#eq:ch19-bradley-terry">(19.1)</a>から式<a href="#eq:ch19-dpo">(19.4)</a>までの流れには、共通の前提がある。どの式でも、何が望ましいかを決めるのはデータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒟</mi><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math></span>（またはそれから学習した
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>）であり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒟</mi><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math></span>
+はいったん集められたら学習のあいだ動かない。AI
+はこの基準を受け取る側にいて、基準を変える経路をもたない。つまり、RLHF
+や DPO は「人間の価値は固定された正解として外にあり、AI
+はそれに従う」という見方の上に組み立てられている。Symbiotic Alignment
+の原論文は、この関係を、人間が教師として正解を持ち、AI
+がそれに合わせる一方向的（unilateral）で階層的（hierarchical）なアライメントと呼んでいる<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<p>原論文は、この前提が現実と合わなくなっている点を三つ挙げている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al.
+2025)</span>。第一に、人間の価値は一つではない。文化や共同体によって異なり、時代とともに変わる。RLHF
+の比較データはある時点のある評価者集団の選好のスナップショットにすぎず、価値の変化も、人間と
+AI が互いに影響し合うことによる変化も捉えない。RLHF
+の未解決問題を整理した<span class="citation"
+data-cites="Casper2023RLHFOpen"><span class="nocase">Casper et
+al.</span>
+(2023)</span>も、評価者の選好を一つの報酬関数で表すことの限界を指摘している。第二に、「誰の価値か」が問われないまま残る。比較データの基準は、評価者への指示と報酬モデルの設計を通じて、モデルを開発する少数の組織によって定められる。数億人の利用者に示される「正しさ」は、社会全体の合意ではなく、その裁量の投影になりうる。第三に、人間と
+AI のあいだの影響はすでに双方向である。LLM
+は人間の言葉づかいや推論や意思決定に影響を与えはじめており、AI
+が多くの課題で人間の平均的な成績を上回るようになるにつれて、人間の判断を揺るがない正解とみなす前提は保ちにくくなる。</p>
+<p>さらに原論文は、アライメントの失敗が一つのモデルの出力の誤りにとどまらず、人間と
+AI からなる系全体の創発的な現象として現れることを強調している<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al.
+2025)</span>。個人の関与（エンゲージメント）を最大化する推薦アルゴリズムが、似た意見ばかりが届く環境（フィルターバブル）を作り、社会の分断を深めてきたことはその例である<span
+class="citation" data-cites="Pariser2011">(Pariser
+2011)</span>。一人ひとりの利用者にとっての報酬を最大にする最適化を足し合わせても、社会全体で共有される現実が保たれるとは限らない。</p>
+<h2 id="sec:ch19-isomorphism">19.2　記号接地から記号創発へ、価値の調整から価値の共創へ</h2>
+<p>前節で取り出した前提は、本書にとって初めて見る形ではない。第1章では、記号接地問題（symbol
+grounding problem; SGP）<span class="citation"
+data-cites="Harnad1990">(Harnad 1990)</span>から記号創発問題（symbol
+emergence problem;
+SEP）への問いの転換を見た。本節では、アライメントの問いを同じ転換に重ねる。以下の対応づけは本書による整理であり、原論文が掲げる一方向のアライメントと
+Symbiotic Alignment の対比<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span>を、第1章の対比表に沿って並べ直したものである。</p>
+<h3 id="subsec:ch19-same-shape">19.2.1　二つの問いの同型性</h3>
+<p>記号接地問題は、設計者が用意した記号の一覧が先にあり、その一つひとつに、一体のエージェントが自分の感覚運動経験をどう対応づけるかを問うた。記号は外から与えられ、問いは個体の内側に閉じ、対応づけが済めば問題は終わる。第1章で見たとおり、この問いの立て方は、現実の人間社会には最初に記号の一覧を配る設計者がいないこと、記号は複数の主体のあいだで作られ変わり続けることを取りこぼしていた。</p>
+<p>一方向のアライメントも同じ形をしている。望ましい振る舞いの基準（比較データ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒟</mi><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math></span>、報酬
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>、憲法の条文）が先にあり、それに一つのモデルの出力をどう合わせるかを問う。基準は外から与えられ、問いはモデルの内側に閉じ、基準に十分近づけば調整は終わる。記号接地問題で記号が占めていた位置を、ここでは価値の基準が占めている。</p>
+<p>記号創発問題は、問いを「身体をもつ複数の主体が環境や他者と相互作用する中で、記号系がどう立ち上がり、共有され、維持され、変わっていくか」へと置き換えた。同じ置き換えを価値に施すと、「人間と
+AI
+を含む複数の主体が相互作用する中で、何を望ましいとみなすかを表す共有表現がどう形成され、保たれ、作り直されていくか」という問いになる。これが
+Symbiotic Alignment の問いである。表<a href="#tab:ch19-isomorphism">19.1</a>に対応をまとめる。</p>
+<div id="tab:ch19-isomorphism">
+<table>
+<caption>表19.1　記号接地問題から記号創発問題への転換（第1章）と、一方向のアライメントから
+Symbiotic Alignment
+への転換の対応。左の二列は第1章の表を要約したもの、右の二列は<span
+class="citation" data-cites="Taniguchi2025Symbiotic">Taniguchi, Hayashi,
+et al. (2025)</span>の対比をもとにした本書の整理である。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>比較の軸</strong></th>
+<th style="text-align: left;"><strong>記号接地問題</strong></th>
+<th style="text-align: left;"><strong>記号創発問題</strong></th>
+<th style="text-align: left;"><strong>一方向のアライメント</strong></th>
+<th style="text-align: left;"><strong>Symbiotic Alignment</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">前提とする対象</td>
+<td style="text-align: left;">外から与えられた記号の一覧</td>
+<td style="text-align: left;">相互作用から立ち上がる記号系</td>
+<td
+style="text-align: left;">外から与えられた価値の基準（選好データ・報酬・原則）</td>
+<td style="text-align: left;">相互作用の中で作り直される共有表現</td>
+</tr>
+<tr>
+<td style="text-align: left;">由来</td>
+<td style="text-align: left;">設計者</td>
+<td style="text-align: left;">エージェント集団</td>
+<td style="text-align: left;">評価者と開発者</td>
+<td style="text-align: left;">人間と AI を含む集団</td>
+</tr>
+<tr>
+<td style="text-align: left;">基本単位</td>
+<td style="text-align: left;">一体のエージェント</td>
+<td style="text-align: left;">記号創発システム全体</td>
+<td style="text-align: left;">一つのモデル</td>
+<td style="text-align: left;">人間–AI 系全体</td>
+</tr>
+<tr>
+<td style="text-align: left;">時間的性格</td>
+<td style="text-align: left;">対応づければ終わる</td>
+<td style="text-align: left;">発達と文化進化を通じて変わり続ける</td>
+<td style="text-align: left;">基準に近づけば終わる</td>
+<td style="text-align: left;">価値の変化とともに更新され続ける</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI の位置</td>
+<td style="text-align: left;">意味を受け取る側</td>
+<td style="text-align: left;">意味を作る成員</td>
+<td style="text-align: left;">基準に従う道具・実行者</td>
+<td style="text-align: left;">意味づけに参加する成員</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="subsec:ch19-what-isomorphism-tells">19.2.2　同型性が教えること</h3>
+<p>この対応から、二つのことが読み取れる。</p>
+<p>第一に、一方向のアライメントの限界は、記号接地問題の限界と同じ場所にある。記号接地問題が「記号はどこから来たのか」を問わなかったように、一方向のアライメントは「価値の基準はどこから来て、どう変わるのか」を問わない。比較データを付けた評価者たちの判断そのものが、彼らの属する共同体の記号系、つまり言葉や規範の体系のもとで形成されている。第3章の生成モデルでいえば、評価者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span>
+の判断は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>h</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_h \mid w)</annotation></semantics></math></span>
+を通じて共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に条件づけられている。その
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を作り直す過程の外に AI を置いたまま、AI だけを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に合わせることはできても、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が変わっていく社会の中で AI がどう振る舞うべきかは決まらない。</p>
+<p>第二に、記号創発問題に移っても個体の表現学習が不要にならなかったように、Symbiotic
+Alignment
+に移っても、人間の判断から学ぶことが不要になるわけではない。教師から学ぶ過程は、より大きな相互作用の一つの限られた形として位置づけ直される。次節では、この位置づけ直しを第3章の式の上で行う。</p>
+<h2 id="sec:ch19-formulation">19.3　Symbiotic Alignment を第3章の式で書く</h2>
+<blockquote>
+<p><strong>具体例：色の見えない人と、形の見えないロボット</strong></p>
+<p>人間とロボットが、机に並んだ十個の部品を三つの箱に仕分ける場面を考えよう。部品の正しい分け方は、色と明るさと形の組み合わせで決まっている。ところが人間の側の画面は白黒で、明るさと形しか見えない。ロボットのカメラは色を正確に測れるが、形の特徴は取り出せない。どちらも、自分の見えている手がかりだけでは正しい分け方にたどり着けない。</p>
+<p>一方向のアライメントの発想では、人間が各部品に「A」「B」「C」の札を付け、ロボットにそれを覚えさせる。ロボットの分け方は、白黒画面から人間が見て取れた範囲を超えない。ロボットが自分だけで分ければ、色の手がかりだけで分けることになる。三つ目のやり方として、二人が交互に「この部品は
+A
+だと思う」と提案し、相手が自分の見えている手がかりに照らして受け入れるか断るかを決めることを繰り返す方法がある。札の付け方は誰か一方が決めるのではなく、二人のやりとりの中で決まっていく。この三つ目のやり方で二人が作る札の体系には、二人の手がかりの両方が反映されうる。</p>
+</blockquote>
+<p>この例は、本章の後半で紹介する人間実験<span class="citation"
+data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>の設定を簡略化したものである。例の中の札の体系が、第3章の共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+にあたる。札は部品の分類であって価値そのものではないが、何を同じとみなし何を区別するかという共有表現を、異なる手がかりをもつ主体が一緒に作るという構造は、価値や規範についても同じである。この構造を式に書こう。</p>
+<h3 id="subsec:ch19-heterogeneous-members">19.3.1　異なる身体をもつ成員</h3>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人の成員からなる記号創発システムを考え、その番号の集合を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒦</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{K} = \{1, \ldots, K\}</annotation></semantics></math></span>
+とする。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒦</mi><annotation encoding="application/x-tex">\mathcal{K}</annotation></semantics></math></span>
+は人間の集合
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒦</mi><mi mathvariant="normal">H</mi></msub><annotation encoding="application/x-tex">\mathcal{K}_{\mathrm{H}}</annotation></semantics></math></span>
+と AI の集合
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒦</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow></msub><annotation encoding="application/x-tex">\mathcal{K}_{\mathrm{AI}}</annotation></semantics></math></span>
+に分かれ、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒦</mi><mo>=</mo><msub><mi mathvariant="script">𝒦</mi><mi mathvariant="normal">H</mi></msub><mo>∪</mo><msub><mi mathvariant="script">𝒦</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathcal{K} = \mathcal{K}_{\mathrm{H}} \cup \mathcal{K}_{\mathrm{AI}}</annotation></semantics></math></span>
+である。原論文は、各成員の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+と内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+が、それぞれ成員ごとに異なる空間
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒳</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathcal{X}_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒵</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathcal{Z}_k</annotation></semantics></math></span>
+に属してよいとしている<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span><a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>。白黒画面の人間と色を測るロボットのように、成員の身体と感覚器、すなわち環世界（Umwelt）は異なってよい。共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+だけが全員に共通の空間
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒲</mi><annotation encoding="application/x-tex">\mathcal{W}</annotation></semantics></math></span>
+に属する。</p>
+<p>この系の生成モデルは、第3章の式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>そのものである。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="script">𝒦</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(w, z_{1:K}, x_{1:K}) = p(w)\prod_{k \in \mathcal{K}} p(z_k \mid w)\,p(x_k \mid z_k)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-generative">(19.5)</span></span></span> 式<a href="#eq:ch19-generative">(19.5)</a>は、人間と
+AI を区別する添字を一つも含まない。人間の観測も AI
+の観測も、同じ共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のもとで、それぞれの内部表現を経て生成されるとみなす。第3章で見たとおり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+は成員ごとの積分の中で消えるので、内部表現の形式や次元がそろっている必要はない。人間の脳の状態とニューラルネットワークの中間層の表現は比べようがないが、それぞれが自分の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+で積分を済ませた後の局所周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+は、同じ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の上の関数としてそろう。異なる身体をもつ人間と AI
+が一つの記号創発システムの成員になれるのは、この性質による。</p>
+<p>ここで一つ注意しておく。式<a href="#eq:ch19-generative">(19.5)</a>で人間と AI
+が対称に書かれていることは、両者が道徳的に同等であることを意味しない。式が記述するのは、観測と内部表現と共有表現のあいだの情報処理の構造であり、AI
+が感覚や道徳的地位をもつかどうかについては何も述べていない。人間と AI
+が対称な成員として書けるのは、両者を区別しないと決めたからではなく、両者の利害がぶつかる状況も含めて同じ言葉で書けるようにするためである。</p>
+<h3 id="subsec:ch19-two-definitions">19.3.2　二つのアライメントの定義</h3>
+<p>原論文は、一方向のアライメントと Symbiotic Alignment
+を、各成員が共有表現について持つ分布の目標の違いとして定義している<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。成員
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が自分の観測から推論する共有表現の分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x_k)</annotation></semantics></math></span>
+と書く。</p>
+<blockquote>
+<p><strong>定義：一方向のアライメントと Symbiotic Alignment</strong></p>
+<p><strong>階層的アライメント</strong>（hierarchical
+alignment）では、特別な成員
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>∈</mo><mi mathvariant="script">𝒦</mi></mrow><annotation encoding="application/x-tex">h \in \mathcal{K}</annotation></semantics></math></span>（たとえば評価者の人間）が教師となり、他の成員の分布を教師の分布に近づける<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>≠</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q(w \mid x_k) \approx q(w \mid x_h) \qquad (k \neq h)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-hierarchical">(19.6)</span></span></span> <strong>Symbiotic
+Alignment</strong>（共生的アライメント）では、特別な成員を置かない。全成員の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>
+にもとづく集合事後分布を標的とし、各成員の分布をそれに近づける<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>∈</mo><mi mathvariant="script">𝒦</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q(w \mid x_k) \approx P(w \mid x_{1:K}) \qquad (k \in \mathcal{K})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-symbiotic">(19.7)</span></span></span> 前者では教師の分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x_h)</annotation></semantics></math></span>
+が外から与えられた静的な標的であり、後者では標的そのものが全員の経験から決まる。</p>
+</blockquote>
+<p>式<a href="#eq:ch19-hierarchical">(19.6)</a>の下では、教師以外の成員は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+についての標本や教師信号を受け取るだけで、教師の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>h</mi></msub><annotation encoding="application/x-tex">z_h</annotation></semantics></math></span>
+にも観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>h</mi></msub><annotation encoding="application/x-tex">x_h</annotation></semantics></math></span>
+にも触れない。成功の基準は教師の側だけで決まる。式<a href="#eq:ch19-symbiotic">(19.7)</a>の右辺は、第3章の式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>の集合事後分布である。そこには全成員の観測が入っているので、誰が参加するかによって標的そのものが変わる。</p>
+<h3 id="subsec:ch19-teacher-as-factor">19.3.3　教師の分布は集合事後分布の一つの因子である</h3>
+<p>二つの標的の関係を、第3章の式から直接に確かめておこう。以下の変形は本書による補足であるが、使うのは式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>と、ベイズの定理だけである。</p>
+<blockquote>
+<p><strong>導出：集合事後分布を教師の事後分布と残りの証拠に分ける</strong></p>
+<p><span>【第1歩：集合事後分布を書く】</span> 式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>より、
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="script">𝒦</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  P(w \mid x_{1:K}) = \frac{1}{Z(x_{1:K})}\,p(w)\prod_{k \in \mathcal{K}} p(x_k \mid w).
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span></p>
+<p><span>【第2歩：教師
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span>
+の因子を取り出す】</span> 積を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">k = h</annotation></semantics></math></span>
+とそれ以外に分ける。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>h</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>≠</mo><mi>h</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  P(w \mid x_{1:K}) = \frac{1}{Z(x_{1:K})}\,\bigl[p(w)\,p(x_h \mid w)\bigr]\prod_{k \neq h} p(x_k \mid w).
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span></p>
+<p><span>【第3歩：教師の局所事後分布を代入する】</span>
+教師が自分の観測だけから推論する事後分布は、ベイズの定理より
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>h</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_h) = p(w)\,p(x_h \mid w)/p(x_h)</annotation></semantics></math></span>
+である。したがって
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>h</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)\,p(x_h \mid w) = p(x_h)\,P(w \mid x_h)</annotation></semantics></math></span>
+であり、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>≠</mo><mi>h</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>∝</mo><mspace width="0.278em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>≠</mo><mi>h</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+  P(w \mid x_{1:K}) = \frac{p(x_h)}{Z(x_{1:K})}\,P(w \mid x_h)\prod_{k \neq h} p(x_k \mid w)
+  \;\propto\; P(w \mid x_h)\prod_{k \neq h} p(x_k \mid w).
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-teacher-factor">(19.8)</span></span></span></p>
+</blockquote>
+<blockquote>
+<p><strong>命題：階層的アライメントの標的と集合事後分布の関係</strong></p>
+<p><span id="prop:ch19-teacher-factor"
+data-label="prop:ch19-teacher-factor"></span>
+集合事後分布は、教師の局所事後分布に、教師以外の全成員の局所周辺尤度を掛けて正規化したものである（式<a href="#eq:ch19-teacher-factor">(19.8)</a>）。したがって、階層的アライメントの標的
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_h)</annotation></semantics></math></span>
+が集合事後分布と一致するのは、教師の事後分布が正の値をとる範囲で、教師以外の成員の局所周辺尤度の積
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mrow><mi>k</mi><mo>≠</mo><mi>h</mi></mrow></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\prod_{k \neq h} p(x_k \mid w)</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+によらない正の定数であるときに限られる。個々の因子が変化していても、その積が一定なら両分布は一致する。連続の場合の一致は教師の事後分布に関してほとんど至るところで考える。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo>⇔</mo><mspace width="1.0em"></mspace><munder><mo>∏</mo><mrow><mi>k</mi><mo>≠</mo><mi>h</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">が</mtext><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">{</mo><mi>w</mi><mo>:</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">の上で正の定数</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{gathered}
+    P(w \mid x_h) = P(w \mid x_{1:K}) \\
+    \Longleftrightarrow\quad
+    \prod_{k \neq h} p(x_k \mid w) \;\text{が}\; \{w : P(w \mid x_h) &gt; 0\} \;\text{の上で正の定数}
+  \end{gathered}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-equality-condition">(19.9)</span></span></span></p>
+</blockquote>
+<p>式<a href="#eq:ch19-equality-condition">(19.9)</a>の右から左は、定数が正規化で消えることから直ちに従う。左から右は、式<a href="#eq:ch19-teacher-factor">(19.8)</a>に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_h) = P(w \mid x_{1:K})</annotation></semantics></math></span>
+を代入して両辺を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_h)</annotation></semantics></math></span>
+で割ると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(w \mid x_h) &gt; 0</annotation></semantics></math></span>
+となるすべての
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mrow><mi>k</mi><mo>≠</mo><mi>h</mi></mrow></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\prod_{k \neq h} p(x_k \mid w) = Z(x_{1:K})/p(x_h)</annotation></semantics></math></span>
+が成り立たなければならないことから従う。</p>
+<p>この命題が述べているのは、一方向のアライメントが何を捨てているかである。教師の分布に合わせることは、集合事後分布という積のうち一つの因子だけを残し、残りの因子を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+とみなすことにあたる。色の手がかりをもつロボットの経験
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_{\mathrm{robot}} \mid w)</annotation></semantics></math></span>
+は、それが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+について情報をもっていても、標的からは取り除かれる。第3章で強調したとおり、積の形の集合事後分布では、誰か一人の経験と強く矛盾する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は、その一つの因子によって退けられる。一方向のアライメントは、AI
+の経験にこの拒否権を与えない。逆に、AI
+が人間の見落としている手がかりを持っているとき、その手がかりは共有表現に入る経路をもたない。つまり、固定された正解への調整は、正解を与える側が全員の経験を代表できるという特別な場合にだけ、集団全体の推論と一致するのである。</p>
+<p>ただし、この命題は「教師の判断を無視せよ」とは言っていない。教師の因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_h)</annotation></semantics></math></span>
+は集合事後分布の中にそのまま残っている。Symbiotic Alignment
+の標的は、人間の判断を捨てて AI
+の判断に置き換えたものではなく、人間の判断を含めた全員の証拠の積である。</p>
+<h3 id="subsec:ch19-bilateral">19.3.4　双方向性と分散推論</h3>
+<p>式<a href="#eq:ch19-symbiotic">(19.7)</a>の標的には、もう一つの性質がある。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+は全成員の観測に依存するので、成員が加われば、あるいは成員の観測が変われば、標的も動く。各成員は共有表現に合わせるだけでなく、自分の経験を通じて共有表現を作り直す側にも立つ。原論文はこの意味で、Symbiotic
+Alignment の更新を本質的に双方向（あるいは多方向）と呼んでいる<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<p>ここで、第3章の終わりで残した問いが戻ってくる。集合事後分布は誰が計算するのか。人間と
+AI の系でも、全員の観測を一か所に集める者はいない。人間の内部状態を AI
+が直接読み取ることはできず、AI
+の高次元の内部表現は、たとえ開示されても人間には直接は解釈できない<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。第7章の
+Metropolis–Hastings名付けゲーム（Metropolis–Hastings naming game;
+MHNG）は、この状況で集合事後分布からの標本を分散的に得る手続きであった<span
+class="citation" data-cites="Hagiwara2019 Taniguchi2023MHNG">(Hagiwara
+et al. 2019; Taniguchi et al. 2023)</span>。話し手
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が自分の局所事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_k)</annotation></semantics></math></span>
+から共有表現の候補
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>w</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">w^{\star}</annotation></semantics></math></span>
+を提案し、聞き手
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>l</mi><annotation encoding="application/x-tex">l</annotation></semantics></math></span>
+は自分の観測だけを使って、受諾確率 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>→</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>l</mi></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>l</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \alpha(w \to w^{\star}) = \min\Bigl(1,\; \frac{p(x_l \mid w^{\star})}{p(x_l \mid w)}\Bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-mh-acceptance">(19.10)</span></span></span>
+で受け入れる（第7章）。受け入れの判断に使われるのは聞き手自身の局所周辺尤度の比だけであり、話し手の内部も他の成員の観測も必要ない。原論文は、人間と
+AI
+の系でも、このような言語ゲームによって集合事後分布が中央の計算者なしに近似されると位置づけている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。図<a href="#fig:ch19-hier-vs-symbiotic">19.1</a>に二つのアライメントの構造を対比して描いた。</p>
+<figure id="fig:ch19-hier-vs-symbiotic" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch19-hier-vs-symbiotic.png" alt="" />
+<figcaption>図19.1　階層的アライメントと Symbiotic Alignment の構造の対比。(a)
+教師役の人間
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></span>
+が自分の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>h</mi></msub><annotation encoding="application/x-tex">x_h</annotation></semantics></math></span>
+から得た分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x_h)</annotation></semantics></math></span>
+が固定された標的となり、AI
+はそれに向けて一方向に調整される（太矢印）。AI の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+は標的に入らない（式<a href="#eq:ch19-hierarchical">(19.6)</a>）。(b)
+人間と AI が同じ記号創発システムの成員として、共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のもとで各自の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+と観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+をもち、言語ゲームでの提案と受諾判定（一点鎖線）を通じて、全員の観測にもとづく集合事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+を分散的に推論する（式<a href="#eq:ch19-symbiotic">(19.7)</a>）。<span
+class="citation" data-cites="Taniguchi2025Symbiotic">Taniguchi, Hayashi,
+et al. (2025)</span>の Figure 1 と Figure 4
+の対比を、本書の記法で再構成した。</figcaption>
+</figure>
+<h2 id="sec:ch19-cfe-marl">19.4　個体の報酬と集団の正則化</h2>
+<p>前節の定式化は、共有表現の推論だけを扱った。しかし現実の人間と AI
+は、それぞれの目的をもって世界に働きかける。推薦システムは利用者の関与という報酬を追い、人間も自分の利益を追う。各成員が自分の報酬を追う状況を記述する標準的な枠組みは、マルチエージェント強化学習（multi-agent
+reinforcement learning; MARL）である（第<a href="12.html#chap:marl-dcwm">12</a>章）。原論文は、Symbiotic
+Alignment を MARL
+と集合的予測符号化を合わせた目的関数として書いている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<h3 id="subsec:ch19-cheap-talk">19.4.1　自己利益の和だけでは言葉は生まれない</h3>
+<p>自分の報酬を最大にしようとするエージェントの集まりから、言語や規範のような共有の記号系は自然に生まれるだろうか。原論文は、この問いに否定的な見通しを示す既存の知見を挙げている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。経済学の cheap talk
+の議論は、利害の一致しない合理的な主体のあいだでは有効なコミュニケーションが成立しにくいことを示した。深層学習による創発コミュニケーションの研究や進化シミュレーションでも、協力的でないゲームでは安定した記号系が育ちにくいことが報告されている。言語は誰か一人の報酬のためにあるのではなく、集団で共有される公共財の性格をもつ。原論文は、自己利益の最大化だけでは、この公共財の形成を説明しきれないと論じる。</p>
+<p>では、何が言語や規範を作る駆動力になるのか。集合的予測符号化の答えは、集団として世界を予測しやすくする共有表現を作ろうとする圧力であり、それは集合的自由エネルギー（collective
+free energy; CFE）の中の、集団レベルの正則化（collective
+regularization）の項として現れる（第<a href="11.html#chap:cfe">11</a>章）。</p>
+<h3 id="subsec:ch19-nondecomposable">19.4.2　分解できない項</h3>
+<p>第<a href="11.html#chap:cfe">11</a>章で導いたとおり、構造化された推論モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{1:K})\prod_k q(z_k \mid x_k)</annotation></semantics></math></span>
+のもとで、集合的自由エネルギーは、個体の予測誤差（individual prediction
+error）、個体レベルの正則化（individual
+regularization）、集団レベルの正則化の三種類の項に分解される<span
+class="citation"
+data-cites="Taniguchi2025System0123 Taniguchi2025CPCMS">(Taniguchi,
+Hirai, et al. 2025; Taniguchi, Takagi, et al.
+2025)</span>。原論文はこれに各成員の行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>k</mi></msub><annotation encoding="application/x-tex">a_k</annotation></semantics></math></span>
+を加え、まだ観測していない将来の変数にチルダを付けて、行動の系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>a</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{a}</annotation></semantics></math></span>
+を評価する集合的期待自由エネルギー（collective expected free energy;
+CEFE）を次のように書いている<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span><a href="#fn2" class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi mathvariant="script">𝒢</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">C</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo>∣</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">集団の認識的価値</mtext></munder></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="script">𝒦</mi></mrow></munder><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>∣</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>,</mo><msub><mover><mi>a</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の実用的価値</mtext></munder><mo>+</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>∣</mo><msub><mover><mi>x</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>,</mo><msub><mover><mi>a</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>∣</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo>,</mo><msub><mover><mi>a</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の認識的価値</mtext></munder><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \mathcal{G}_{\mathrm{CPC}}(\tilde{a})
+    &amp;= \underbrace{\mathbb{E}_{q}\Bigl[D_{\mathrm{KL}}\bigl(q(\tilde{w} \mid \tilde{z}_{1:K}) \parallel p(\tilde{w})\bigr)\Bigr]}_{\text{集団の認識的価値}} \\
+    &amp;\quad + \sum_{k \in \mathcal{K}} \Bigl[
+      \underbrace{\mathbb{E}_{q}\bigl[-\log p(\tilde{x}_k \mid \tilde{z}_k, \tilde{a}_k)\bigr]}_{\text{個体の実用的価値}}
+      + \underbrace{\mathbb{E}_{q}\Bigl[D_{\mathrm{KL}}\bigl(q(\tilde{z}_k \mid \tilde{x}_k, \tilde{a}_k) \parallel p(\tilde{z}_k \mid \tilde{w}, \tilde{a}_k)\bigr)\Bigr]}_{\text{個体の認識的価値}}
+    \Bigr]
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-cefe">(19.11)</span></span></span>
+第一項は、全員の内部表現から決まる共有表現の分布が、共有表現の事前分布からどれだけ離れているかを測る、集団レベルの正則化の将来版である。和の中の二つの項は、各成員が自分の感覚をどれだけ予測できるか、自分の内部表現が共有表現の示す型とどれだけ整合するかを測る。</p>
+<p>これに対し、各成員が自分の期待累積報酬
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℛ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>a</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{R}_k(\tilde{a}_k)</annotation></semantics></math></span>
+を最大にする MARL の目的を、Control as Inference
+の見方で同じ最小化の形に書くと、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒢</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="script">𝒦</mi></mrow></munder><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>,</mo><msub><mover><mi>x</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>,</mo><msub><mover><mi>a</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>+</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>∣</mo><msub><mover><mi>x</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>,</mo><msub><mover><mi>a</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>∣</mo><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>,</mo><msub><mover><mi>a</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{G}_{\mathrm{MARL}}(\tilde{a})
+  = \sum_{k \in \mathcal{K}} \Bigl[
+    \mathbb{E}_{q}\bigl[-r(\tilde{z}_k, \tilde{x}_k, \tilde{a}_k)\bigr]
+    + \mathbb{E}_{q}\Bigl[D_{\mathrm{KL}}\bigl(q(\tilde{z}_k \mid \tilde{x}_k, \tilde{a}_k) \parallel p(\tilde{z}_k \mid \tilde{w}_k, \tilde{a}_k)\bigr)\Bigr]
+  \Bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-marl">(19.12)</span></span></span> となる<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al.
+2025)</span>。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>
+は成員
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の各時刻の報酬である。ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><annotation encoding="application/x-tex">\tilde{w}_k</annotation></semantics></math></span>
+に添字
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が付いていることに注意しよう。MARL では、各成員が自分だけの変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><annotation encoding="application/x-tex">\tilde{w}_k</annotation></semantics></math></span>
+をもつので、目的関数は成員ごとの項の和に完全に分かれる。各成員が自分の項を最小にすれば、全体も最小になる。</p>
+<p>各成員の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>w</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><annotation encoding="application/x-tex">\tilde{w}_k</annotation></semantics></math></span>
+を一つの共有変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>w</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{w}</annotation></semantics></math></span>
+に置き換え、はじめは独立だった成員ごとのモデルを共有ノードでつなぐと、原論文が示すとおり<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>、次の関係が得られる。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒢</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">C</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo>∣</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>+</mo><msub><mi mathvariant="script">𝒢</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{G}_{\mathrm{CPC}}(\tilde{a})
+  = \mathbb{E}_{q}\Bigl[D_{\mathrm{KL}}\bigl(q(\tilde{w} \mid \tilde{z}_{1:K}) \parallel p(\tilde{w})\bigr)\Bigr]
+  + \mathcal{G}_{\mathrm{MARL}}(\tilde{a})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-marl-to-cpc">(19.13)</span></span></span> 式<a href="#eq:ch19-marl-to-cpc">(19.13)</a>では、個体の実用的価値を報酬に読み替えている。つまり、Symbiotic
+Alignment の目的関数は、各成員が自分の報酬を追う MARL
+の目的に、集団レベルの正則化の項を一つ足したものである。</p>
+<p>足された項
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo>∣</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}\bigl(q(\tilde{w} \mid \tilde{z}_{1:K}) \parallel p(\tilde{w})\bigr)</annotation></semantics></math></span>
+は、成員ごとの効用の和に書き直せない。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo>∣</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(\tilde{w} \mid \tilde{z}_{1:K})</annotation></semantics></math></span>
+が全員の内部表現の組に依存して初めて定まる集団レベルの量だからである。この項の勾配は、特定の誰かの利益ではなく、集団の共有表現の整合性の改善を指す。どの成員も、この項を局所情報だけで評価することはできない。第<a href="11.html#chap:cfe">11</a>章で見たとおり、言語ゲームは、個体レベルの正則化とこの項の和に関わる共有変数の更新を分散して行う方法の一つである。</p>
+<h3 id="subsec:ch19-comparison">19.4.3　二つのアライメントの比較</h3>
+<p>式<a href="#eq:ch19-marl-to-cpc">(19.13)</a>を、第<a href="#sec:ch19-what-to-align">19.1</a>節の RLHF
+と並べてみよう。RLHF の目的関数<a href="#eq:ch19-rlhf-objective">(19.2)</a>は、一つのモデルの報酬に
+KL 正則化を加えたものであり、その正則化の基準
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{ref}}</annotation></semantics></math></span>
+も報酬
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></span>
+も外から固定されている。式<a href="#eq:ch19-marl-to-cpc">(19.13)</a>では、成員ごとの報酬はそのまま残るが、集団レベルの正則化の項によって、全員が共有表現の形成に引き込まれる。しかも、その共有表現の分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">̃</mo></mover><mo>∣</mo><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(\tilde{w} \mid \tilde{z}_{1:K})</annotation></semantics></math></span>
+は外から与えられず、成員の内部表現から決まる。原論文は二つのアライメントの違いを八つの観点で対比している<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。その要点を表<a href="#tab:ch19-comparison">19.2</a>に示す。</p>
+<div id="tab:ch19-comparison">
+<table>
+<caption>表19.2　階層的アライメントと Symbiotic Alignment の比較。<span
+class="citation" data-cites="Taniguchi2025Symbiotic">Taniguchi, Hayashi,
+et al. (2025)</span>の Table 1
+の要点を、本書の記法に合わせて訳出した。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>観点</strong></th>
+<th style="text-align: left;"><strong>階層的アライメント</strong></th>
+<th style="text-align: left;"><strong>Symbiotic Alignment</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">方向性</td>
+<td style="text-align: left;">一方向・トップダウン。人間が AI
+を導き制御する</td>
+<td style="text-align: left;">双方向・ボトムアップ。人間と AI
+が互いに影響し、秩序が内側から生まれる</td>
+</tr>
+<tr>
+<td style="text-align: left;">計算の基盤</td>
+<td
+style="text-align: left;">強化学習・RLHF。個々の報酬や人間の選好データへの適合を最大化</td>
+<td
+style="text-align: left;">集合的予測符号化と集合的能動的推論。集団全体の集合的自由エネルギーを最小化</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI の役割</td>
+<td
+style="text-align: left;">道具・実行者。人間の指示への服従が求められる</td>
+<td
+style="text-align: left;">参加者・共創者。記号創発システムの成員として意味づけに参加する</td>
+</tr>
+<tr>
+<td style="text-align: left;">目標</td>
+<td style="text-align: left;">外から与えられた標的（正解）への収束</td>
+<td style="text-align: left;">内側から生まれる集合事後分布への整合</td>
+</tr>
+<tr>
+<td style="text-align: left;">対立の扱い</td>
+<td
+style="text-align: left;">誤差。単一の価値基準に合わせて正すべきずれ</td>
+<td
+style="text-align: left;">多峰性。多様な見方の共存であり、対話による転換の機会</td>
+</tr>
+<tr>
+<td style="text-align: left;">社会像</td>
+<td style="text-align: left;">単一の価値体系への収束（singularity）</td>
+<td
+style="text-align: left;">多様な価値が共存し動的に調和する社会（plurality）</td>
+</tr>
+<tr>
+<td style="text-align: left;">駆動力</td>
+<td style="text-align: left;">個体の実用的価値と個体の認識的価値</td>
+<td
+style="text-align: left;">それに加えて集団の認識的価値（意味を共有しようとする圧力）</td>
+</tr>
+<tr>
+<td style="text-align: left;">数学的定義</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x_k) \approx q(w \mid x_h)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x_k) \approx P(w \mid x_{1:K})</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="sec:ch19-cocreative">19.5　教師ありでも教師なしでもない学習――共創的学習</h2>
+<p>前節までの議論は理論的な枠組みであった。では、人間と AI
+が実際に共有表現を一緒に作ることはできるのか。この問いに最小の設定で答えようとしたのが、筆者らの共創的学習（co-creative
+learning）の研究である<span class="citation"
+data-cites="Okumura2025CoCreative">(Okumura et al. 2025)</span>。</p>
+<h3 id="subsec:ch19-three-targets">19.5.1　三つの学習の標的</h3>
+<p>人間と AI
+の二者が、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></span>
+個の対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">d = 1, \ldots, D</annotation></semantics></math></span>
+のそれぞれについて部分的な観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi mathvariant="normal">H</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{\mathrm{H},d}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{\mathrm{AI},d}</annotation></semantics></math></span>
+を得るとする。対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+に付ける記号（札）を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+とする<a href="#fn3" class="footnote-ref" id="fnref3"
+role="doc-noteref"><sup>3</sup></a>。原論文は、機械学習の三つの型を、AI
+が近づけようとする分布、すなわち学習の標的の違いとして整理している<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。</p>
+<blockquote>
+<p><strong>定義：三つの学習の標的</strong></p>
+<p>教師あり学習（supervised learning）では、人間が自分の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi mathvariant="normal">H</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{\mathrm{H},d}</annotation></semantics></math></span>
+を見てラベル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>
+を与え、AI は自分の観測から推論する分布をそれに近づける。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">H</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q(w_d \mid x_{\mathrm{AI},d}) \approx p(w_d \mid x_{\mathrm{H},d})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-supervised">(19.14)</span></span></span>
+教師なし学習（unsupervised learning）では、AI
+は自分の観測だけから記号の事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w_d \mid x_{\mathrm{AI},d})</annotation></semantics></math></span>
+を推論する。<strong>共創的学習</strong>（co-creative
+learning）では、どちらか一方の見方を正解とせず、両者の観測を合わせた事後分布を標的とする<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">H</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q(w_d) \approx p(w_d \mid x_{\mathrm{H},d}, x_{\mathrm{AI},d})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-cocreative-target">(19.15)</span></span></span></p>
+</blockquote>
+<p>式<a href="#eq:ch19-supervised">(19.14)</a>は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K = 2</annotation></semantics></math></span>
+のときの階層的アライメント<a href="#eq:ch19-hierarchical">(19.6)</a>にほかならない。教師あり学習では、AI
+の世界の理解は人間の見方
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">H</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w_d \mid x_{\mathrm{H},d})</annotation></semantics></math></span>
+を上限とする。教師なし学習では、AI の理解は自分の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{\mathrm{AI},d}</annotation></semantics></math></span>
+の限界に縛られる。式<a href="#eq:ch19-cocreative-target">(19.15)</a>は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K = 2</annotation></semantics></math></span>
+のときの集合事後分布、つまり Symbiotic Alignment の標的<a href="#eq:ch19-symbiotic">(19.7)</a>である。この標的は両者の観測に条件づけられているので、二者が収束する共有表現には、どちらも自分の観測だけからは取り出せなかった情報が反映されうる。</p>
+<p>ここで「共創」の意味を限定しておくことが大切である。原論文は、この語を、部分観測のもとで相補的な情報を補い合うという操作的な意味で使っており、高次の抽象や合成的な構造のように質的に新しい表現が生まれることまでは主張していない<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。どの記号が観測空間のどの領域を指すか、記号と各自の概念の対応がどうなるかは、あらかじめ決まっておらず、やりとりの結果として決まる。その意味で、二者が作る記号系は、どちらも事前には持っていなかったものである。</p>
+<h3 id="subsec:ch19-acceptance-dial">19.5.2　受諾確率は三つの学習をつなぐ目盛りである</h3>
+<p>三つの学習の違いは、第7章の受諾判定の規則の違いとして書くことができる。この見方は、原論文が実験条件を設計した考え方<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>を、受諾確率の言葉で言い直したものである。人間が話し手として記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><annotation encoding="application/x-tex">w_d^{\star}</annotation></semantics></math></span>
+を提案し、AI が聞き手として受け入れるかどうかを決める場面を考える。</p>
+<p>AI が人間の提案をつねに受け入れる（受諾確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>）なら、AI
+の記号は人間の提案に置き換わり続ける。これは人間の見方を一方的に教え込まれる教師あり学習の極限にあたる。AI
+が人間の提案をつねに断る（受諾確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>）なら、相手からの情報は
+AI の推論に一切入らず、AI
+は自分の観測だけで分類を作る。これは教師なし学習の極限にあたる。AI
+が式<a href="#eq:ch19-mh-acceptance">(19.10)</a>の受諾確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min\bigl(1,\, p(x_{\mathrm{AI},d} \mid w_d^{\star})/p(x_{\mathrm{AI},d} \mid w_d)\bigr)</annotation></semantics></math></span>
+に従うなら、AI
+は自分の観測に照らして提案の妥当性を評価しながら受け入れる。第7章で示したとおり、話し手が自分の局所事後分布から提案し、聞き手がこの規則で判定するとき、やりとりの連鎖の定常分布は両者の観測にもとづく集合事後分布になる。</p>
+<p>つまり、受諾確率は、相手の言葉をどれだけ信じるかを表す目盛りであり、その一端に教師あり学習、他端に教師なし学習があって、そのあいだに、自分の証拠に応じて相手の言葉を受け入れる共創的学習が位置するのである。原論文は、この過程で集合的自由エネルギーが期待値の意味で減っていくことを、詳細釣り合いを満たす
+Metropolis–Hastings法の性質から説明している<span class="citation"
+data-cites="Okumura2025CoCreative">(Okumura et al. 2025)</span>。</p>
+<h3 id="subsec:ch19-experiment">19.5.3　人間と AI の実験</h3>
+<p>筆者らは、この枠組みを人間と AI の組で確かめる実験を行った<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。第8章で見た共同注意名付けゲーム<span class="citation"
+data-cites="Okumura2023">(Okumura et al.
+2023)</span>を、人間どうしではなく人間とコンピュータのエージェントのあいだで行うものである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>69</mn><annotation encoding="application/x-tex">69</annotation></semantics></math></span>
+名の参加者がオンラインで、本章の例と同じ構造の課題に取り組んだ。刺激は、色と明るさと角度と大きさの特徴で生成された図形であり、人間の画面には明るさと角度と大きさにもとづく白黒の画像が示され、コンピュータには色の数値だけが与えられた。どちらも単独では正しく分類できないように、分類の手がかりが二者に分けられている。</p>
+<p>参加者は、コンピュータの受諾規則が異なる三つの群に分けられた。人間の提案を受諾確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">H</mi></mrow></msup><annotation encoding="application/x-tex">r^{\mathrm{MH}}</annotation></semantics></math></span>
+で受け入れる MH
+群、つねに受け入れる群、つねに断る群である。前項の整理に従えば、それぞれ共創的学習、教師あり学習の極限、教師なし学習の極限に対応する。</p>
+<p>原論文が最も強い証拠として報告しているのは、コンピュータの最終的な記号の分布と、両者の観測を合わせたモデルから求めた事後分布との一致度である。この一致度は、MH
+群でつねに断る群より有意に高かった<span class="citation"
+data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。つまり、MH 規則に従う AI
+は、自分の観測だけで学ぶ場合より、両者の観測にもとづく共有表現に近い記号系にたどり着いた。また、参加者がコンピュータの提案を受け入れる割合は、参加者の推定された内部状態から計算した
+MH
+の受諾確率が高いほど高く、両者のあいだに正の関係が見られた。人間どうしの実験<span
+class="citation" data-cites="Okumura2023">(Okumura et al.
+2023)</span>で見られた関係が、相手が明示的な生成モデルにもとづいて受諾確率を正確に計算する
+AI であっても成り立ったことになる。</p>
+<p>一方で、原論文は自らの結果の範囲を慎重に限っている<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。MH
+群とつねに受け入れる群の差は統計的に有意ではなく、両者が同等であることも示されていない。原論文は
+MH
+規則の意義を、つねに受け入れる場合に対する性能の優位ではなく、自分の局所的な生成モデルにもとづく証拠に応じて受け入れを決める双方向の仕組みを示した点に置いている。また、課題は人工的な刺激の知覚カテゴリーであり、実験が示すのは二者の部分観測を補い合う記号系の形成であって、価値や目標のアライメントではない。共創的学習を実用的な
+AI
+システムでのアライメントの構成要素とみなすことは、この概念実証に動機づけられた理論上の仮説として位置づけられている。</p>
+<h3 id="subsec:ch19-llm-decision">19.5.4　LLM との共創的な意思決定</h3>
+<p>共有表現を作る相手が大規模言語モデルである場合にも、同じ見方を適用する試みがある。廣瀬（Momoha
+Hirose）、長野（Masatoshi Nagano）と筆者は、人間と LLM
+が対話を通じて互いの分布を繰り返し更新しながら一つの決定に至る過程を、分散ベイズ推論として定式化した<span
+class="citation" data-cites="Hirose2025ARSO">(Hirose et al.
+2025)</span>。そこでは、繰り返しのやりとりを
+sampling-importance-resampling（SIR）アルゴリズムとして解釈できるとしている。すなわち、一方が候補を生成し、他方が自分の知識にもとづいて候補に重みを付け、その重みに従って候補を選び直す、という手続きである。同研究の和文版の要旨によれば、協力してカードを当てる課題で、やりとりの動態の違いが決定の収束にどう影響するかを調べ、反復的なブレインストーミング課題で、より広い意思決定の場面への適用可能性を検討している<span
+class="citation" data-cites="Hirose2025JSAI">(Hirose and Taniguchi
+2025)</span>。本書では公開された要旨で確認できる範囲だけを紹介し、実験の数値には立ち入らない。</p>
+<p>LLM
+は、第13章で見たとおり、人間社会が作り上げてきた言語の分布を学習したものであり、それ自体が集合的な世界モデルの一つの表れとみなせる<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。そのような AI
+が人間と共有表現を作り直す過程に参加するとき、AI
+は外の正解を受け取る側でも、正解を一方的に与える側でもなく、記号創発システムのもう一人の成員として振る舞うことになる。</p>
+<h2 id="sec:ch19-plurality">19.6　多元性を多峰分布として読む</h2>
+<p>Symbiotic Alignment
+が標的とする集合事後分布は、一つの山をもつとは限らない。本節では、社会の意見の対立を、共有表現の分布が複数の山をもつ状態として読む原論文の見方を紹介する<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<h3 id="subsec:ch19-multimodal">19.6.1　対立は観測の不足を映す</h3>
+<p>ある政策をめぐって、社会が二つの集団
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+に分かれている場面を考える。集団
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+の成員はある種の観測と行動の履歴をもち、集団
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+の成員は別の観測と行動の履歴をもつ。両者の経験を集めた集合事後分布は、それぞれの集団の経験と整合する二つの山をもちうる。各山は、局所的には筋の通った異なる世界の見方に対応する。原論文は、対立が続くことを、集団の推論が高いエネルギーの壁で隔てられた別々の局所解に捕らわれている状態として読む<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<p>第3章の積の形から、山が分かれる仕組みを確かめよう。集合事後分布を集団ごとにまとめると、
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>∈</mo><msub><mi mathvariant="script">𝒦</mi><mi>L</mi></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>k</mi><mo>∈</mo><msub><mi mathvariant="script">𝒦</mi><mi>R</mi></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  P(w \mid x_{1:K})
+  \propto p(w)\prod_{k \in \mathcal{K}_L} p(x_k \mid w)\prod_{k \in \mathcal{K}_R} p(x_k \mid w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch19-two-groups">(19.16)</span></span></span>
+と書ける。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒦</mi><mi>L</mi></msub><annotation encoding="application/x-tex">\mathcal{K}_L</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒦</mi><mi>R</mi></msub><annotation encoding="application/x-tex">\mathcal{K}_R</annotation></semantics></math></span>
+はそれぞれの集団の成員の集合である。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+の経験の積が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>L</mi></msub><annotation encoding="application/x-tex">w_L</annotation></semantics></math></span>
+の近くで大きく、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+の経験の積が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>R</mi></msub><annotation encoding="application/x-tex">w_R</annotation></semantics></math></span>
+の近くで大きいとしよう。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+の経験が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>R</mi></msub><annotation encoding="application/x-tex">w_R</annotation></semantics></math></span>
+を強く否定し、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+の経験が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>L</mi></msub><annotation encoding="application/x-tex">w_L</annotation></semantics></math></span>
+を強く否定するなら、積はどちらの山の近くでも小さくなり、分布の重みは両方の経験と折り合う別の場所へ移る。一方、それぞれの経験が相手の山を強くは否定しないとき、つまり相手の山の近くでも尤度が大きくは下がらないとき、積は二つの山を残しうる。このとき、二つの山のどちらかを選ぶ十分な証拠は、まだ集団の中にない。</p>
+<p>この読み方のもとで、原論文は、多元性（plurality）を混乱の状態ではなく、部分的な観測しかないことによる認識上の不確かさの反映とみなす<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al.
+2025)</span>。分布が多峰的であることは、現在共有されている観測では、重要な情報を失わずに一つの山へ絞るのに足りないことを示している。したがって
+Symbiotic Alignment
+は、あらかじめ定めた正解に合わせるために成員に自分の山を捨てさせることはしない。</p>
+<p>この考え方は、ウェイル（E. Glen Weyl）とタン（Audrey
+Tang）らが提唱する Plurality の構想<span class="citation"
+data-cites="Weyl2023Plurality">(<span class="nocase">Weyl et al.</span>
+2023)</span>と呼応する。そこでの多元性は、意見が多様であるという事実にとどまらず、社会的・文化的な違いを越えた協力を可能にし、対立を協働の力に変える社会技術の枠組みを指す。原論文は、集合的予測符号化がこの構想に計算論的な基盤を与えると論じている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。表<a href="#tab:ch19-comparison">19.2</a>の「社会像」の行で、単一の価値体系への収束（singularity）と対置されていたのがこの多元性である。</p>
+<h3 id="subsec:ch19-three-ways">19.6.2　山を越える三つの道</h3>
+<p>多峰的な分布のもとで、成員たちは何ができるのか。原論文は三つの道を挙げている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<p>第一は対話である。成員が記号をやりとりして内部状態を更新することは、集団レベルの正則化を減らすことにあたり、集団
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+を隔てる壁を越えて情報を広げる。第二は、探索による新しい証拠の獲得である。現在の観測が足りず不確かさが大きいとき、式<a href="#eq:ch19-cefe">(19.11)</a>の集合的期待自由エネルギーを最小にする行動は、不確かさを減らす新しい観測を得る行動になる。異なる集団と関わってみること、新しい調査や実験を行うことがその例である。新しい共有の証拠は、集合事後分布の形そのものを変え、山を一つに統合することもあれば、複数の山がそれぞれ別の意味で妥当であることを明らかにすることもある。第三は、違いの受容と共同の行動である。十分に探索してもなお山が残るなら、それは還元できない見方の違いを表しているかもしれない。そのとき系は多元性を認め、記号の水準では意見の違いを残したまま、集団としての危険を小さくする実際の行動については共通の足場を見いだす。</p>
+<p>つまり、集合的予測符号化のもとでの私たちは、ただ一つのアライメントの標的を受け取る者ではなく、複雑で多峰的な分布の地形を共に探索する者である。原論文は、「正しさ」が一つとは限らず複数でありうることを認めるこの数学的な謙虚さを、出口康夫（Yasuo
+Deguchi）の WE-turn の考え方に重ねている<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span>。</p>
+<p>第18章の CPC-MS
+で、パラダイム転換を共有知識の分布の山から山への移動として読んだことを思い出そう。科学共同体での対立と転換と、社会での意見の対立と和解は、集合事後分布の多峰性という同じ数学的な姿をとる。違いは、科学が予測という明示的な基準と査読という制度をもつのに対し、社会の意見形成にはそのような共通の手続きが必ずしもない点にある。</p>
+<h2 id="sec:ch19-design">19.7　Symbiotic Alignment の設計問題</h2>
+<p>Symbiotic Alignment
+を自己組織化の過程として捉えると、アライメントの問いの形が変わる。人間の価値を
+AI に一方的に組み込む方法を問うのではなく、人間と AI
+が共に生きる健全な記号創発システムをどう設計するかを問うことになる。原論文はこれを
+Symbiotic Alignment の問題と呼び、三つの設計問題に分けている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<p>第一は、AI
+を集合的能動的推論への貢献者として設計する問題である。一方向のアライメントは、AI
+を人間の報酬の受け手とみなす。Symbiotic Alignment
+が必要とするのは、自分の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+をもち、共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を一緒に作ろうとする動機をもち、言語ゲームを通じて集合的自由エネルギーを減らすことに能動的に関わるエージェントである。共創的学習はその最小の実例であった。</p>
+<p>第二は、AI
+を人間どうしをつなぐ者として設計する問題である。個人の関与を最大化する推薦は分断を深めうる。原論文は、集団の信念の分布の多峰性、すなわち対立を検知し、山と山のあいだの壁を下げるような共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を生成する仲介役の AI
+を構想している。民主的な熟議の中で人々が共通の足場を見つけるのを AI
+が助けられることを示した<span class="citation"
+data-cites="Tessler2024Habermas"><span class="nocase">Tessler et
+al.</span>
+(2024)</span>の研究は、このような仲介の一つの方向として挙げられている。</p>
+<p>第三は、系全体の仕組みの設計である。トップダウンの制御を退けるなら、間接的な統治が必要になる。原論文は
+Plurality の構想<span class="citation"
+data-cites="Weyl2023Plurality">(<span class="nocase">Weyl et al.</span>
+2023)</span>にならってこれを「庭師」の仕事にたとえ、集合的予測符号化の言葉で三つの設計対象を挙げている。誰が誰と記号をやりとりできるかという通信の構造（どの成員の組が言語ゲームを行うか）、言語ゲームの規則という手続きの設計（提案と受諾判定をどう行うか）、個体の報酬と集団レベルの正則化の釣り合いという誘因の設計である。目的は結果を指図することではなく、一人の成員による独占や、互いに切り離された小集団への分裂のような病的な状態を避けながら、多元性と整合性が内側から生まれるようにすることにある。</p>
+<p>この三つの設計問題は、本書のここまでの道具立てと直接に対応している。第一の問題は第7章から第10章の言語ゲームのエージェント設計に、第二の問題は第11章の集団レベルの正則化を減らす介入に、第三の問題は第12章の
+MARL
+における報酬と通信の設計にそれぞれ接続する。ただし、それらの章で扱ったのは、カテゴリーの形成や協調行動のような限られた課題である。開かれた言語空間で
+LLM
+の能力をもつエージェントを相手にこの設計を行うことは、まだ誰も行っていない。</p>
+<h2 id="sec:ch19-limits">19.8　留保と開かれた問い</h2>
+<p>Symbiotic Alignment
+は、アライメントの問いを集合的予測符号化の上に置き直す理論的な枠組みとして提案されたものであり、その妥当性が大規模な人間–AI
+系で実証されたわけではない。原論文自身が、理論、設計、評価の三つの側面にわたって多くの課題を挙げている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。</p>
+<p>理論の側では、現在の集合的予測符号化の定式化は、すべての成員が互いにやりとりできる完全に結合したネットワークを暗に仮定している。現実の社会では、人々は関係を結んだり断ったりし、推薦システムは誰と誰が出会うかを能動的に形づくる。通信の構造そのものの変化と、それによって集合事後分布が切り離された山に分かれていく過程を扱うには、定式化の拡張が必要である。また、同じ語が集団によって異なる意味で使われる現象、すなわち同じ外部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が集団ごとに異なる内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+に結びつく現象や、相手の集団への感情的な敵意（affective
+polarization）を、内受容感覚の予測符号化（第15章）と結びつけて扱うことも課題として挙げられている。</p>
+<p>評価の側には、より根本的な問いがある。予測誤差や不確かさを小さくすることだけを目標にするなら、人々の行動を強制的に予測しやすくする全体主義的な統制が最も効率のよい解に見えるかもしれない。原論文はこの反論に対し、局所的な主体性を制約する体制は、硬直した規則が局所の文脈に合わない周辺部で予測誤差をかえって増やすと応じている<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al.
+2025)</span>。しかし同時に、共生的であり共有の現実を組織することは第一原理にすぎず、その結果の状態が規範的に「よい」ことは保証されないとも認めている。人間をはるかに上回る能力をもつ
+AI が加わったとき、その AI
+が集合事後分布を支配して多元性を一つの山に潰してしまうのか、分散的な手続きが人間の主体性を守れるのかは、開かれた問いとして残っている。第18章で見た、似た偏りをもつ多数の
+AI が提案の台を広げないという懸念も、同じ問いの別の面である。</p>
+<p>最後に、本章で示した式の読みの範囲を明確にしておく。命題<a href="#prop:ch19-teacher-factor">19.1</a>で示した、階層的アライメントの標的が集合事後分布の一つの因子にあたるという関係は、第3章の生成モデルを仮定したときの構造上の帰結である。RLHF
+や DPO
+で実際に学習される報酬モデルや方策が、この生成モデルに従っていると主張するものではない。同様に、表<a href="#tab:ch19-isomorphism">19.1</a>の同型性は、問いの立て方の対応を示した本書の整理であり、アライメントの手法の優劣を実験的に比べた結果ではない。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>到達点：RLHF や DPO
+は、評価者の選好データから定まる固定された分布へ AI
+の出力を近づける手法であり、KL
+正則化つき報酬最大化の最適方策は参照モデルを事前分布、報酬を尤度とする事後分布の形をとる。本章は、この一方向のアライメントを、外から与えられた記号に意味を貼り付ける記号接地問題と同型の問いとして読み、記号創発問題への転換と同じ仕方で、人間と
+AI が同じ記号創発システムの成員として共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を作り直す Symbiotic Alignment へと問いを移した<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span>。その標的は全成員の観測にもとづく集合事後分布であり、教師の分布はその積の一つの因子にすぎない。目的関数は
+MARL
+に分解できない集団レベルの正則化の項を加えた形で書け、言語ゲームによって分散的に追える。共創的学習は、教師あり学習（受諾確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>）と教師なし学習（受諾確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>）のあいだに、証拠に応じて受け入れる
+MH 規則を置くものであり、人間–AI の実験で、AI
+の記号系が両者の観測にもとづく事後分布に近づくことが示された<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。意見の対立は集合事後分布の多峰性として読める。</p></li>
+<li><p>留保と限界：</p>
+<ul>
+<li><p>既発表の限界：Symbiotic Alignment
+は理論的な枠組みとして提案されたものであり、大規模な人間–AI
+系での実証はない。完全結合の通信網を暗に仮定しており、集合的自由エネルギーの最小化が規範的に望ましい状態を保証しないこと、能力の大きく異なる
+AI が多元性を潰しうることを原論文自身が認めている<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span>。共創的学習の実験は人工刺激の知覚カテゴリーに限られ、つねに受け入れる条件との差は統計的に示されておらず、価値や目標のアライメントを示したものではない<span
+class="citation" data-cites="Okumura2025CoCreative">(Okumura et al.
+2025)</span>。LLM との共創的意思決定の研究<span class="citation"
+data-cites="Hirose2025ARSO">(Hirose et al.
+2025)</span>は、本書では公開要旨で確認できる範囲だけを扱った。</p></li>
+<li><p>未検証：LLM
+の能力をもつエージェントが開かれた言語空間で言語ゲームに参加したとき、集合事後分布の近似が成り立つか。仲介役の
+AI
+が実際に山と山の壁を下げるか、表面上の不一致を抑え込むだけかを見分ける方法も検証されていない。</p></li>
+<li><p>未定式化：通信の構造と共有表現の共進化、同じ語が集団ごとに異なる意味をもつ現象、感情的な分極化の集合的予測符号化への組み込み、大規模系での集合的自由エネルギーの扱いやすい近似と多峰性の可視化、集合的予測符号化とケアの倫理などの倫理学の伝統との関係<span
+class="citation" data-cites="Taniguchi2025Symbiotic">(Taniguchi,
+Hayashi, et al. 2025)</span>。命題<a href="#prop:ch19-teacher-factor">19.1</a>の関係を、実際の報酬モデルの学習の評価に結びつける方法も定式化されていない。</p></li>
+</ul></li>
+<li><p>次章への接続：Symbiotic Alignment
+の第三の設計問題は、通信の構造、言語ゲームの規則、個体の報酬と集団の正則化の釣り合いという、社会の制度の設計であった。中央の計算者なしに分散した情報を集約する仕組みとして人類が長く使ってきたもう一つの制度が、市場と価格である。第20章では、価格を分散した知識を集約する信号として読み、凸最適化の標準的な双対分解と並べて、共有表現と制度の関係を別の角度から検討する。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Bai2022ConstitutionalAI" class="csl-entry" role="listitem">
+<span class="nocase">Bai, Yuntao, Saurav Kadavath, Sandipan Kundu, et
+al.</span> 2022. <em>Constitutional <span>AI</span>: Harmlessness from
+<span>AI</span> Feedback</em>. <a
+href="https://arxiv.org/abs/2212.08073">https://arxiv.org/abs/2212.08073</a>.
+</div>
+<div id="ref-BradleyTerry1952" class="csl-entry" role="listitem">
+Bradley, Ralph Allan, and Milton E. Terry. 1952. <span>“Rank Analysis of
+Incomplete Block Designs: <span>I</span>. The Method of Paired
+Comparisons.”</span> <em>Biometrika</em> 39 (3/4): 324–45.
+</div>
+<div id="ref-Casper2023RLHFOpen" class="csl-entry" role="listitem">
+<span class="nocase">Casper, Stephen, Xander Davies, Claudia Shi, et
+al.</span> 2023. <span>“Open Problems and Fundamental Limitations of
+Reinforcement Learning from Human Feedback.”</span> <em>Transactions on
+Machine Learning Research</em>.
+</div>
+<div id="ref-Christiano2017Deep" class="csl-entry" role="listitem">
+Christiano, Paul F., Jan Leike, Tom Brown, Miljan Martic, Shane Legg,
+and Dario Amodei. 2017. <span>“Deep Reinforcement Learning from Human
+Preferences.”</span> <em>Advances in Neural Information Processing
+Systems</em> 30.
+</div>
+<div id="ref-Hagiwara2019" class="csl-entry" role="listitem">
+Hagiwara, Yoshinobu, Hiroyoshi Kobayashi, Akira Taniguchi, and Tadahiro
+Taniguchi. 2019. <span>“Symbol Emergence as an Interpersonal Multimodal
+Categorization.”</span> <em>Frontiers in Robotics and AI</em> 6: 134.
+</div>
+<div id="ref-Harnad1990" class="csl-entry" role="listitem">
+Harnad, Stevan. 1990. <span>“The Symbol Grounding Problem.”</span>
+<em>Physica D: Nonlinear Phenomena</em> 42 (1–3): 335–46.
+</div>
+<div id="ref-Hirose2025ARSO" class="csl-entry" role="listitem">
+Hirose, Momoha, Masatoshi Nagano, and Tadahiro Taniguchi. 2025.
+<span>“Modeling Interaction Between Large Language Models and Humans in
+Co-Creative Decision-Making as Distributed <span>Bayesian</span>
+Inference.”</span> <em>Proceedings of the IEEE International Conference
+on Advanced Robotics and Its Social Impacts (ARSO)</em>, 106–13. <a
+href="https://doi.org/10.1109/ARSO64737.2025.11124961">https://doi.org/10.1109/ARSO64737.2025.11124961</a>.
+</div>
+<div id="ref-Hirose2025JSAI" class="csl-entry" role="listitem">
+Hirose, Momoha, and Tadahiro Taniguchi. 2025. <span>“Modeling
+Interaction Between Large Language Models and Humans in Co-Creative
+Decision-Making as Distributed <span>Bayesian</span> Inference.”</span>
+<em>Proceedings of the 39th Annual Conference of the Japanese Society
+for Artificial Intelligence (JSAI 2025)</em>, 1L3-OS-34-05. <a
+href="https://doi.org/10.11517/pjsai.JSAI2025.0_1L3OS3405">https://doi.org/10.11517/pjsai.JSAI2025.0_1L3OS3405</a>.
+</div>
+<div id="ref-Levine2018" class="csl-entry" role="listitem">
+Levine, Sergey. 2018. <em>Reinforcement Learning and Control as
+Probabilistic Inference: Tutorial and Review</em>. arXiv preprint
+arXiv:1805.00909. <a
+href="https://arxiv.org/abs/1805.00909">https://arxiv.org/abs/1805.00909</a>.
+</div>
+<div id="ref-Okumura2023" class="csl-entry" role="listitem">
+Okumura, Ryota, Tadahiro Taniguchi, Yoshinobu Hagiwara, and Akira
+Taniguchi. 2023. <span>“<span>Metropolis-Hastings</span> Algorithm in
+Joint-Attention Naming Game: Experimental Semiotics Study.”</span>
+<em>Frontiers in Artificial Intelligence</em> 6: 1235231.
+</div>
+<div id="ref-Okumura2025CoCreative" class="csl-entry" role="listitem">
+Okumura, Ryota, Tadahiro Taniguchi, Akira Taniguchi, and Yoshinobu
+Hagiwara. 2025. <em>Co-Creative Learning via
+<span>Metropolis–Hastings</span> Interaction Between Humans and
+<span>AI</span></em>. <a
+href="https://arxiv.org/abs/2506.15468">https://arxiv.org/abs/2506.15468</a>.
+</div>
+<div id="ref-Ouyang2022InstructGPT" class="csl-entry" role="listitem">
+<span class="nocase">Ouyang, Long, Jeffrey Wu, Xu Jiang, et al.</span>
+2022. <span>“Training Language Models to Follow Instructions with Human
+Feedback.”</span> <em>Advances in Neural Information Processing
+Systems</em> 35: 27730–44.
+</div>
+<div id="ref-Pariser2011" class="csl-entry" role="listitem">
+Pariser, Eli. 2011. <em>The Filter Bubble: What the Internet Is Hiding
+from You</em>. Penguin Press.
+</div>
+<div id="ref-Rafailov2023DPO" class="csl-entry" role="listitem">
+Rafailov, Rafael, Archit Sharma, Eric Mitchell, Stefano Ermon,
+Christopher D. Manning, and Chelsea Finn. 2023. <span>“Direct Preference
+Optimization: Your Language Model Is Secretly a Reward Model.”</span>
+<em>Advances in Neural Information Processing Systems</em> 36.
+</div>
+<div id="ref-Taniguchi2025Symbiotic" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yusuke Hayashi, Momo Hirose, et al. 2025.
+<span>“Symbiotic Alignment via Collective Predictive Coding: A
+Theoretical Framework for Co-Creative Human–<span>AI</span>
+Ecosystems.”</span> <em>Artificial Life</em>.
+</div>
+<div id="ref-Taniguchi2025System0123" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yuga Hirai, Masahiro Suzuki, Shingo Murata, Takato
+Horii, and Kazutoshi Tanaka. 2025. <span>“<span>System 0/1/2/3</span>:
+Quad-Process Theory for Multitimescale Embodied Collective Cognitive
+Systems.”</span> <em>Artificial Life</em> 31 (4): 465–96.
+</div>
+<div id="ref-Taniguchi2025CPCMS" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Shiro Takagi, Jun Otsuka, Yusuke Hayashi, and Hiro
+Taiyo Hamada. 2025. <span>“Collective Predictive Coding as Model of
+Science: Formalizing Scientific Activities Towards Generative
+Science.”</span> <em>Royal Society Open Science</em> 12 (6): 241678.
+</div>
+<div id="ref-Taniguchi2026GenEmCom" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Ryo Ueda, Tomoaki Nakamura, Masahiro Suzuki, and
+Akira Taniguchi. 2026. <span>“Generative Emergent Communication: Large
+Language Model Is a Collective World Model.”</span> <em>Advanced
+Robotics</em> 40 (9): 499–524.
+</div>
+<div id="ref-Taniguchi2023MHNG" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yuto Yoshida, Yuta Matsui, Nguyen Le Hoang, Akira
+Taniguchi, and Yoshinobu Hagiwara. 2023. <span>“Emergent Communication
+Through <span>Metropolis-Hastings</span> Naming Game with Deep
+Generative Models.”</span> <em>Advanced Robotics</em> 37 (19): 1266–82.
+</div>
+<div id="ref-Tessler2024Habermas" class="csl-entry" role="listitem">
+<span class="nocase">Tessler, Michael Henry, Michiel A. Bakker, Daniel
+Jarrett, et al.</span> 2024. <span>“<span>AI</span> Can Help Humans Find
+Common Ground in Democratic Deliberation.”</span> <em>Science</em> 386
+(6719): eadq2852.
+</div>
+<div id="ref-Weyl2023Plurality" class="csl-entry" role="listitem">
+<span class="nocase">Weyl, E. Glen, Audrey Tang, and the Plurality
+Community</span>. 2023. <em>Plurality: The Future of Collaborative
+Technology and Democracy</em>. <a
+href="https://github.com/pluralitybook/plurality"
+class="uri">Https://github.com/pluralitybook/plurality</a>.
+</div>
+</div>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>原論文は観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>o</mi><mi>k</mi></msup><annotation encoding="application/x-tex">o^k</annotation></semantics></math></span>、観測空間を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒪</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathcal{O}_k</annotation></semantics></math></span>
+と書いている<span class="citation"
+data-cites="Taniguchi2025Symbiotic">(Taniguchi, Hayashi, et al.
+2025)</span>。本書では第3章の記法に合わせて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒳</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathcal{X}_k</annotation></semantics></math></span>
+と書く。行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>a</mi><mi>k</mi></msup><annotation encoding="application/x-tex">a^k</annotation></semantics></math></span>
+を含む原論文の定式化は第<a href="#sec:ch19-cfe-marl">19.4</a>節で扱う。<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>原論文の式を本書の記法（観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>、内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>、和は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="script">𝒦</mi></mrow><annotation encoding="application/x-tex">k \in \mathcal{K}</annotation></semantics></math></span>）に置き換えた。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+は将来の軌道についての予測分布であり、期待値はその分布でとる。<a
+href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p><span class="citation"
+data-cites="Okumura2025CoCreative">Okumura et al. (2025)</span>は記号を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>n</mi></msub><annotation encoding="application/x-tex">s_n</annotation></semantics></math></span>、成員
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>
+の観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>x</mi><mi>n</mi><mi>m</mi></msubsup><annotation encoding="application/x-tex">x_n^m</annotation></semantics></math></span>
+と書いている。本書では第3章の記法に合わせ、対象の番号を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>、記号を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span>、観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>
+と書く。<a href="#fnref3" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

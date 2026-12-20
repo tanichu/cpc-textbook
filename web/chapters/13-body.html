@@ -1,0 +1,1415 @@
+<div id="chap:emcom-cwm">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>言葉はどこから来たのか。この問いには、二つの方向から計算機で迫る研究が積み重ねられてきた。一つは、送り手と受け手に合図をやりとりさせ、合図の体系がどのような条件で言語らしくなるかを調べる創発コミュニケーションの研究であり、もう一つは、言語が世代から世代へ受け渡されるうちに構造を獲得していく過程を調べる言語進化の研究である。本章ではまず、合図のゲームの古典から、深層学習を用いた当て物のゲーム、世代間の伝達を繰り返すモデル、カメラを持つロボットが名前を共有する実験までの系譜をたどる。そのうえで、送り手と受け手のゲームを、観測を短い符号に圧縮して元に戻す表現学習として読み直すと、ゲームの中に聞き手の側の言語モデルが隠れていたことが見えてくる。この読み直しを足場にして、送り手だけが世界を見て受け手は当てるだけという従来の識別的な設定と、全員がそれぞれの身体で世界を見て共有記号を推論する生成的な設定との違いを、図と式で対比する。後半では、本書の基本モデルをもう一度使い、人類が身体経験をもとに言葉を編み上げてきた結果として言語そのものが社会規模の世界モデルになっており、大規模言語モデルはその統計的な近似を学んでいる、という仮説を展開する。同じ式から、大規模言語モデルが身体による接地と、新しい経験で言葉を更新し続ける閉じたループとを欠いていることも読み取れる。</p>
+</blockquote>
+<h2 id="sec:ch13-intro">13.1　二つの問いの合流</h2>
+<p>第III部では、共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の集合事後分布を、中央の計算機なしに言語ゲームで実現する手続を見てきた。第7章の
+Metropolis–Hastings名付けゲーム（Metropolis–Hastings naming game;
+MHNG）がその原型であり、第8〜10章で多人数、連続記号、記号列へと拡張された。ところで、エージェントにやりとりをさせて言語のようなものを生じさせる研究は、本書の系譜よりずっと古くから、別の問題意識のもとで行われてきた。本章は、その系譜と本書の枠組みとの関係を整理し、そこから言語と大規模言語モデル（large
+language model; LLM）についての一つの仮説を導く。</p>
+<h3 id="subsec:ch13-means-or-representation">13.1.1　言語は手段か、表現か</h3>
+<p>言語がなぜ存在するのかという問いには、分野ごとに異なる作業仮説が置かれてきた<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。マルチエージェント強化学習では、言語は集団が環境に適応するための道具であり、他者の行動を変えるためのものと見なされる。深層学習を使った創発コミュニケーションでは、メッセージはデータの圧縮表現であり、良い表現をどう学ぶかという問いと言語らしいプロトコルがどう生じるかという問いが重ねられる。言語進化の研究では、言語は覚えやすさと伝わりやすさの要請が拮抗するなかで文化的に進化するものとされる。記号創発ロボティクスでは、身体を介して世界を分節化するための恣意的な記号としての言語が重視される。</p>
+<p>これらは互いに矛盾するわけではないが、コミュニティごとに分かれて発展し、知見があまり共有されてこなかった<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。本書の立場から見ると、これらの仮説は一つの問いの異なる面を見ている。言語は、個体の身体経験と集団の記号とを結ぶ表現である。つまり、手段か表現かという二者択一ではなく、集団全体の表現学習の産物がそのまま集団の協調の手段にもなる、という見方を本章では数式で裏づける。</p>
+<h3 id="subsec:ch13-roadmap">13.1.2　本章の進め方</h3>
+<p>第<a href="#sec:ch13-lineage">13.2</a>節では、ルイスのシグナリングゲーム、深層学習時代の参照ゲーム、カービーの反復学習モデル、スティールズの
+Talking Heads 実験までの系譜を、初学者向けに整理する。第<a href="#sec:ch13-beta-vae">13.3</a>節では、シグナリングゲームを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+の目的関数として書き直した<span class="citation"
+data-cites="Ueda2024ICLR">Ueda and Taniguchi
+(2024)</span>の見方を導出つきで紹介する。第<a href="#sec:ch13-discriminative-generative">13.4</a>節では、その読み直しを足場に、従来の識別的な設定と生成的創発コミュニケーションの違いを、グラフィカルモデルの比較図と、第3章の基本式からの差分として示す。第<a href="#sec:ch13-cwm">13.5</a>節では、言語および LLM
+を集合的世界モデルと見る仮説<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>を第3章の基本式から展開し、最後に LLM
+が何を欠いているかを同じ式から読み取る。</p>
+<h2 id="sec:ch13-lineage">13.2　系譜――シグナリングゲームから Talking Heads
+まで</h2>
+<p>言語の起源は長いあいだ実証科学の対象になりにくい主題であった。化石に残らず、実験で再現することも難しいからである。状況を変えたのは、計算機の中にエージェントを置き、何も決められていない状態から合図の体系が生じる条件を調べる構成論的な方法である。本節では、その代表的な四つの設定を順に見る。</p>
+<h3 id="subsec:ch13-lewis">13.2.1　ルイスのシグナリングゲーム</h3>
+<p>出発点は、哲学者ルイス（David K.
+Lewis）が慣習の成り立ちを説明するために導入したゲームである<span
+class="citation" data-cites="Lewis1969Convention">(Lewis
+1969)</span>。具体例から入ろう。</p>
+<blockquote>
+<p><strong>具体例：山小屋の見張りと合図</strong></p>
+<p>山小屋に二人の仲間がいる。見張り役は尾根に立って天候を見ており、もう一人は小屋の中で出発の準備をしている。小屋からは空が見えない。見張り役は、晴れなら旗を一本、荒れそうなら旗を二本立てる。小屋の仲間は旗の本数を見て、出発するか待機するかを決める。晴れなのに待機すれば一日が無駄になり、荒れるのに出発すれば危険である。</p>
+<p>ここで大事なのは、「一本なら晴れ」という対応が、物理的にどこにも書かれていないことである。逆に「一本なら荒れ」と決めても、二人がそれに従っている限りまったく同じように役に立つ。二人がまだ何も取り決めていない状態から始めて、繰り返しの中でどちらかの対応に落ち着くことがありうるか。ルイスが問うたのはこれである。</p>
+</blockquote>
+<p>例の要素を抽象化しておく。</p>
+<blockquote>
+<p><strong>定義：シグナリングゲーム</strong></p>
+<p><strong>シグナリングゲーム</strong>（signaling
+game）は、送り手（sender）と受け手（receiver）の二者だけが登場し、送り手から受け手への一方向の通信だけを許すゲームである<span
+class="citation" data-cites="Lewis1969Convention">(Lewis
+1969)</span>。1回のプレイは次の三段階からなる。</p>
+<ol>
+<li><p>観測：送り手が世界の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を観測する。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x \sim p(x)</annotation></semantics></math></span>。</p></li>
+<li><p>合図：送り手が自分の方策に従ってメッセージ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を選ぶ。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∼</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w \sim S_{\phi}(w \mid x)</annotation></semantics></math></span>。</p></li>
+<li><p>応答：受け手は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+だけを受け取り、元の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を推測する（あるいは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+に合った行為を選ぶ）。その分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_{\theta}(x \mid w)</annotation></semantics></math></span>
+と書く。</p></li>
+</ol>
+<p>推測が当たれば両者に利得が入る。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span>
+はそれぞれ送り手と受け手のパラメータである。</p>
+</blockquote>
+<p>本書の記法に合わせて、メッセージを共有記号と同じ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+で書いた。創発コミュニケーションの文献では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>（message）と書くことが多い<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<p>ルイスの答えは、両者の利害が一致していれば、状態と合図の対応が一対一に揃った均衡（シグナリング・システム）が存在し、そこでは合図が意味を持つ、というものであった。このときの意味は、事前の取り決めではなく、繰り返しの中で安定した慣習として成立している。ウィトゲンシュタイン（Ludwig
+Wittgenstein）が語の意味をその使用に求めた言語ゲームの考え方<span
+class="citation" data-cites="Wittgenstein1953">(Wittgenstein
+1953)</span>と、方向は同じである。</p>
+<p>ここで、シャノン（Claude E. Shannon）の情報理論<span class="citation"
+data-cites="Shannon1948">(Shannon
+1948)</span>との違いに触れておく。シャノンの通信モデルは、送り手と受け手のあいだで符号表（コードブック）がすでに共有されていることを前提にし、雑音のある通信路でどれだけ確実に情報を送れるかを問う。シャノン自身、通信の意味的な側面は工学的な問題には関係がないと述べている。これに対してシグナリングゲームが問うのは、符号表そのものがどう生じるかである<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。つまり、ルイスのゲームは情報理論が前提として置いた部分を説明の対象に引き上げたのである。</p>
+<h3 id="subsec:ch13-referential">13.2.2　深層学習時代の参照ゲーム</h3>
+<p>2016年ごろから、深層学習の表現学習の能力を背景に、この種のゲームをニューラルネットワークで解く研究が急速に増えた<span
+class="citation" data-cites="Lazaridou2020EmCom">(Lazaridou and Baroni
+2020)</span>。この領域は創発コミュニケーション（emergent communication;
+EC）と呼ばれ、シミュレーションの中でエージェント同士のあいだに生じるプロトコル（創発言語）を研究対象とし、どのような条件で創発言語が人間の言語らしくなるかを主な課題とする<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。</p>
+<p>代表的な設定が<strong>参照ゲーム</strong>（referential
+game）である<span class="citation"
+data-cites="Lazaridou2017 Lazaridou2018">(Lazaridou et al. 2017,
+2018)</span>。送り手は目標の画像を見て、離散記号からなるメッセージをニューラルネットワークで生成する。受け手はメッセージを受け取り、目標画像と、紛らわしい別の画像（ディストラクタ）を含む候補の集合の中から、目標を選ぶ。当たれば両者が正の報酬を受け取り、外れれば受け取らない。送り手の記号選択は微分できないので、方策勾配法（REINFORCE
+など）で報酬を最大化するように両者を学習させるのが典型的である<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。<span class="citation" data-cites="Havrylov2017">Havrylov
+and Titov
+(2017)</span>は、一つの記号ではなく記号列としてのメッセージを扱った。</p>
+<p>シグナリングゲームとの違いは、受け手の仕事にある。シグナリングゲームの受け手は元の観測そのものを再構成するが、参照ゲームの受け手は候補の中から一つを選ぶ。どちらも、送り手の観測を受け手が当てるという構造は共通している。</p>
+<p>創発言語の言語らしさは、多くの場合、合成性（compositionality）の観点から評価される。合成性とは、複合的な意味をより単純な意味の規則的な組み合わせとして表現できる性質である<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。表<a href="#tab:ch13-compositional">13.1</a>に、<span class="citation"
+data-cites="Ueda2024JCSS">上田 et al.
+(2024)</span>が示した小さな例を載せる。意味は色（赤・青）と形（円・三角形）の組み合わせであり、文はアルファベットの並びである。言語Xでは
+R が赤、B が青、C が円、T
+が三角形に対応し、記号の組み合わせ方と意味の組み合わせ方が並行している。言語Yにはそのような対応がなく、意味と形式が一対一のリストになっている。後者を総体的（holistic）な言語と呼ぶ。</p>
+<div id="tab:ch13-compositional">
+<table>
+<caption>表13.1　合成的な言語Xと非合成的（総体的）な言語Y。<span
+class="citation" data-cites="Ueda2024JCSS">上田 et al.
+(2024)</span>の表をもとに作成。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>意味</strong></th>
+<th style="text-align: center;"><strong>言語X</strong></th>
+<th style="text-align: center;"><strong>言語Y</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">赤色の円</td>
+<td style="text-align: center;">RC</td>
+<td style="text-align: center;">A</td>
+</tr>
+<tr>
+<td style="text-align: left;">青色の三角形</td>
+<td style="text-align: center;">BT</td>
+<td style="text-align: center;">B</td>
+</tr>
+<tr>
+<td style="text-align: left;">赤色の三角形</td>
+<td style="text-align: center;">RT</td>
+<td style="text-align: center;">C</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>合成性は、第10章で記号列の名付けゲームを扱ったときにも評価の軸になった。合成性の研究が盛んな背景には、言語進化の分野で古くから論じられてきた問題と、深層ニューラルネットワークが新しい語の組み合わせにうまく汎化できないという自然言語処理での指摘とが、同じ形をしていることがある<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。</p>
+<h3 id="subsec:ch13-ilm">13.2.3　反復学習モデル――世代をまたぐ伝達</h3>
+<p>シグナリングゲームと参照ゲームは、同じ二者が繰り返しやりとりする場面を扱う。一方、言語は世代を越えて受け渡される。子は親の発話の一部だけを聞いて言語を学び、やがて自分が親になって次の世代に発話を残す。この世代交代そのものをモデル化したのが、カービー（Simon
+Kirby）の<strong>反復学習モデル</strong>（iterated learning model;
+ILM）である<span class="citation" data-cites="Kirby2001ILM">(Kirby
+2001)</span>。</p>
+<p>ILM
+のシミュレーションは、意味と形式の対応が構造化されていない総体的な原型言語から始まる。表<a href="#tab:ch13-compositional">13.1</a>の言語Yのようなものである。親エージェントは自分の言語で発話し、子エージェントはそれを学習する。このとき、親は自分の言語知識のすべてを外に出すわけではなく、子は受け取ったものを完全には覚えない。その結果、子の言語知識は親より必ず小さくなる。この現象をボトルネック（bottleneck）と呼ぶ。ボトルネックを通過し続けるうちに、少ない例から規則として推測できる部分、すなわち合成的な部分だけが生き残り、言語は徐々に言語Xのような合成的な言語に変わっていく<span
+class="citation" data-cites="Kirby2001ILM Ueda2024JCSS">(Kirby 2001;
+上田 et al. 2024)</span>。</p>
+<p>その後の研究は、学習アルゴリズムやボトルネックの比率を変えても合成性が生じるかという感度分析を重ねてきた<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。<span class="citation"
+data-cites="Kirby2015Compression">Kirby et al.
+(2015)</span>は、学習の段階では形式を短く圧縮しようとする圧力（圧縮性）が、使用の段階では意味を区別できるよう表現力を保とうとする圧力（表現性）が働き、両者が拮抗するときに合成的な言語が高い頻度で生じることを示した。ILM
+の理論的な意義は、合成的な言語の出現を、言語に固有の生得的能力ではなく、汎化や類推といった一般的な学習能力と、社会文化的な伝達の過程に帰着させた点にある<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。</p>
+<p><span class="citation" data-cites="Griffiths2007ILM">Griffiths and
+Kalish
+(2007)</span>は、各世代の学習者がベイズ学習者であり、データから得た事後分布から言語を一つサンプリングして次の世代に伝える場合、世代の連鎖はマルコフ連鎖になり、その定常分布が学習者の事前分布に一致することを示した。世代交代が一種の
+MCMC になっているのである。第7章の MHNG
+では、同じ世代の二人が語を提案し受諾することでマルコフ連鎖を作り、その定常分布が集合事後分布になった。つまり、ILM
+と MHNG は、どちらも言語の変化をマルコフ連鎖として捉えているが、ILM
+の連鎖は世代の縦の方向に、MHNG
+の連鎖は同時代の横の方向に伸びている。</p>
+<h3 id="subsec:ch13-talking-heads">13.2.4　Talking Heads
+と記号創発ロボティクス</h3>
+<p>計算機の中だけでなく、実世界の身体を持つロボットで記号の共有を調べた先駆が、スティールズ（Luc
+Steels）らの言語ゲームの研究である<span class="citation"
+data-cites="Steels2003Grounded Steels2015">(Steels 2003,
+2015)</span>。スティールズが用いた名付けゲームは次のように進む<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。二体のエージェントが複数の物体のある場面を共有し、話し手が目標の物体を選んで自分の語彙からその名前を発話する（名前がなければ新しく作る）。聞き手は受け取った名前から目標を推測する。推測が当たれば成功、外れれば失敗であり、失敗のときは話し手が目標を明かす。成功なら使った語と物体の結び付きを強め、失敗なら聞き手は新しい語を語彙に加える。</p>
+<p>Talking Heads
+実験では、カメラを持つロボットが実世界の場面を見ながらこのゲームを行い、中央の設計者なしに対象の名前が共有されていく過程が示された<span
+class="citation" data-cites="Steels2003Grounded Steels2015">(Steels
+2003,
+2015)</span>。人間を被験者とする実験記号論でも、通常の言語を使えない条件で参加者に協調課題を課し、新しい記号体系が生じる過程が調べられている<span
+class="citation" data-cites="Galantucci2005">(Galantucci
+2005)</span>。</p>
+<p>ただし、これらの構成では、指し示される対象（シニフィエ）も、指し示す記号（シニフィアン）も、すでに分節化された状態から出発することが多かった<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。連続的な感覚信号から世界をどう切り分けるかという問題を正面に置いたのが、記号創発ロボティクス（symbol
+emergence in robotics; SER）である<span class="citation"
+data-cites="Taniguchi2016SER Taniguchi2018TCDS">(Taniguchi et al. 2016,
+2018)</span>。そこでは確率的生成モデルによる感覚運動情報の予測学習が方法の軸になり、第4章で見たマルチモーダル概念形成がその代表例となった。</p>
+<h3 id="subsec:ch13-assumptions">13.2.5　系譜を横断する前提</h3>
+<p>ここまでの四つの設定を、表<a href="#tab:ch13-lineage">13.2</a>にまとめる。</p>
+<div id="tab:ch13-lineage">
+<table>
+<caption>表13.2　創発コミュニケーションと言語進化の代表的な設定。最下行の生成的創発コミュニケーションは第<a href="#sec:ch13-discriminative-generative">13.4</a>節で導入する。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>設定</strong></th>
+<th style="text-align: left;"><strong>観測を持つのは誰か</strong></th>
+<th style="text-align: left;"><strong>学習を駆動する信号</strong></th>
+<th style="text-align: left;"><strong>意味の分節</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">シグナリングゲーム</td>
+<td style="text-align: left;">送り手だけ</td>
+<td style="text-align: left;">当否の利得、あるいは再構成誤差</td>
+<td style="text-align: left;">状態の集合として与えられる</td>
+</tr>
+<tr>
+<td style="text-align: left;">参照ゲーム</td>
+<td style="text-align: left;">送り手だけ（受け手は候補集合）</td>
+<td style="text-align: left;">当否の報酬（REINFORCE など）</td>
+<td style="text-align: left;">画像の表現学習と同時に学ぶ</td>
+</tr>
+<tr>
+<td style="text-align: left;">反復学習モデル</td>
+<td style="text-align: left;">親と子（同じ意味空間）</td>
+<td style="text-align: left;">親の発話からの学習</td>
+<td style="text-align: left;">有限の意味空間として与えられる</td>
+</tr>
+<tr>
+<td style="text-align: left;">名付けゲーム（Steels）</td>
+<td style="text-align: left;">両者が同じ場面を見る</td>
+<td style="text-align: left;">成功・失敗のフィードバック</td>
+<td style="text-align: left;">多くは分節化済み</td>
+</tr>
+<tr>
+<td style="text-align: left;">生成的創発コミュニケーション</td>
+<td style="text-align: left;">全員がそれぞれの身体で観測</td>
+<td style="text-align: left;">各自の予測（受諾判定）</td>
+<td style="text-align: left;">各自の表現学習と同時に学ぶ</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表を縦に読むと、系譜を横断する二つの前提が見えてくる。第一に、意味の側があらかじめ分節化された有限集合として与えられ、しかも全エージェントが同じ意味の切り分けを共有していると仮定されることが多い<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。第二に、学習を駆動するのは通信の成功・失敗という外からのフィードバックである。</p>
+<p>第二の前提には、発達心理学からの批判がある。トマセロ（Michael
+Tomasello）らが論じたように、乳児の言語獲得で明示的な当否のフィードバックが与えられることはまれであり<span
+class="citation" data-cites="Tomasello2003Constructing">(Tomasello
+2003)</span>、共同注意は語彙の爆発的な増加より前に成立している。子どもは大人の教える意図を前提にして学ぶのであって<span
+class="citation" data-cites="Csibra2009Pedagogy">(Csibra and Gergely
+2009)</span>、通信路を試しているのではない。共同注意は通信の結果として得られるものではなく、通信の前に置かれた土台なのである<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。第7章の MHNG
+が共同注意を仮定し、当否のフィードバックを使わなかったのは、この知見に合わせた選択であった。</p>
+<p>つまり、系譜をたどると、意味の分節化を所与とせず、外部の審判にも頼らずに記号が共有される仕組みが、まだ空白として残っていることがわかる。この空白を埋めるには、まずゲームの目的関数そのものを表現学習の言葉で読み直す必要がある。</p>
+<h2 id="sec:ch13-beta-vae">13.3　シグナリングゲームを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+として読む</h2>
+<p>送り手は観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を短いメッセージ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に変え、受け手は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を復元する。この構造は、第4章の変分オートエンコーダ（variational
+autoencoder; VAE）<span class="citation"
+data-cites="Kingma2014VAE">(Kingma and Welling
+2014)</span>のエンコーダとデコーダにそのまま重なる。<span
+class="citation" data-cites="Ueda2024ICLR">Ueda and Taniguchi
+(2024)</span>はこの重なりを目的関数のレベルで明示し、シグナリングゲームを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE<span
+class="citation" data-cites="Higgins2017BetaVAE">(Higgins et al.
+2017)</span>として定式化し直した。</p>
+<h3 id="subsec:ch13-mi">13.3.1　従来の目的関数――相互情報量の下界</h3>
+<p>創発コミュニケーションでシグナリングゲームを学習させるとき、従来用いられてきた目的関数（最大化する量）は次のものである<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{J}_{\mathrm{MI}}(\phi, \theta)
+  \coloneqq
+  \mathbb{E}_{p(x)\,S_{\phi}(w \mid x)}\bigl[\log R_{\theta}(x \mid w)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-jmi">(13.1)</span></span></span> 式<a href="#eq:ch13-jmi">(13.1)</a>は、送り手が観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+から作ったメッセージ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を受け手が受け取ったとき、受け手が元の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+にどれだけ高い確率を与えられるかの平均を表している。受け手の復元がうまくいくほど大きくなる。</p>
+<p>この目的関数は、観測を表す確率変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></span>
+とメッセージを表す確率変数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></span>
+のあいだの相互情報量の下界になっている<span class="citation"
+data-cites="Barber2003IM">(Barber and Agakov 2003)</span>。下添字
+MI（mutual information）はこれに由来する。そのことを確かめよう。</p>
+<blockquote>
+<p><strong>導出</strong></p>
+<p><span><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub><annotation encoding="application/x-tex">\mathcal{J}_{\mathrm{MI}}</annotation></semantics></math></span>
+が相互情報量の下界であること</span> 送り手の方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_{\phi}(w \mid x)</annotation></semantics></math></span>
+と観測の分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x)</annotation></semantics></math></span>
+が決める同時分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x, w) = p(x)\,S_{\phi}(w \mid x)</annotation></semantics></math></span>
+とし、そこから決まる「メッセージを見たときの観測の真の事後分布」を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x \mid w) = p(x, w) / p(w)</annotation></semantics></math></span>、メッセージの周辺分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mi>x</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w) = \sum_{x} p(x)\,S_{\phi}(w \mid x)</annotation></semantics></math></span>
+と書く。相互情報量は、エントロピーを使って次のように書ける。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>;</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mo>−</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  I(X; W) = H(X) - H(X \mid W),
+  \qquad
+  -H(X \mid W) = \mathbb{E}_{p(x, w)}\bigl[\log p(x \mid w)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-mi-step1">(13.2)</span></span></span> 右の式の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(x \mid w)</annotation></semantics></math></span>
+に、受け手の分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_{\theta}(x \mid w)</annotation></semantics></math></span>
+を割って掛ける。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>+</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathbb{E}_{p(x, w)}\bigl[\log p(x \mid w)\bigr]
+  = \mathbb{E}_{p(x, w)}\bigl[\log R_{\theta}(x \mid w)\bigr]
+  + \mathbb{E}_{p(x, w)}\!\left[\log \frac{p(x \mid w)}{R_{\theta}(x \mid w)}\right]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-mi-step2">(13.3)</span></span></span>
+右辺第2項は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+ごとに
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+について期待値をとると KLダイバージェンスになる。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathbb{E}_{p(x, w)}\!\left[\log \frac{p(x \mid w)}{R_{\theta}(x \mid w)}\right]
+  = \mathbb{E}_{p(w)}\Bigl[D_{\mathrm{KL}}\bigl(p(x \mid w) \,\big\|\, R_{\theta}(x \mid w)\bigr)\Bigr]
+  \ge 0
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-mi-step3">(13.4)</span></span></span> 式<a href="#eq:ch13-mi-step1">(13.2)</a>〜<a href="#eq:ch13-mi-step3">(13.4)</a>を合わせ、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbb{E}_{p(x, w)}[\log R_{\theta}(x \mid w)] = \mathcal{J}_{\mathrm{MI}}</annotation></semantics></math></span>
+であることを使えば、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>;</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mo>+</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    I(X; W)
+    &amp;= H(X) + \mathcal{J}_{\mathrm{MI}}(\phi, \theta) \\
+    &amp;\qquad + \mathbb{E}_{p(w)}\Bigl[D_{\mathrm{KL}}\bigl(p(x \mid w) \,\big\|\, R_{\theta}(x \mid w)\bigr)\Bigr] \\
+    &amp;\ge H(X) + \mathcal{J}_{\mathrm{MI}}(\phi, \theta)
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-mi-bound">(13.5)</span></span></span>
+が得られる。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">H(X)</annotation></semantics></math></span>
+は観測の分布だけで決まり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>,</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\phi, \theta</annotation></semantics></math></span>
+によらない定数である。</p>
+</blockquote>
+<p>式<a href="#eq:ch13-mi-bound">(13.5)</a>は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub><annotation encoding="application/x-tex">\mathcal{J}_{\mathrm{MI}}</annotation></semantics></math></span>
+を大きくすることが、定数を除いて相互情報量
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>;</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I(X; W)</annotation></semantics></math></span>
+の下界を押し上げることに等しいと述べている。等号は、受け手の分布が真の事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x \mid w)</annotation></semantics></math></span>
+に一致したときに成り立つ。つまり、従来のシグナリングゲームは、観測とメッセージのあいだの相互情報量を最大化する問題として定式化されてきたのである<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<h3 id="subsec:ch13-elbo">13.3.2　ELBO 最大化としての書き換え</h3>
+<p><span class="citation" data-cites="Ueda2024ICLR">Ueda and Taniguchi
+(2024)</span>は、同じゲームを確率的生成モデルの側から見直した。受け手の側に、メッセージそのものについての分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w)</annotation></semantics></math></span>
+を置くのである。すると受け手は、「まずメッセージ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w)</annotation></semantics></math></span>
+から生じ、そこから観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_{\theta}(x \mid w)</annotation></semantics></math></span>
+で生じる」という生成モデル <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>w</mi></munder><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p_{\theta}(x, w) = p_{\theta}(w)\,R_{\theta}(x \mid w),
+  \qquad
+  p_{\theta}(x) = \sum_{w} p_{\theta}(w)\,R_{\theta}(x \mid w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-receiver-generative">(13.6)</span></span></span>
+を持っていることになり、送り手の方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_{\phi}(w \mid x)</annotation></semantics></math></span>
+はその生成モデルの推論分布（エンコーダ）の役を担う。</p>
+<blockquote>
+<p><strong>定義：シグナリングゲームの ELBO 型目的関数</strong></p>
+<p>送り手
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_{\phi}(w \mid x)</annotation></semantics></math></span>、受け手
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_{\theta}(x \mid w)</annotation></semantics></math></span>、メッセージの事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w)</annotation></semantics></math></span>
+に対して、次の量を ELBO 最大化型の目的関数（ELBO-maximizing
+objective）と呼ぶ<span class="citation"
+data-cites="Ueda2024ICLR Taniguchi2026GenEmCom">(Ueda and Taniguchi
+2024; Taniguchi et al. 2026)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">O</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{J}_{\mathrm{ELBO}}(\phi, \theta)
+  \coloneqq
+  \mathbb{E}_{p(x)}\Bigl[
+    \mathbb{E}_{S_{\phi}(w \mid x)}\bigl[\log R_{\theta}(x \mid w)\bigr]
+    - \beta\,D_{\mathrm{KL}}\bigl(S_{\phi}(w \mid x) \,\big\|\, p_{\theta}(w)\bigr)
+  \Bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-jelbo">(13.7)</span></span></span> ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta \ge 0</annotation></semantics></math></span>
+は KL項の重みを決めるハイパーパラメータである。</p>
+</blockquote>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta = 1</annotation></semantics></math></span>
+のとき、角括弧の中身は第2章で導いた Evidence Lower
+Bound（ELBO）そのものである。実際、Jensen の不等式から <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \log p_{\theta}(x)
+  \ge
+  \mathbb{E}_{S_{\phi}(w \mid x)}\bigl[\log R_{\theta}(x \mid w)\bigr]
+  - D_{\mathrm{KL}}\bigl(S_{\phi}(w \mid x) \,\big\|\, p_{\theta}(w)\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-elbo-bound">(13.8)</span></span></span> が成り立ち（第4章の VAE
+の導出で、潜在変数を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>、エンコーダを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">S_{\phi}</annotation></semantics></math></span>、デコーダを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">R_{\theta}</annotation></semantics></math></span>
+と読み替えたもの）、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>≠</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta \neq 1</annotation></semantics></math></span>
+の場合が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+の目的関数にあたる。こうして、シグナリングゲームは、離散的なメッセージを潜在変数とする
+VAE
+として読めることになる。送り手がエンコーダ、受け手がデコーダ、そして受け手が持つメッセージの事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w)</annotation></semantics></math></span>
+が潜在空間の事前分布である。</p>
+<h3 id="subsec:ch13-surprisal">13.3.3　サプライザルとエントロピーへの分解</h3>
+<p>式<a href="#eq:ch13-jelbo">(13.7)</a>の
+KL項を開くと、この目的関数が何を求めているかがよく見える。</p>
+<blockquote>
+<p><strong>導出：KL項の分解</strong></p>
+<p>観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を一つ固定し、送り手の分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(w) = S_{\phi}(w \mid x)</annotation></semantics></math></span>
+と略記する。KLダイバージェンスの定義から、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>S</mi><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>θ</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>w</mi></munder><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><munder><mo>∑</mo><mi>w</mi></munder><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  D_{\mathrm{KL}}\bigl(S \,\big\|\, p_{\theta}\bigr)
+  = \sum_{w} S(w) \log S(w) - \sum_{w} S(w) \log p_{\theta}(w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-kl-step1">(13.9)</span></span></span> 第1項はエントロピー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mi>w</mi></msub><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">H(S) = -\sum_{w} S(w)\log S(w)</annotation></semantics></math></span>
+の符号を反転したものであり、第2項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p_{\theta}(w)</annotation></semantics></math></span>
+の期待値である。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>S</mi><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>θ</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>S</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  D_{\mathrm{KL}}\bigl(S \,\big\|\, p_{\theta}\bigr)
+  = -H(S) - \mathbb{E}_{S}\bigl[\log p_{\theta}(w)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-kl-step2">(13.10)</span></span></span> 両辺に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">-\beta</annotation></semantics></math></span>
+を掛けて式<a href="#eq:ch13-jelbo">(13.7)</a>に代入し、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+についての期待値を戻すと、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">O</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><munder><munder><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">通信の成功</mtext></munder><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><munder><munder><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">負のサプライザル</mtext></munder><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mi>H</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">送り手のエントロピー</mtext></munder></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \mathcal{J}_{\mathrm{ELBO}}(\phi, \theta)
+    &amp;= \mathbb{E}_{p(x)\,S_{\phi}(w \mid x)}\Bigl[
+      \underbrace{\log R_{\theta}(x \mid w)}_{\text{通信の成功}}
+      + \beta\,\underbrace{\log p_{\theta}(w)}_{\text{負のサプライザル}}
+    \Bigr] \\
+    &amp;\quad
+      + \beta\,\underbrace{\mathbb{E}_{p(x)}\Bigl[H\bigl(S_{\phi}(W \mid x)\bigr)\Bigr]}_{\text{送り手のエントロピー}}
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-jelbo-decomposed">(13.11)</span></span></span> が得られる。</p>
+</blockquote>
+<p>式<a href="#eq:ch13-jelbo-decomposed">(13.11)</a>の三つの項を順に読もう。第1項は、式<a href="#eq:ch13-jmi">(13.1)</a>の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub><annotation encoding="application/x-tex">\mathcal{J}_{\mathrm{MI}}</annotation></semantics></math></span>
+そのものであり、受け手が観測を復元できること、すなわち通信の成功を求める。第2項に現れる
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log p_{\theta}(w)</annotation></semantics></math></span>
+は、計算心理言語学でサプライザル（surprisal）と呼ばれる量である<span
+class="citation" data-cites="Hale2001Surprisal Levy2008Surprisal">(Hale
+2001; Levy
+2008)</span>。サプライザルは、文を処理するときに聞き手や読み手が感じる負荷を表すと考えられている。第2項は、受け手の言語モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w)</annotation></semantics></math></span>
+にとって予想しやすいメッセージを送るよう送り手に求める。第3項は、送り手が一つのメッセージに固まらず、ある程度のばらつきを保つことを求める。</p>
+<p>つまり、ELBO
+型のシグナリングゲームは、情報を正確に伝えることと、聞き手にとって処理しやすい言葉を使うこととのトレードオフを、一つの目的関数の中で表している<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。この形は、言語進化の研究で論じられてきた表現性と圧縮性の拮抗（第<a href="#subsec:ch13-ilm">13.2.3</a>項）とも響き合う。</p>
+<p>式<a href="#eq:ch13-jelbo-decomposed">(13.11)</a>から、二つの特別な場合がすぐに読み取れる。第一に、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta = 0</annotation></semantics></math></span>
+と置けば第2項と第3項が消え、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">O</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathcal{J}_{\mathrm{ELBO}} = \mathcal{J}_{\mathrm{MI}}</annotation></semantics></math></span>
+となる。従来の目的関数は、ELBO 型の目的関数で
+KL項の重みをゼロにした極限にあたる。第二に、メッセージの候補が有限集合
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒲</mi><annotation encoding="application/x-tex">\mathcal{W}</annotation></semantics></math></span>
+で、事前分布を一様分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w) = 1/|\mathcal{W}|</annotation></semantics></math></span>
+に固定すると、第2項は定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">-\beta \log |\mathcal{W}|</annotation></semantics></math></span>
+になり、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">O</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">I</mi></mrow></msub><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mi>H</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>−</mo><mi>β</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒲</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{J}_{\mathrm{ELBO}}
+  = \mathcal{J}_{\mathrm{MI}}
+  + \beta\,\mathbb{E}_{p(x)}\Bigl[H\bigl(S_{\phi}(W \mid x)\bigr)\Bigr]
+  - \beta \log |\mathcal{W}|
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-uniform-prior">(13.12)</span></span></span> となる。式<a href="#eq:ch13-uniform-prior">(13.12)</a>は、相互情報量型の目的関数に送り手のエントロピーを加えた形が、一様な事前分布を暗黙に置いた
+ELBO
+と同じであることを述べている。事前分布について何も言っていないように見える設定も、実は特定の事前分布を選んでいたことになる。</p>
+<h3 id="subsec:ch13-hidden-prior">13.3.4　隠れていた言語モデル</h3>
+<p>この読み直しの意義は、シグナリングゲームの中に、それまで明示されていなかった「メッセージの事前分布」が存在することを示した点にある。事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w)</annotation></semantics></math></span>
+は、どのようなメッセージ列が出現しやすいかを表す分布であり、記号列の上の分布として見れば言語モデルにほかならない。<span
+class="citation" data-cites="Ueda2024ICLR">Ueda and Taniguchi
+(2024)</span>は、この事前分布の選び方が創発言語の統計的な性質に影響しうることを論じ、論文の題名が示すとおり、語の長さと語の分節が自然言語に近づく条件をこの観点から調べた<a
+href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>。</p>
+<p>また、情報を伝えることと簡潔さとのトレードオフを変分情報ボトルネック（variational
+information bottleneck; VIB）<span class="citation"
+data-cites="Alemi2017VIB">(Alemi et al.
+2017)</span>で記述する研究もあり、VIB は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+を一般化したものとして似たモデルを与える<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。同時期の研究では、参照ゲームも条件付き VAE に似た構造の
+ELBO 型目的関数に書き直せることが示されている<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al. 2026)</span>。</p>
+<p>つまり、ELBO
+型の目的関数を採れば、送り手と受け手のゲームは「メッセージを潜在変数とする表現学習」として統一的に読める。ここで、本書の第3章の基本式を思い出すと、そこにも共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を潜在変数とする生成モデルがあり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は記号システムの事前分布であった。シグナリングゲームと CPC は、どちらも
+ELBO
+で書ける表現学習である。では、両者では誰が観測を持ち、誰が推論するのだろうか。</p>
+<h2 id="sec:ch13-discriminative-generative">13.4　識別的コミュニケーションと生成的コミュニケーション</h2>
+<p>本節では、シグナリングゲームや参照ゲームに代表される従来の設定と、本書が扱ってきた
+CPC
+にもとづく設定とを、グラフィカルモデルと目的関数の両面から並べる。先に用語を決めておく。前者は、送り手の観測を受け手が当てる・選ぶという構造を持つので、本書では識別的（discriminative）な創発コミュニケーションと呼ぶ<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。後者を<strong>生成的創発コミュニケーション</strong>（generative
+emergent communication; Generative EmCom）と呼ぶ。</p>
+<h3 id="subsec:ch13-two-pgms">13.4.1　二つのグラフィカルモデル</h3>
+<p>図<a href="#fig:ch13-pgm-compare">13.1</a>に二つのグラフィカルモデルを並べた。</p>
+<figure id="fig:ch13-pgm-compare" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch13-pgm-compare.png" alt="" />
+<figcaption>図13.1　識別的な設定と生成的な設定のグラフィカルモデルの比較。(a)
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+として読んだシグナリングゲーム。観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+を持つのは送り手だけであり、送り手の方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_{\phi}(w \mid x)</annotation></semantics></math></span>
+がエンコーダ（破線）、受け手の復元
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_{\theta}(x \mid w)</annotation></semantics></math></span>
+がデコーダ（実線）、受け手のメッセージ事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\theta}(w)</annotation></semantics></math></span>
+が言語モデルにあたる。(b)
+生成的創発コミュニケーション（第3章の基本生成モデルの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K=2</annotation></semantics></math></span>
+の場合）。二人がそれぞれの観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+と内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を持ち、中央の点線は作動的閉鎖を表す。共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は、各自の内部表現にもとづく言語ゲーム（一点鎖線）によって推論される。</figcaption>
+</figure>
+<p>図<a href="#fig:ch13-pgm-compare">13.1</a>(a)では、観測ノード
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+は一つしかなく、それを見ているのは送り手だけである。受け手は自分の観測を持たず、送り手の観測を復元することが仕事になる。メッセージ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は、送り手の観測から推論される潜在変数である。図<a href="#fig:ch13-pgm-compare">13.1</a>(b)では、二人がそれぞれ自分の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x_1, x_2</annotation></semantics></math></span>
+を持ち、自分の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">z_1, z_2</annotation></semantics></math></span>
+を形成している。共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は両者の共通の親であり、どちらか一方の観測からではなく、二人の経験の両方から推論される。</p>
+<p>この図の違いから、四つの対比が導かれる。</p>
+<p>第一は、観測の対称性である。(a)では情報の流れが送り手から受け手への一方向に固定されている。(b)では二人が対等であり、第7章の
+MHNG のように話し手と聞き手の役割を交代する。</p>
+<p>第二は、受け手が何をモデル化しているかである。(a)の受け手
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_{\theta}(x \mid w)</annotation></semantics></math></span>
+は、他者である送り手の観測を予測するモデルである。(b)では、各エージェントが自分の観測についての生成モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+を持つ。記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の意味は、それが自分の経験をどれだけ予測できるかで測られる。</p>
+<p>第三は、学習を駆動する信号である。参照ゲームでは、当否の報酬を方策勾配法で用いるか、受け手の誤差をメッセージを通して送り手のネットワークまで逆伝播させる。後者は、他者の内部で計算された誤差が自分の内部に直接流れ込むことを意味し、作動的閉鎖に反する<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。(b)では、聞き手は第7章で導いた受諾確率を自分の内部表現だけで計算し、他者の内側に触れない。</p>
+<p>第四は、共同注意の位置づけである。(a)の参照ゲームでは、何について話しているかを当てることがゲームの目的であり、共同注意は通信の結果として得られる。(b)の名付けゲームでは、共同注意は通信の前提として置かれる。第<a href="#subsec:ch13-assumptions">13.2.5</a>項で見た発達心理学の知見に沿うのは後者である<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。ただし、共同注意の仮定は対象に名前を付ける名付けゲームに特有のものであり、生成的創発コミュニケーションの枠組み一般がそれに依存するわけではない。部分的にしか観測できない複数の視点を統合する場面では、むしろ視点の違いを統合することがこの枠組みの強みとなる（第12章）。</p>
+<h3 id="subsec:ch13-genemcom-formal">13.4.2　生成的創発コミュニケーションの定式化</h3>
+<p>生成的創発コミュニケーションは、CPC
+仮説の上に立つ枠組みであり、言語の創発を、複数のエージェントの内部状態にわたる分散的ベイズ推論（decentralized
+Bayesian inference）としてモデル化する<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。その生成モデルと推論モデルを書き下そう。</p>
+<blockquote>
+<p><strong>定義：生成的創発コミュニケーションの生成モデルと推論モデル</strong></p>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+体のエージェントについて、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>、行動を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>k</mi></msub><annotation encoding="application/x-tex">a_k</annotation></semantics></math></span>、内部表現を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>、エージェントをつなぐ共有の外部記号を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+とする。生成モデルと推論モデルを次のように置く<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al. 2026)</span>。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{align}
+  p(w, z_{1:K}, x_{1:K} \mid a_{1:K})
+  &amp;= p(w)\prod_{k=1}^{K} p(z_k \mid w, a_k)\,p(x_k \mid z_k, a_k)
+   \\
+  q(w, z_{1:K} \mid x_{1:K}, a_{1:K})
+  &amp;= q(w \mid z_{1:K})\prod_{k=1}^{K} q(z_k \mid x_k, a_k)
+\end{align}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-genemcom-generative">(13.13)</span><span id="eq:ch13-genemcom-inference">(13.14)</span></span></span></p>
+</blockquote>
+<p>式<a href="#eq:ch13-genemcom-generative">(13.13)</a>は、第3章の基本生成モデル（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>）の各個体の因子に行動
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>k</mi></msub><annotation encoding="application/x-tex">a_k</annotation></semantics></math></span>
+を条件として加えたものである。行動を固定して記法から省けば、第3章の式とまったく同じになる。原論文では外部記号をメッセージ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>
+と書いているが、本書では一貫して
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を用いる。式<a href="#eq:ch13-genemcom-inference">(13.14)</a>の推論モデルでは、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_k \mid x_k, a_k)</annotation></semantics></math></span>
+が各エージェントの個体の表現学習にあたり、自分の観測と行動だけに依存する。一方、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{1:K})</annotation></semantics></math></span>
+は全員の内部表現に依存しており、これが集団としての記号創発の過程にあたる。この因子を一人で計算できる者はいない。第7章の
+MHNG のような言語ゲームが、この因子を分散的に実現する手続になる。</p>
+<p>この組に対する変分自由エネルギーが、集合的自由エネルギー（collective
+free energy;
+CFE）である。生成モデルと推論モデルを変分自由エネルギーの定義
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">F = \mathbb{E}_q[\log q - \log p]</annotation></semantics></math></span>
+に代入して項を整理すると、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>F</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">集団レベルの正則化</mtext></munder><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo minsize="300%" maxsize="300%" stretchy="true" form="prefix">(</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の予測誤差</mtext></munder><mo>+</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体レベルの正則化</mtext></munder><mo minsize="300%" maxsize="300%" stretchy="true" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    F
+    &amp;= \underbrace{\mathbb{E}_{q}\!\left[\log \frac{q(w \mid z_{1:K})}{p(w)}\right]}_{\text{集団レベルの正則化}}
+    + \sum_{k=1}^{K} \Biggl(
+      \underbrace{\mathbb{E}_{q}\bigl[-\log p(x_k \mid z_k, a_k)\bigr]}_{\text{個体の予測誤差}}
+      + \underbrace{\mathbb{E}_{q}\!\left[\log \frac{q(z_k \mid x_k, a_k)}{p(z_k \mid w, a_k)}\right]}_{\text{個体レベルの正則化}}
+    \Biggr)
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-cfe">(13.15)</span></span></span> となる<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。第1項は集団レベルの正則化（collective
+regularization）、第2項は個体の予測誤差（individual prediction
+error）、第3項は個体レベルの正則化（individual
+regularization）である。この三項への分解の導出と、各項が何を意味するかは第11章で詳しく扱った。ここで押さえておきたいのは、一つの目的関数を最小化することが、各エージェントが自分の観測をうまく予測する過程と、集団が共有記号を形成する過程という二つの過程を同時に生むという点である<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<h3 id="subsec:ch13-k1">13.4.3　シグナリングゲームは観測者が一人の場合である</h3>
+<p>前項で、シグナリングゲームと CPC がどちらも ELBO
+で書けることを確認した。ここでは両者の関係を、共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のレベルでの変分自由エネルギーを使って正確に述べる。第3章では、内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を各個体の内側で積分消去した局所周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+を使って集合事後分布を書いた。同じ局所周辺尤度を使って、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+についての近似事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+の変分自由エネルギーを考える。</p>
+<blockquote>
+<p><strong>導出：共有記号のレベルの変分自由エネルギー</strong></p>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+を、全員の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>
+が与えられたときの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の近似事後分布とする。基本生成モデルから
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">z_{1:K}</annotation></semantics></math></span>
+を周辺化した同時分布は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)\prod_{k} p(x_k \mid w)</annotation></semantics></math></span>
+である（第3章の式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>の導出）。これに対する変分自由エネルギーを
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo><mo>≔</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi mathvariant="normal">log</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi mathvariant="normal">log</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F_w[q]
+  \coloneqq
+  \mathbb{E}_{q(w)}\!\left[\log q(w) - \log p(w) - \sum_{k=1}^{K} \log p(x_k \mid w)\right]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-fw-def">(13.16)</span></span></span>
+と定義する。期待値の中を、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log q(w) - \log p(w)</annotation></semantics></math></span>
+と残りに分ければ、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F_w[q]
+  = D_{\mathrm{KL}}\bigl(q(w) \,\big\|\, p(w)\bigr)
+  - \sum_{k=1}^{K} \mathbb{E}_{q(w)}\bigl[\log p(x_k \mid w)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-fw-split">(13.17)</span></span></span>
+となる。一方、第3章の集合事後分布の定義から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)\prod_{k} p(x_k \mid w) = Z(x_{1:K})\,P(w \mid x_{1:K})</annotation></semantics></math></span>
+であるので、これを式<a href="#eq:ch13-fw-def">(13.16)</a>に代入すると、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>F</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    F_w[q]
+    &amp;= \mathbb{E}_{q(w)}\bigl[\log q(w) - \log P(w \mid x_{1:K})\bigr] - \log Z(x_{1:K}) \\
+    &amp;= D_{\mathrm{KL}}\bigl(q(w) \,\big\|\, P(w \mid x_{1:K})\bigr) - \log Z(x_{1:K})
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-fw-posterior">(13.18)</span></span></span> も成り立つ。</p>
+</blockquote>
+<p>式<a href="#eq:ch13-fw-posterior">(13.18)</a>は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>w</mi></msub><annotation encoding="application/x-tex">F_w</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+について最小化することが、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+を第3章の集合事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+に近づけることと同じであることを述べている。この準備のもとで、次の命題が成り立つ。</p>
+<blockquote>
+<p><strong>命題：シグナリングゲームの ELBO は観測者が一人の CPC
+である</strong></p>
+<p>共有記号のレベルの変分自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>w</mi></msub><annotation encoding="application/x-tex">F_w</annotation></semantics></math></span>
+において、観測を持つエージェントを一人（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K = 1</annotation></semantics></math></span>）とし、その観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>、近似事後分布を送り手の方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w) = S_{\phi}(w \mid x)</annotation></semantics></math></span>、局所周辺尤度を受け手の復元分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x \mid w) = R_{\theta}(x \mid w)</annotation></semantics></math></span>、事前分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w) = p_{\theta}(w)</annotation></semantics></math></span>
+と置く。このとき、式<a href="#eq:ch13-fw-split">(13.17)</a>は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">[</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>−</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F_w[S_{\phi}(\cdot \mid x)]
+  = -\Bigl(
+    \mathbb{E}_{S_{\phi}(w \mid x)}\bigl[\log R_{\theta}(x \mid w)\bigr]
+    - D_{\mathrm{KL}}\bigl(S_{\phi}(w \mid x) \,\big\|\, p_{\theta}(w)\bigr)
+  \Bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-prop-k1">(13.19)</span></span></span> となり、その
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x)</annotation></semantics></math></span>
+についての期待値は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta = 1</annotation></semantics></math></span>
+の ELBO 型目的関数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒥</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">O</mi></mrow></msub><annotation encoding="application/x-tex">\mathcal{J}_{\mathrm{ELBO}}</annotation></semantics></math></span>
+の符号を反転したものに一致する。すなわち、ELBO
+型のシグナリングゲームは、観測を持つ主体が一人だけの場合の CPC
+の推論問題である。</p>
+</blockquote>
+<p>命題の中身は、式<a href="#eq:ch13-fw-split">(13.17)</a>に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K = 1</annotation></semantics></math></span>
+と各分布の置き換えを代入するだけで確かめられる。この命題から何が言えるだろうか。</p>
+<p>観測者が一人なら、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の近似事後分布をその一人が自分の観測だけで計算できる。送り手の方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_{\phi}(w \mid x)</annotation></semantics></math></span>
+がそれである。分散的な推論はそもそも必要ない。ところが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K \ge 2</annotation></semantics></math></span>
+になると、近似すべき標的
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+は全員の観測に依存し、誰も一人では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+を作れない。第3章の最後に残った「誰がこの分布を計算するのか」という問いは、観測者が二人以上いて初めて生じる問いなのである。シグナリングゲームは、この問いが生じない退化した場合を扱ってきたと言える。</p>
+<p>もう一つの違いは、受け手が何者かという点にある。命題では、受け手の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_{\theta}(x \mid w)</annotation></semantics></math></span>
+が局所周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x \mid w)</annotation></semantics></math></span>
+の役を担った。CPC では、局所周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+は観測者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+自身の内側にあり、自分の観測を予測する。シグナリングゲームでは、それが観測を持たない別の主体の内側に置かれている。つまり、シグナリングゲームと
+CPC は ELBO
+という同じ原理に立ちながら、尤度を誰が持つかと観測を誰が持つかの配置が異なる。CPC
+はこの配置を、各主体が自分の観測と自分の尤度を持つという作動的閉鎖に合う形に組み替え、そのうえで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人の観測を統合する手続を言語ゲームに求めた枠組みだと言える。</p>
+<p>表<a href="#tab:ch13-comparison">13.3</a>に、本節の比較をまとめる。</p>
+<div id="tab:ch13-comparison">
+<table>
+<caption>表13.3　識別的な創発コミュニケーションと生成的創発コミュニケーションの比較。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>観点</strong></th>
+<th
+style="text-align: left;"><strong>識別的（シグナリング・参照ゲーム）</strong></th>
+<th style="text-align: left;"><strong>生成的（CPC・MHNG
+など）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">観測の配置</td>
+<td style="text-align: left;">送り手だけが観測を持つ</td>
+<td style="text-align: left;">全員がそれぞれ観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を持つ</td>
+</tr>
+<tr>
+<td style="text-align: left;">役割</td>
+<td style="text-align: left;">送り手と受け手が固定</td>
+<td style="text-align: left;">話し手と聞き手を交代する</td>
+</tr>
+<tr>
+<td style="text-align: left;">尤度の持ち主</td>
+<td style="text-align: left;">受け手が他者の観測を復元</td>
+<td style="text-align: left;">各自が自分の観測を予測</td>
+</tr>
+<tr>
+<td style="text-align: left;">学習の信号</td>
+<td
+style="text-align: left;">当否の報酬、またはエージェント間の誤差逆伝播</td>
+<td style="text-align: left;">各自の内部で計算する受諾判定</td>
+</tr>
+<tr>
+<td style="text-align: left;">共同注意</td>
+<td style="text-align: left;">通信の結果として得られる</td>
+<td
+style="text-align: left;">通信の前提として置く（名付けゲームの場合）</td>
+</tr>
+<tr>
+<td style="text-align: left;">目的関数</td>
+<td style="text-align: left;">相互情報量、または
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+の ELBO</td>
+<td style="text-align: left;">集合的自由エネルギー（式<a href="#eq:ch13-cfe">(13.15)</a>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">主体の数</td>
+<td style="text-align: left;">二者が基本</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人へ自然に拡張</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>つまり、生成的創発コミュニケーションは、従来の創発コミュニケーションを否定するものではなく、その
+ELBO 型の読み直しを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人・対称・分散の場合へ一般化したものとして位置づけられる。この一般化によって、言語の創発を、身体を持つ集団が世界を集合的に予測する過程として扱えるようになる。次節では、この見方をさらに押し進め、言語そのものが何を表しているのかを考える。</p>
+<h2 id="sec:ch13-cwm">13.5　集合的世界モデル仮説</h2>
+<p>LLM
+は、テキストを読むだけで学習されるにもかかわらず、物理世界の構造について多くを知っているように振る舞う<span
+class="citation" data-cites="Brown2020GPT3">(<span class="nocase">Brown
+et al.</span> 2020)</span>。LLM
+の内部表現に空間と時間に対応する表現が現れることを示した研究がある<span
+class="citation" data-cites="Gurnee2024SpaceTime">(Gurnee and Tegmark
+2024)</span>一方、LLM
+はテキストで記述された世界のシミュレータとしては信頼できないという報告もある<span
+class="citation" data-cites="Wang2024WorldSim">(Wang et al.
+2024)</span>。統計的なパターンを模倣しているだけだという批判<span
+class="citation" data-cites="Bender2021Parrots">(Bender et al.
+2021)</span>もある。身体を持たない LLM
+が、なぜ世界についての知識を持ちうるのか。本節では、この問いに第3章の基本式から答える仮説を展開する<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<h3 id="subsec:ch13-two-world-models">13.5.1　二つの「世界モデル」</h3>
+<p>議論が混乱しやすい理由の一つは、「世界モデル」という語が二つの異なる意味で使われていることにある。第5章で扱った世界モデルは、エージェントが自分の感覚運動経験から学び、将来の状態を予測して行動を計画するための内部モデルであった<span
+class="citation" data-cites="Ha2018WorldModels Taniguchi2023WM">(Ha and
+Schmidhuber 2018; Taniguchi et al. 2023)</span>。一方、LLM
+が世界モデルを持つと言うときには、多くの場合、世界の事物とその関係についての客観的な知識の体系が想定されている。両者を区別しておこう<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<blockquote>
+<p><strong>定義：第1型世界モデルと第2型世界モデル</strong></p>
+<p><strong>第1型世界モデル</strong>（Type 1 world
+model）は、エージェントが自分の感覚運動による環境との相互作用を通じて学習する、主観的な内部モデルである。将来の状態を予測し、行動を計画するために用いられ、そのエージェントの環世界（Umwelt）<span
+class="citation" data-cites="Uexkull1992">(Uexküll
+1992)</span>に対応する。<strong>第2型世界モデル</strong>（Type 2 world
+model）は、世界の事物とその関係についての、客観的で構造化された知識の表現であり、特定のエージェントの直接経験には結び付いていない<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+</blockquote>
+<p>この区別のもとで、LLM
+をめぐる逆説は次のように言い直せる。身体を持たない LLM
+が、主観的で身体的な第1型世界モデルを持てるとは考えにくい。かといって、世界に一切触れずに客観的な第2型世界モデルをどうやって獲得できるのかも明らかではない<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<h3 id="subsec:ch13-hypothesis">13.5.2　仮説の言明</h3>
+<p>この逆説に対して、筆者らは次の仮説を提案した<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al. 2026)</span>。LLM
+の中にある一見客観的な知識は、身体を持つ多数のエージェントの主観的な第1型世界モデルが集約された結果として、言語の分布の中に符号化された擬似的に客観的な構造である。LLM
+は世界を直接モデル化しているのではなく、言語に外在化された第1型世界モデルの集合をモデル化している。</p>
+<blockquote>
+<p><strong>定義：集合的世界モデル仮説</strong></p>
+<p><strong>集合的世界モデル仮説</strong>（collective world model
+hypothesis）とは、次の主張である<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。人間の言語は、通信のプロトコルであるだけでなく、集合的世界モデル（collective
+world model;
+CWM）の外在化された表現として働いている。集合的世界モデルは、身体を持つエージェントの社会全体が分散的・相互作用的に意味を作り出す過程から創発する。LLM
+は、テキストコーパスに符号化されたこの集合的世界モデルの統計的な近似を学習することで、世界についての知識を獲得している。</p>
+</blockquote>
+<p>これは定理ではなく仮説である。以下では、第3章の基本式から出発し、この仮説を解釈するために必要な仮定と、そのもとで
+LLM が何を学ぶと考えられるかを示す。</p>
+<h3 id="subsec:ch13-corpus">13.5.3　コーパスは集合事後分布のサンプルである</h3>
+<p>具体的な場面から始めよう。</p>
+<blockquote>
+<p><strong>具体例：「夕立のあとの土の匂い」という一文</strong></p>
+<p>夏の夕方、激しい雨が上がったあとに、乾いた土が湿ったような独特の匂いが立ち上る。ある人はこれを日記に「夕立のあとの土の匂い」と書き、別の人は小説の一節に、また別の人は気象の解説記事に同じ現象を書く。書いた人はそれぞれ、自分の鼻と肌と目で、別々の日に、別々の場所でこの現象を経験している。それでも書かれた文の中では、「夕立」「土」「匂い」「湿った」といった語が、繰り返し同じような並び方で現れる。</p>
+<p>LLM が学ぶのはこの文の並びである。LLM
+は匂いを嗅いだことがない。しかし、文の並びには、多くの人の嗅覚と触覚と視覚の経験が、語と語の共起という形で刻まれている。</p>
+</blockquote>
+<p>例の構造を式で書こう。第3章の枠組みでは、共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は全員の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>
+から推論されるものであった。生成的創発コミュニケーションの言葉で言えば、ある出来事や状況について書かれた一つの文
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は、社会がその出来事について行った集合的な推論の近似事後分布からのサンプルとみなせる<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∼</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  w \sim q(w \mid x_{1:K})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-corpus-sample">(13.20)</span></span></span> ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>
+は、その出来事に関わった
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人の観測である（時系列や行動を含めて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,1:T}</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>k</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">a_{k,1:T}</annotation></semantics></math></span>
+としてもよい）。コーパスは、さまざまな出来事についてこのサンプルを集めたものである。したがって、コーパスに現れる文の分布は、出来事の分布について
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+を平均したもの <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∫</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p_{\mathrm{corpus}}(w)
+  = \int q(w \mid x_{1:K})\,p_{\mathrm{data}}(x_{1:K})\,\mathrm{d}x_{1:K}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-corpus-distribution">(13.21)</span></span></span>
+になる。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{data}}(x_{1:K})</annotation></semantics></math></span>
+は、社会の成員が実際に経験する観測の分布である<a href="#fn2"
+class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a>。</p>
+<p>LLM
+の事前学習は、次の語を予測する自己回帰的な学習によって、この分布を近似するモデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{LM}}(w)</annotation></semantics></math></span>
+を学ぶ<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。では、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{corpus}}(w)</annotation></semantics></math></span>
+は第3章の生成モデルの中で何にあたるのか。理想的な条件のもとで計算してみよう。</p>
+<blockquote>
+<p><strong>導出：理想的な CPC のもとでのコーパス分布</strong></p>
+<p>二つの条件を置く。条件
+(i)：社会の言語ゲームが標的に到達しており、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid x_{1:K}) = P(w \mid x_{1:K})</annotation></semantics></math></span>
+である。条件
+(ii)：社会の生成モデルが世界をよく説明しており、観測の分布が生成モデルの周辺分布に一致する。すなわち
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{data}}(x_{1:K}) = p(x_{1:K}) = Z(x_{1:K})</annotation></semantics></math></span>
+である。式<a href="#eq:ch13-corpus-distribution">(13.21)</a>に条件
+(i) と (ii) を代入すると、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∫</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p_{\mathrm{corpus}}(w)
+  = \int P(w \mid x_{1:K})\,p(x_{1:K})\,\mathrm{d}x_{1:K}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-pc-step1">(13.22)</span></span></span>
+となる。被積分関数は条件付き確率の定義から同時分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w, x_{1:K})</annotation></semantics></math></span>
+に等しい。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p_{\mathrm{corpus}}(w)
+  = \int p(w, x_{1:K})\,\mathrm{d}x_{1:K}
+  = \int p(w)\prod_{k=1}^{K} p(x_k \mid w)\,\mathrm{d}x_{1:K}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-pc-step2">(13.23)</span></span></span> 積分は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+ごとに分かれ、各局所周辺尤度は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+について積分すると
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+になる。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p_{\mathrm{corpus}}(w)
+  = p(w)\prod_{k=1}^{K} \int p(x_k \mid w)\,\mathrm{d}x_k
+  = p(w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-pc-step3">(13.24)</span></span></span> 最後に、LLM
+の学習目的である対数尤度の期待値は、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>=</mo><mi>−</mi><mi>H</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathbb{E}_{p_{\mathrm{corpus}}(w)}\bigl[\log p_{\mathrm{LM}}(w)\bigr]
+  = -H\bigl(p_{\mathrm{corpus}}\bigr)
+  - D_{\mathrm{KL}}\bigl(p_{\mathrm{corpus}} \,\big\|\, p_{\mathrm{LM}}\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch13-pc-step4">(13.25)</span></span></span>
+と書けるので、これを最大化することは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(p_{\mathrm{corpus}} \,\|\, p_{\mathrm{LM}})</annotation></semantics></math></span>
+を最小化することに等しい。</p>
+</blockquote>
+<p>式<a href="#eq:ch13-pc-step3">(13.24)</a>と式<a href="#eq:ch13-pc-step4">(13.25)</a>を合わせると、理想的な条件のもとで、LLM
+が学ぶ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{LM}}(w)</annotation></semantics></math></span>
+は第3章の基本生成モデルの最上段の因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>、すなわち社会の記号システムの事前分布を近似することになる。第3章で、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を文やテキストへと広げたとき
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は言語モデルに相当する構造事前分布の役割を担うと述べた。その予告がここで式として回収されたことになる。</p>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は、それ単独で見れば語の並びについての分布にすぎない。しかし、この
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は、全員の観測を説明するように推論された
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を集めたものとして形づくられている。式<a href="#eq:ch13-pc-step1">(13.22)</a>で見たとおり、コーパスの分布は集合事後分布を出来事にわたって積み重ねたものである。だから、語の並びの統計には、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人の局所周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+の積が選んだ構造、すなわち全員の経験と両立する世界の切り分け方が残っている。つまり、LLM
+は世界を直接学んでいるのではなく、世界を集合的に予測しようとした社会の推論の結果を学んでいるのである。</p>
+<p>ここで「理想的な条件のもとで」という限定を忘れないでおきたい。条件
+(i)
+が成り立たなければ、つまり社会の言語ゲームが標的に到達していなければ、コーパスは集合事後分布の歪んだ近似のサンプルになる。条件
+(ii)
+が成り立たなければ、たとえば特定の人々の経験ばかりが文字に残されていれば、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{corpus}}</annotation></semantics></math></span>
+は社会全体の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+からずれる。仮説が述べているのは「LLM
+は集合的世界モデルの統計的な近似を学ぶ」ということであり、その近似の質はこれらの条件に依存する。</p>
+<p>Generative EmCom
+の原論文は、言語が表す経験の水準を三段階に分けている<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。静止画と記述を対応づける水準（画像キャプション生成と画像生成）、動画のような時系列と記述を対応づける水準、そして知覚と行為の時系列の両方に言語を接地させる水準である。最後の水準は、ロボティクスで
+vision-language-action（VLA）モデルと呼ばれるものに対応する。式<a href="#eq:ch13-corpus-sample">(13.20)</a>の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>
+にどの水準の経験を入れるかによって、コーパスに刻まれる構造の豊かさが変わる。身体を持つエージェントの集団が感覚運動経験について言語を形成する過程は、集団全体にまたがる一つの抽象的な階層的世界モデルを学習する過程と数学的に同じものとして書ける。この意味で、CPC
+の枠組みのもとでは、身体にもとづく記号創発は集合的な世界モデル化に他ならない<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<h3 id="subsec:ch13-reconstruction">13.5.4　表現の再構成と分布意味論</h3>
+<p>LLM はコーパスを学ぶだけでなく、与えられた文
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{LM}}</annotation></semantics></math></span>
+を作る。この認識の過程を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_{\mathrm{LM}}(z_{\mathrm{LM}} \mid w)</annotation></semantics></math></span>
+と書く<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。すると、人間の経験から LLM の表現までの全体は、図<a href="#fig:ch13-cwm">13.2</a>のように二段階の表現の変換として描ける。</p>
+<figure id="fig:ch13-cwm" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch13-cwm.png" alt="" />
+<figcaption>図13.2　集合的世界モデルとしての言語と、LLM
+による表現の再構成。段階1では、身体を持つ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人が自分の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+から内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>（第1型世界モデル）を形成し、言語ゲームを通じて共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を推論する。蓄積されたテキストコーパスは、社会の集合的な推論の記録である。段階2では、LLM
+がコーパスから
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{LM}}(w)</annotation></semantics></math></span>
+を学習し、文
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から自分の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{LM}}</annotation></semantics></math></span>
+を推論する。図は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>z</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">}</mo><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\{z_k\}_k</annotation></semantics></math></span>
+の関係のうち、言語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に残った情報を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{LM}}</annotation></semantics></math></span>
+が表すという仮説を示す。<span class="citation"
+data-cites="Taniguchi2026GenEmCom">Taniguchi et al.
+(2026)</span>の表現再構成の模式図をもとに、本書の記法で作図した。</figcaption>
+</figure>
+<p>段階1は、人間社会による符号化である。感覚運動経験に接地した全員の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>z</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">}</mo><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\{z_k\}_k</annotation></semantics></math></span>
+が、言語ゲームを通じて離散的な記号の形
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に圧縮される。段階2は、LLM
+による再構成である。言語の統計的な構造を学んだ LLM は、文
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を入力として自分の連続的な内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{LM}}</annotation></semantics></math></span>
+を推論する。社会全体がエンコーダとして働き、LLM
+がデコーダとして働く、社会規模のエンコーダ・デコーダ構造である<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<p>この二段階
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>z</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">}</mo><mi>k</mi></msub><mo>→</mo><mi>w</mi><mo>→</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\{z_k\}_k \to w \to z_{\mathrm{LM}}</annotation></semantics></math></span>
+で重要なのは、言語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が人間の集合的な表現と LLM
+とをつなぐ唯一の情報の通り道になっている点である。LLM が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の分布をうまくモデル化するためには、内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{LM}}</annotation></semantics></math></span>
+の空間の関係構造が、語の分布に残った関係を表せる必要がある。元の表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>z</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">}</mo><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\{z_k\}_k</annotation></semantics></math></span>
+の幾何がどの程度保たれるかは、言語化の過程でその関係がどこまで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に残るかに依存する<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al. 2026)</span>。</p>
+<p>この見方は、分布意味論（distributional
+semantics）に一つの説明を与える。語の意味は、その語が現れる文脈の分布に反映されるという考え方は、ハリス（Zellig
+S. Harris）にさかのぼる<span class="citation"
+data-cites="Harris1954">(Harris 1954)</span>。LLM 以前の word2vec
+でも、埋め込みベクトルの演算で「London
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>−</mi><annotation encoding="application/x-tex">-</annotation></semantics></math></span>
+UK
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>+</mi><annotation encoding="application/x-tex">+</annotation></semantics></math></span>
+France
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≃</mo><annotation encoding="application/x-tex">\simeq</annotation></semantics></math></span>
+Paris」のような類推ができることが知られていた<span class="citation"
+data-cites="Mikolov2013Word2vec">(Mikolov et al.
+2013)</span>。従来の説明は、語の共起統計がそうなっているから、というものである。集合的世界モデル仮説は、その共起統計がなぜ世界の構造を反映するのかを説明する。言語は、世界を集合的に予測しようとしたエージェントの社会が生み出したものであり、語の共起の構造は人間の集合的な内部表現の関係構造を受け継いでいるからである<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。</p>
+<p>同じ論理は、異なるモダリティで学習したモデルの表現が似た構造に収束するというプラトン的表現仮説（platonic
+representation hypothesis）<span class="citation"
+data-cites="Huh2024PRH">(Huh et al. 2024)</span>にも適用できる。言語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は世界の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>
+の集合的な表現として生じたのだから、言語から学んだ表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z \mid w)</annotation></semantics></math></span>
+と、観測から直接学んだ表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z \mid x)</annotation></semantics></math></span>
+とが似た構造を持つのは、あらかじめ存在する理想形を仮定しなくても予期される結果だ、という説明である<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。第10章で見た異質な視覚エージェント間の創発通信は、この論点を構成論的に調べる試みの一つである。</p>
+<h3 id="subsec:ch13-limits">13.5.5　LLM
+が欠くもの――感覚運動接地と閉ループ更新</h3>
+<p>集合的世界モデル仮説は、LLM
+の能力を説明すると同時に、その限界も同じ式から説明する。第3章の基本生成モデルの三つの因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+のうち、LLM が手にしているのはどれだろうか。</p>
+<p>前項までで見たとおり、LLM が学ぶのは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の近似
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{LM}}(w)</annotation></semantics></math></span>
+と、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から内部表現を作る
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_{\mathrm{LM}}(z_{\mathrm{LM}} \mid w)</annotation></semantics></math></span>
+である。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+に似た働きは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><annotation encoding="application/x-tex">q_{\mathrm{LM}}</annotation></semantics></math></span>
+が部分的に担うとしても、内部表現から感覚観測を予測する因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+に相当するものは、テキストだけで学習した LLM
+には存在しない。ここから二つの欠落が読み取れる。</p>
+<p>第一の欠落は、感覚運動接地である。LLM の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{LM}}</annotation></semantics></math></span>
+は、他の語との関係の中に位置づけられているが、どの感覚観測にも結び付けられていない。ハーナッド（Stevan
+Harnad）の記号接地問題（symbol grounding problem; SGP）<span
+class="citation" data-cites="Harnad1990">(Harnad
+1990)</span>の言葉で言えば、LLM
+が持つのは、身体を持つ人々が接地させた記号の関係構造を受け継いだものであって、LLM
+自身による接地ではない。LLM
+は物が落ちることや火が熱を出すことを「知っている」が、それは自分で経験したからではなく、経験した多数の人間の集合的な表現を再構成したからである<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。言語と思考の働きを区別して LLM
+を評価すべきだという議論<span class="citation"
+data-cites="Mahowald2024Dissociating">(Mahowald et al.
+2024)</span>も、この欠落と関わっている。</p>
+<p>第二の欠落は、閉ループ更新である。CPC では、記号システム
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は一度作られて終わるものではない。新しい観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+が得られるたびに、各エージェントは局所周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+を通じて記号を評価し、言語ゲームの受諾と棄却を通じて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が更新され続ける。第7章の受諾確率は、聞き手が自分の観測にもとづく尤度を使って提案された語を検証する仕組みであった。これに対して、事前学習された
+LLM は、ある時点までのコーパスという化石記録<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>から学ばれた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{LM}}(w)</annotation></semantics></math></span>
+を持つだけであり、自分の身体で新しい観測を得て、その尤度で自分の生成する文を検証することがない。</p>
+<p>この二つの欠落から、LLM がときに示す誤りの性質が説明できる。LLM
+が文を生成するとき、それは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{LM}}(w)</annotation></semantics></math></span>
+とその条件付き分布からのサンプリングである。生成された文が言語として流暢であることは、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の近似がよいことを意味する。しかし、その文がいま目の前の状況について正しいかどうかは、その状況の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+のもとでの尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x \mid w)</annotation></semantics></math></span>
+で判定されるべきことであり、LLM
+はこの尤度を持たない。流暢であることと、誰かの身体経験と整合することは、別の条件なのである。身体を持つエージェントなら避けられる誤りを
+LLM が犯すことがあるのは、このためだと考えられる<span class="citation"
+data-cites="Taniguchi2026SERBook">(Taniguchi 2026)</span>。LLM
+がテキストで記述された世界のシミュレータとして脆いという報告<span
+class="citation" data-cites="Wang2024WorldSim">(Wang et al.
+2024)</span>も、この見方と整合する。</p>
+<p>この分析は、二つの方向の展望を与える。一つは、LLM
+を身体と結び付け、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+を補う方向である。前項で触れた VLA
+モデルのように、言語を知覚と行為の時系列に接地させることがこれにあたる。もう一つは、LLM
+や視覚言語モデルを、言語ゲームに参加する一人のエージェントとして扱う方向である。第10章の
+Metropolis–Hastings キャプションゲーム<span class="citation"
+data-cites="Matsui2025MHCG">(Matsui et al.
+2025)</span>は、複数の視覚言語モデルが自分の観測にもとづく受諾判定によって記述を共有する試みであった。人間と
+AI
+が互いの経験を持ち寄って記号システムを更新し続けるという構想は、第19章の
+Symbiotic Alignment（共生的アライメント）で扱う。</p>
+<p>つまり、CPC の観点から見ると、LLM
+を一人の人間の心のモデルと見るのは誤解を招く。LLM
+は、それぞれが自分の予測符号化を行う多数の人間が、共有の媒体である言語に経験を符号化した結果を再構成するシステムであり、集合知のモデルである<span
+class="citation" data-cites="Taniguchi2026SERBook">(Taniguchi
+2026)</span>。そして集合知の産物を受け継いだだけでは、集合知の過程そのもの、すなわち身体で世界に触れ、言葉を検証し、更新し続けるループには参加していない。</p>
+<h2 id="sec:ch13-evolution">13.6　言語進化と CPC の接点</h2>
+<p>最後に、本章前半で見た言語進化の研究と、後半の集合的世界モデルの議論とをつなげておく。第<a href="#subsec:ch13-ilm">13.2.3</a>項で見たように、ILM
+は言語の変化を世代の縦方向のマルコフ連鎖として捉え、MHNG
+は同時代の横方向のマルコフ連鎖として捉えた。現実の言語は、この二つが重なった場で変化している。同じ世代の人々は言語ゲームで記号を揃え、その結果がコーパスとして次の世代に残され、次の世代はそれを学んだうえで自分の経験とともに言語ゲームに参加する。</p>
+<p>この見方に立つと、LLM の位置も見えてくる。LLM
+は、ある時点までのコーパスを学ぶという点で、ILM
+の子エージェントに似た位置にいる。違いは、子エージェントがやがて自分の経験をもとに発話して次の世代の言語を作るのに対し、LLM
+には自分の経験がないことである。もし LLM
+の生成した文がコーパスに大量に還流するなら、誰の尤度による検証も経ていない
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が次の学習データに混ざることになる。これが言語の変化にどのような影響を与えるかは、本書の枠組みで問える問いであるが、まだ検証されていない。</p>
+<p>一方で、生成的創発コミュニケーションの原論文が認めているように、現在の定式化は世代をまたぐ言語進化の動的な過程や、開かれた世界での多数のエージェントの相互作用を十分には捉えていない<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。VAE や VIB
+の文脈で世代交代をモデル化する議論はまだ少なく、生成的な記号創発を考えるうえで今後の課題とされている<span
+class="citation" data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。また、創発コミュニケーション研究の全体として、名詞の体系の創発が中心であり、語用論や統語論は手薄であったことも指摘されている<span
+class="citation" data-cites="Ueda2024JCSS">(上田 et al.
+2024)</span>。人間の言語は、指示の共有だけでなく、互いの意図を推定し共有する面を持つ。つまり、本章で扱った枠組みは、言語の意味論的な側面、それも語と対象の対応を中心とする側面に光を当てたものであり、言語の全体像のうちの一部を数理化したものである。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>本章で確立した到達点：ルイスのシグナリングゲーム、参照ゲーム、反復学習モデル、Talking
+Heads
+実験の系譜を整理し、意味の分節が所与とされること、学習が外部の当否フィードバックで駆動されることという二つの前提を取り出した。シグナリングゲームの従来の目的関数が相互情報量の下界であり、メッセージの事前分布を受け手側に置けば
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+の ELBO として読めること<span class="citation"
+data-cites="Ueda2024ICLR">(Ueda and Taniguchi 2024)</span>を導出し、その
+KL項が通信の成功・サプライザル・送り手のエントロピーに分解されることを示した。さらに、ELBO
+型のシグナリングゲームが、共有記号のレベルの CPC
+の変分自由エネルギーで観測者を一人とした場合に一致することを命題として示した。後半では、コーパス分布が理想的な条件のもとで第3章の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+に一致することを導き、LLM
+が集合的世界モデルの統計的な近似を学ぶという仮説<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>の数理的な骨格と、LLM が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+と閉ループ更新を欠くことを同じ式から読み取った。</p></li>
+<li><p>残る仮定と限界：集合的世界モデル仮説は理論的な枠組みであり、LLM
+の内部表現と人間の概念構造の関係についての直接の実証は限られている（<span
+class="sans-serif">既発表の限界</span>）<span class="citation"
+data-cites="Taniguchi2026GenEmCom">(Taniguchi et al.
+2026)</span>。コーパス分布が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+に一致するという導出は、社会の言語ゲームが標的に到達していることと、観測の分布が生成モデルの周辺分布に一致することという二つの理想条件に依存しており、現実のコーパスの偏りがどの程度の歪みを生むかは定量化されていない（<span
+class="sans-serif">未検証</span>）。語用論的な側面、世代をまたぐ言語進化の動態、開かれた世界での多数主体の相互作用は、現在の定式化では十分に扱われていない（<span
+class="sans-serif">未定式化</span>）<span class="citation"
+data-cites="Taniguchi2026GenEmCom Ueda2024JCSS">(Taniguchi et al. 2026;
+上田 et al. 2024)</span>。LLM
+の出力がコーパスに還流したときに記号システムがどう変化するかは、本章で問いとして挙げたにとどまる（<span
+class="sans-serif">未検証</span>）。</p></li>
+<li><p>次章への接続：本章では、言語が個体の身体経験と集団の記号とを結ぶ表現であり、その産物が
+LLM に受け継がれていることを見た。第14章では、身体の物理的な動き（System
+0）、個体の速い認知と遅い熟慮（System
+1/2）、そして集団の記号過程（System 3）という四つの層を貫く System
+0/1/2/3 の枠組みを扱い、本章の集合的世界モデルを System 3
+の層に位置づける。個体の頭蓋の内側で完結しない認知という見方が、そこで正面から論じられる。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Alemi2017VIB" class="csl-entry" role="listitem">
+Alemi, Alexander A., Ian Fischer, Joshua V. Dillon, and Kevin Murphy.
+2017. <span>“Deep Variational Information Bottleneck.”</span>
+<em>International Conference on Learning Representations (ICLR)</em>.
+</div>
+<div id="ref-Barber2003IM" class="csl-entry" role="listitem">
+Barber, David, and Felix Agakov. 2003. <span>“The <span>IM</span>
+Algorithm: A Variational Approach to Information Maximization.”</span>
+<em>Advances in Neural Information Processing Systems (NeurIPS)</em> 16.
+</div>
+<div id="ref-Bender2021Parrots" class="csl-entry" role="listitem">
+Bender, Emily M., Timnit Gebru, Angelina McMillan-Major, and Shmargaret
+Shmitchell. 2021. <span>“On the Dangers of Stochastic Parrots: Can
+Language Models Be Too Big?”</span> <em>Proceedings of the 2021 ACM
+Conference on Fairness, Accountability, and Transparency (FAccT)</em>,
+610–23.
+</div>
+<div id="ref-Brown2020GPT3" class="csl-entry" role="listitem">
+<span class="nocase">Brown, Tom B., Benjamin Mann, Nick Ryder, et
+al.</span> 2020. <span>“Language Models Are Few-Shot Learners.”</span>
+<em>Advances in Neural Information Processing Systems (NeurIPS)</em> 33:
+1877–901.
+</div>
+<div id="ref-Csibra2009Pedagogy" class="csl-entry" role="listitem">
+Csibra, Gergely, and György Gergely. 2009. <span>“Natural
+Pedagogy.”</span> <em>Trends in Cognitive Sciences</em> 13 (4): 148–53.
+</div>
+<div id="ref-Galantucci2005" class="csl-entry" role="listitem">
+Galantucci, Bruno. 2005. <span>“An Experimental Study of the Emergence
+of Human Communication Systems.”</span> <em>Cognitive Science</em> 29
+(5): 737–67.
+</div>
+<div id="ref-Griffiths2007ILM" class="csl-entry" role="listitem">
+Griffiths, Thomas L., and Michael L. Kalish. 2007. <span>“Language
+Evolution by Iterated Learning with <span>B</span>ayesian
+Agents.”</span> <em>Cognitive Science</em> 31 (3): 441–80.
+</div>
+<div id="ref-Gurnee2024SpaceTime" class="csl-entry" role="listitem">
+Gurnee, Wes, and Max Tegmark. 2024. <span>“Language Models Represent
+Space and Time.”</span> <em>International Conference on Learning
+Representations (ICLR)</em>.
+</div>
+<div id="ref-Ha2018WorldModels" class="csl-entry" role="listitem">
+Ha, David, and Jürgen Schmidhuber. 2018. <span>“World Models.”</span>
+<em>arXiv Preprint arXiv:1803.10122</em>.
+</div>
+<div id="ref-Hale2001Surprisal" class="csl-entry" role="listitem">
+Hale, John. 2001. <span>“A Probabilistic <span>E</span>arley Parser as a
+Psycholinguistic Model.”</span> <em>Proceedings of the Second Meeting of
+the North American Chapter of the Association for Computational
+Linguistics (NAACL)</em>.
+</div>
+<div id="ref-Harnad1990" class="csl-entry" role="listitem">
+Harnad, Stevan. 1990. <span>“The Symbol Grounding Problem.”</span>
+<em>Physica D: Nonlinear Phenomena</em> 42 (1–3): 335–46.
+</div>
+<div id="ref-Harris1954" class="csl-entry" role="listitem">
+Harris, Zellig S. 1954. <span>“Distributional Structure.”</span>
+<em>Word</em> 10 (2–3): 146–62.
+</div>
+<div id="ref-Havrylov2017" class="csl-entry" role="listitem">
+Havrylov, Serhii, and Ivan Titov. 2017. <span>“Emergence of Language
+with Multi-Agent Games: Learning to Communicate with Sequences of
+Symbols.”</span> <em>Advances in Neural Information Processing Systems
+(NeurIPS)</em> 30.
+</div>
+<div id="ref-Higgins2017BetaVAE" class="csl-entry" role="listitem">
+Higgins, Irina, Loic Matthey, Arka Pal, et al. 2017.
+<span>“Beta-<span>VAE</span>: Learning Basic Visual Concepts with a
+Constrained Variational Framework.”</span> <em>International Conference
+on Learning Representations (ICLR)</em>.
+</div>
+<div id="ref-Huh2024PRH" class="csl-entry" role="listitem">
+Huh, Minyoung, Brian Cheung, Tongzhou Wang, and Phillip Isola. 2024.
+<span>“The <span>Platonic</span> Representation Hypothesis.”</span>
+<em>Proceedings of the 41st International Conference on Machine Learning
+(ICML)</em>, Proceedings of machine learning research, vol. 235.
+</div>
+<div id="ref-Kingma2014VAE" class="csl-entry" role="listitem">
+Kingma, Diederik P., and Max Welling. 2014. <span>“Auto-Encoding
+Variational <span>Bayes</span>.”</span> <em>International Conference on
+Learning Representations (ICLR)</em>.
+</div>
+<div id="ref-Kirby2001ILM" class="csl-entry" role="listitem">
+Kirby, Simon. 2001. <span>“Spontaneous Evolution of Linguistic
+Structure: An Iterated Learning Model of the Emergence of Regularity and
+Irregularity.”</span> <em>IEEE Transactions on Evolutionary
+Computation</em> 5 (2): 102–10.
+</div>
+<div id="ref-Kirby2015Compression" class="csl-entry" role="listitem">
+Kirby, Simon, Monica Tamariz, Hannah Cornish, and Kenny Smith. 2015.
+<span>“Compression and Communication in the Cultural Evolution of
+Linguistic Structure.”</span> <em>Cognition</em> 141: 87–102.
+</div>
+<div id="ref-Lazaridou2020EmCom" class="csl-entry" role="listitem">
+Lazaridou, Angeliki, and Marco Baroni. 2020. <span>“Emergent Multi-Agent
+Communication in the Deep Learning Era.”</span> <em>arXiv Preprint
+arXiv:2006.02419</em>.
+</div>
+<div id="ref-Lazaridou2018" class="csl-entry" role="listitem">
+Lazaridou, Angeliki, Karl Moritz Hermann, Karl Tuyls, and Stephen Clark.
+2018. <span>“Emergence of Linguistic Communication from Referential
+Games with Symbolic and Pixel Input.”</span> <em>International
+Conference on Learning Representations (ICLR)</em>.
+</div>
+<div id="ref-Lazaridou2017" class="csl-entry" role="listitem">
+Lazaridou, Angeliki, Alexander Peysakhovich, and Marco Baroni. 2017.
+<span>“Multi-Agent Cooperation and the Emergence of (Natural)
+Language.”</span> <em>International Conference on Learning
+Representations (ICLR)</em>.
+</div>
+<div id="ref-Levy2008Surprisal" class="csl-entry" role="listitem">
+Levy, Roger. 2008. <span>“Expectation-Based Syntactic
+Comprehension.”</span> <em>Cognition</em> 106 (3): 1126–77.
+</div>
+<div id="ref-Lewis1969Convention" class="csl-entry" role="listitem">
+Lewis, David K. 1969. <em>Convention: A Philosophical Study</em>.
+Harvard University Press.
+</div>
+<div id="ref-Mahowald2024Dissociating" class="csl-entry"
+role="listitem">
+Mahowald, Kyle, Anna A. Ivanova, Idan A. Blank, Nancy Kanwisher, Joshua
+B. Tenenbaum, and Evelina Fedorenko. 2024. <span>“Dissociating Language
+and Thought in Large Language Models.”</span> <em>Trends in Cognitive
+Sciences</em> 28 (6): 517–40.
+</div>
+<div id="ref-Matsui2025MHCG" class="csl-entry" role="listitem">
+Matsui, Yuta, Ryosuke Yamaki, Ryo Ueda, Seitaro Shinagawa, and Tadahiro
+Taniguchi. 2025. <em><span>Metropolis-Hastings</span> Captioning Game:
+Knowledge Fusion of Vision Language Models via Decentralized
+<span>Bayesian</span> Inference</em>. arXiv:2504.09620. <a
+href="https://arxiv.org/abs/2504.09620">https://arxiv.org/abs/2504.09620</a>.
+</div>
+<div id="ref-Mikolov2013Word2vec" class="csl-entry" role="listitem">
+Mikolov, Tomas, Ilya Sutskever, Kai Chen, Greg S. Corrado, and Jeff
+Dean. 2013. <span>“Distributed Representations of Words and Phrases and
+Their Compositionality.”</span> <em>Advances in Neural Information
+Processing Systems (NeurIPS)</em> 26.
+</div>
+<div id="ref-Shannon1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>“A Mathematical Theory of
+Communication.”</span> <em>Bell System Technical Journal</em> 27 (3):
+379–423.
+</div>
+<div id="ref-Steels2003Grounded" class="csl-entry" role="listitem">
+Steels, Luc. 2003. <span>“Evolving Grounded Communication for
+Robots.”</span> <em>Trends in Cognitive Sciences</em> 7 (7): 308–12.
+</div>
+<div id="ref-Steels2015" class="csl-entry" role="listitem">
+Steels, Luc. 2015. <em>The Talking Heads Experiment: Origins of Words
+and Meanings</em>. Computational Models of Language Evolution 1.
+Language Science Press.
+</div>
+<div id="ref-Taniguchi2026SERBook" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro. 2026. <em>Symbol Emergence in Robotics: From
+Cognition to Language</em>. Springer.
+</div>
+<div id="ref-Taniguchi2023WM" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Shingo Murata, Masahiro Suzuki, et al. 2023.
+<span>“World Models and Predictive Coding for Cognitive and
+Developmental Robotics: Frontiers and Challenges.”</span> <em>Advanced
+Robotics</em> 37 (13): 780–806.
+</div>
+<div id="ref-Taniguchi2016SER" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Takayuki Nagai, Tomoaki Nakamura, Naoto Iwahashi,
+Tetsuya Ogata, and Hideki Asoh. 2016. <span>“Symbol Emergence in
+Robotics: A Survey.”</span> <em>Advanced Robotics</em> 30 (11–12):
+706–28.
+</div>
+<div id="ref-Taniguchi2026GenEmCom" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Ryo Ueda, Tomoaki Nakamura, Masahiro Suzuki, and
+Akira Taniguchi. 2026. <span>“Generative Emergent Communication: Large
+Language Model Is a Collective World Model.”</span> <em>Advanced
+Robotics</em> 40 (9): 499–524.
+</div>
+<div id="ref-Taniguchi2018TCDS" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Emre Ugur, Matej Hoffmann, et al. 2018.
+<span>“Symbol Emergence in Cognitive Developmental Systems: A
+Survey.”</span> <em>IEEE Transactions on Cognitive and Developmental
+Systems</em> 11 (4): 494–516.
+</div>
+<div id="ref-Tomasello2003Constructing" class="csl-entry"
+role="listitem">
+Tomasello, Michael. 2003. <em>Constructing a Language: A Usage-Based
+Theory of Language Acquisition</em>. Harvard University Press.
+</div>
+<div id="ref-Ueda2024ICLR" class="csl-entry" role="listitem">
+Ueda, Ryo, and Tadahiro Taniguchi. 2024. <span>“Lewis’s Signaling Game
+as Beta-<span>VAE</span> for Natural Word Lengths and Segments.”</span>
+<em>International Conference on Learning Representations (ICLR)</em>.
+</div>
+<div id="ref-Uexkull1992" class="csl-entry" role="listitem">
+Uexküll, Jakob von. 1992. <span>“A Stroll Through the Worlds of Animals
+and Men: A Picture Book of Invisible Worlds.”</span> <em>Semiotica</em>
+89 (4): 319–91.
+</div>
+<div id="ref-Wang2024WorldSim" class="csl-entry" role="listitem">
+Wang, Ruoyao, Graham Todd, Ziang Xiao, et al. 2024. <span>“Can Language
+Models Serve as Text-Based World Simulators?”</span> <em>Proceedings of
+the 62nd Annual Meeting of the Association for Computational Linguistics
+(ACL), Short Papers</em>.
+</div>
+<div id="ref-Wittgenstein1953" class="csl-entry" role="listitem">
+Wittgenstein, Ludwig. 1953. <em>Philosophical Investigations</em>.
+Blackwell.
+</div>
+<div id="ref-Ueda2024JCSS" class="csl-entry" role="listitem">
+上田亮, 谷口忠大, 鈴木麗璽, et al. 2024.
+<span>“言語とコミュニケーションの創発に関する構成論的研究の展開.”</span>
+<em>認知科学</em> 31 (1): 172–85.
+</div>
+</div>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>自然言語には、よく使う語ほど短いという傾向（Zipf
+の短縮の法則）や、次に来る記号の予測しにくさが語の境界で高まるという性質が知られている。創発言語がこうした性質を示すかどうかは創発コミュニケーション研究の論点の一つであり<span
+class="citation" data-cites="Ueda2024JCSS Taniguchi2026GenEmCom">(上田
+et al. 2024; Taniguchi et al. 2026)</span>、<span class="citation"
+data-cites="Ueda2024ICLR">Ueda and Taniguchi
+(2024)</span>はこれを事前分布の観点から扱った。<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>VAE の文脈では、式<a href="#eq:ch13-corpus-distribution">(13.21)</a>のように推論分布をデータ分布について平均したものを
+aggregated posterior と呼ぶことがある。<a href="#fnref2"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

@@ -1,0 +1,873 @@
+<div id="chap:creativity">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>言葉には、たいてい指し示す相手がいる。「みかん」と言えばテーブルの上の果物を指せるし、二人が同じものを見ていることも確かめられる。ところが音楽のフレーズは、何も指し示さない。それでも、クラシック出身の奏者とジャズ出身の奏者がセッションを重ねると、二人とも「これはしっくりくる」と感じ、しかもどちらか一方だけでは思いつかなかった新しい響きにたどり着くことがある。本章はこの現象を、これまでの章で育ててきた名付けゲームの言葉で読み直す。まず、言語と音楽の生成過程を並べ、どこが似ていてどこが違うのか、音楽の意味がどこに宿ると考えられるのかを整理する。次に、創造性を一人の天才ではなく、作る者と聴いて選ぶ者と文化の蓄積からなる系として捉える見方を紹介する。そのうえで、二つの生成AIが作曲者と聴取者の役割を交替しながら楽曲を提案し合い、自分の感覚と好みに照らして受け入れるかどうかを決めるゲームを、名付けゲームからの最小の書き換えとして組み立てる。このゲームでは、二人の好みを足して割った中間の曲ではなく、二人の好みがともに許す領域に重なる曲が繰り返し現れる。最後に、この仕組みを確かめた実験が何を示し、何を示していないのかを、閉じた相互作用で多様性が失われるという結果も含めて確認する。</p>
+</blockquote>
+<h2 id="sec:ch16-question">16.1　指示対象のない記号――音楽が投げかける問い</h2>
+<p>第7章の名付けゲームには、はじめから錨が下ろされていた。二人が同じ対象に注意を向けているという共同注意の仮定である。語はその対象に向けられており、聞き手は「この対象が提案された語で呼ばれるとしたら、自分の見たものはどれだけ無理なく説明できるか」を測った。では、指し示す対象がそもそもない記号のやりとりでは、何が錨になるのだろうか。</p>
+<blockquote>
+<p><strong>具体例：二人のピアニストのセッション</strong></p>
+<p>クラシックの訓練を長く受けてきたピアニストと、ジャズのクラブで弾いてきたピアニストが、一台ずつのピアノで交互に8小節ずつ弾いていくとする。最初の取り決めは「穏やかな、少し物憂げな曲」という短い言葉だけである。クラシックのピアニストは整った和声進行の8小節を弾く。ジャズのピアニストはそれを聴き、自分の耳には少し端正すぎると感じるが、悪くないので受け入れて、そこから自分の番を始める。自分の番では、シンコペーションとテンションを含む8小節を弾く。クラシックのピアニストはそれを聴いて、ある提案は「物憂げ」という取り決めからずれすぎていると感じて採らず、別の提案は採る。何十回も繰り返すうちに、二人の弾くフレーズは、整った進行の上にジャズのリズムが乗ったような、どちらの手癖とも違う場所を行き来するようになる。二人は相手の頭の中を一度も覗いていない。交わしたのは音だけである。</p>
+</blockquote>
+<p>この例で、音のフレーズは何かを指し示してはいない。テーブルの上のみかんにあたるものはどこにもない。それでも二人は「これはしっくりくる」「これは違う」という判断を下し、その判断の積み重ねの先に、二人のどちらにも属さない、しかし二人ともが受け入れる響きが現れる。つまり、本章の問いは次のようになる。指示対象のない記号で、なぜ「しっくりくる」と「新しい」が共有されうるのか。</p>
+<h3 id="subsec:ch16-anchor">16.1.1　名付けゲームの錨はどこにあったか</h3>
+<p>第7章の受諾確率（式<a href="07.html#eq:ch07-acceptance-likelihood">(7.13)</a>）をもう一度見ると、錨の正体がわかる。受け入れの判断を決めていたのは、聞き手の局所尤度の比だけであった。共同注意は、聞き手が「どの観測を使って」語を測るかを固定する役割を担っていたにすぎない。判断の物差しそのものは、最初から聞き手の内側にあった。</p>
+<p>この見方に立つと、指示対象がないことは致命的ではなくなる。必要なのは、二人がそれぞれ自分の内側に物差しを持ち、提案されたものをその物差しで測れることである。音楽で言えば、その物差しは各奏者の耳であり、そこに刻まれた感覚と好みである。つまり、共有される対象がなくても、共有される記号と、各自が私的に持つ評価の物差しさえあれば、第7章のゲームは形を保ったまま動きうる。</p>
+<h3 id="subsec:ch16-roadmap">16.1.2　本章の進め方</h3>
+<p>本章は三つの段で進む。第<a href="#sec:ch16-parallel">16.2</a>節では、筆者が言語と音楽の並行性を確率的生成モデルの観点から論じた解説論文<span
+class="citation" data-cites="Taniguchi2023MusicLanguage">(Taniguchi
+2023)</span>に沿って、両者の生成過程の似ている点と違う点、そして音楽の意味についての仮説を整理する。第<a href="#sec:ch16-systems">16.3</a>節では、創造性を系として捉える見方を紹介する。第<a href="#sec:ch16-mhmug">16.4</a>節と第<a href="#sec:ch16-intersection">16.5</a>節では、第7章の
+Metropolis–Hastings名付けゲーム（MHNG）を音楽に書き換えたゲーム<span
+class="citation" data-cites="Sakurai2026MHMuG">(Sakurai et al.
+2026)</span>を、どこを保ちどこを変えたかが見えるように導き、それが二人の好みの平均ではなく交差をサンプリングする仕組みを示す。第<a href="#sec:ch16-experiments">16.6</a>節で実験結果を、第<a href="#sec:ch16-limits">16.7</a>節で限界を述べる。</p>
+<h2 id="sec:ch16-parallel">16.2　言語と音楽の並行性</h2>
+<p>言語と音楽はよく似ている、とは昔から言われてきた。どちらも時間の上に並ぶ音の列であり、どちらにも規則らしきものがあり、どちらも人から人へ伝わって文化をつくる。ジャッケンドフ（Ray
+Jackendoff）とラーダール（Fred
+Lerdahl）は、言語学の生成文法の考え方を音楽に持ち込み、両者の文法的な並行性を論じた<span
+class="citation" data-cites="Jackendoff1982">(Jackendoff and Lerdahl
+1982)</span>。ここでは、筆者が記号創発システムの立場からこの並行性を整理した議論<span
+class="citation" data-cites="Taniguchi2023MusicLanguage">(Taniguchi
+2023)</span>を、本書の記法に寄せて紹介する。同論文は問題提起と仮説の提示を目的とした論考であり、実験や数値結果は含まない。以下で述べる対応づけも、同論文自身が「仮説的な見取り図」と位置づけているものである。</p>
+<h3 id="subsec:ch16-generation">16.2.1　生成の向きをそろえて並べる</h3>
+<p>まず言語の発話から考える。話し手の内側には、言いたいことの元になる内部状態がある。そこから語の並びが生まれ、語の並びから音声が生まれる。同論文はこれを、内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+から記号列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が生成され、記号列から音響特徴の時系列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span>
+が生成される二段の過程として書いている。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  w \sim p(w \mid z), \qquad y \sim p(y \mid w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch16-utterance">(16.1)</span></span></span> ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><msub><mi>w</mi><mrow><mn>1</mn><mo>:</mo><mi>S</mi></mrow></msub></mrow><annotation encoding="application/x-tex">w = w_{1:S}</annotation></semantics></math></span>
+は長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span>
+の記号の列、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>y</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub></mrow><annotation encoding="application/x-tex">y = y_{1:T}</annotation></semantics></math></span>
+は長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></span>
+の音響特徴の列である。式<a href="#eq:ch16-utterance">(16.1)</a>は、発話という行為を「内側の状態を記号の列に変え、記号の列を空気の振動に変える」という生成の連鎖として読むことを述べている。第3章の基本生成モデルでは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+へと矢印を引いたが、ここでは一人の話し手が実際に声を出す場面を追っているので、向きが逆になっている。第3章の式は集団が共有する記号が各人の表現を方向づける構造を、式<a href="#eq:ch16-utterance">(16.1)</a>は一人の産出の過程を、それぞれ描いている。</p>
+<p>同論文の観察は、音楽の生成も同じ形に書けるということである。作曲者や演奏者の内側の状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+から音符の列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が生まれ、音符の列から音響
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span>
+が生まれる。式の形は式<a href="#eq:ch16-utterance">(16.1)</a>とまったく同じであり、違うのは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+の中身である。言語では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+は主に知覚にもとづく内部表現であるのに対し、音楽では同論文は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+をたとえば感情の状態として置いている。また、言語の記号列に潜む規則を捉えるために発達した言語モデルの手法は、音の列に潜む規則を捉えるためにもそのまま使える。つまり、生成モデルの形の水準では、言語と音楽ははっきりした並行性を示す。</p>
+<h3 id="subsec:ch16-double-articulation">16.2.2　二重分節の有無</h3>
+<p>一方で、同論文は違いも明示している。音声言語は<strong>二重分節</strong>（double
+articulation）と呼ばれる二層の階層構造を持つ。音声はまず音素に分節され、音素の並びがさらに単語に分節される。意味を持たない単位（音素）の組み合わせで意味を持つ単位（単語）を作るという二段構えである。筆者らはこの構造を、教師なしで音声から音素と単語を同時に発見するノンパラメトリックベイズのモデルとして扱ってきた。</p>
+<p>音楽にはこの二重分節がない、というのが同論文の立場である。音楽にも潜在的な構造はあり、その意味では言語の文法と似ているが、二重分節の構造も句構造文法も持たず、その性質は大きく異なるとされる。言語と音楽の並行性は、階層の段数や文法の種類が一致するという強い意味のものではない。式<a href="#eq:ch16-utterance">(16.1)</a>の形が共通し、同じ種類の統計的な道具で扱えるという意味の並行性である。</p>
+<h3 id="subsec:ch16-meaning">16.2.3　音楽の意味はどこにあるか</h3>
+<p>ここで本章の問いに戻る。言語の記号は外界の出来事を表す機能を持つ。「みかん」という語は果物を指す。同論文は、音楽にはこのように外界の出来事を明示的に表す機能がないことを前提に置く。では音楽の意味とは何か。同論文は、聴き手が経験する心の状態の変化、あるいは情動的な印象として音楽の意味を捉える見方を採り、そのうえで次の仮説を述べる（表<a href="#tab:ch16-parallel">16.1</a>）。</p>
+<div id="tab:ch16-parallel">
+<table>
+<caption>表16.1　言語と音楽の生成過程の対応。<span class="citation"
+data-cites="Taniguchi2023MusicLanguage">Taniguchi (2023)</span>
+の議論を本書の記法で整理した。音楽の列は同論文が仮説として提示したものであり、計算モデルや実験による裏づけはまだない。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><strong>言語</strong></th>
+<th style="text-align: left;"><strong>音楽</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">生成の形</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w \sim p(w \mid z)</annotation></semantics></math></span>,
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y \sim p(y \mid w)</annotation></semantics></math></span></td>
+<td style="text-align: left;">同じ形</td>
+</tr>
+<tr>
+<td style="text-align: left;">内部状態
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span></td>
+<td style="text-align: left;">知覚にもとづく内部表現</td>
+<td style="text-align: left;">感情の状態（仮説）</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></span>
+が予測する信号</td>
+<td
+style="text-align: left;">外受容の感覚運動情報（視覚・触覚など）</td>
+<td style="text-align: left;">身体の内側からの信号（内受容感覚）</td>
+</tr>
+<tr>
+<td style="text-align: left;">階層構造</td>
+<td style="text-align: left;">二重分節（音素と単語）、句構造</td>
+<td style="text-align: left;">潜在的な構造はあるが二重分節はない</td>
+</tr>
+<tr>
+<td style="text-align: left;">外界の指示</td>
+<td style="text-align: left;">外界の出来事を明示的に表す</td>
+<td style="text-align: left;">明示的には表さない</td>
+</tr>
+<tr>
+<td style="text-align: left;">感覚への直接の作用</td>
+<td
+style="text-align: left;">記号そのものは外受容の感覚に直接は作用しない</td>
+<td style="text-align: left;">内側の感覚に比較的直接に作用しやすい</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>仮説の骨子はこうである。言語の内部表現が外界からの感覚運動情報を予測するように組織されるのに対し、音楽の内部表現は、身体の内側から来る信号、すなわち内受容感覚（interoception）を予測するように組織された情動的な表現である。この仮説は、感情を内臓感覚の予測符号化として説明するセス（Anil
+K. Seth）の理論<span class="citation" data-cites="Seth2013">(Seth
+2013)</span>などに依拠している。リンゴという語を聞いても、それだけで目の前にリンゴが見えるわけではない。一方、心拍に同期した音の列は、それだけで内側の感覚に作用しうる。同論文は、音楽が内側の感覚に比較的直接に作用しやすいという非対称を、言語との違いとして挙げている。</p>
+<p>この仮説を本章の問いに重ねると、一つの見通しが得られる。音楽で「しっくりくる」という判断の物差しは、外界の対象ではなく、各自の身体の内側の予測に根を持つ。各自の物差しは私的だが、似た身体と似た文化の中で育った人々の物差しは、互いに重なる部分を持つ。その重なりが、指示対象のない記号に共有される意味の足場になる。つまり、音楽では共同注意の対象の代わりに、身体の内側に向けた予測が錨の役割を担うと考えられる。ただし、これは同論文の時点で仮説であり、同論文自身も対応関係の証拠をそれ以上示していないと明記している。内受容感覚と感情語彙の共有は第15章で扱った。</p>
+<h3 id="subsec:ch16-collective">16.2.4　集団の側へ</h3>
+<p>同論文はさらに、二人のエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A, B</annotation></semantics></math></span>
+のあいだの記号創発を、それぞれの内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mi>A</mi></msup><mo>,</mo><msup><mi>z</mi><mi>B</mi></msup></mrow><annotation encoding="application/x-tex">z^A, z^B</annotation></semantics></math></span>
+を条件とする共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msup><mi>z</mi><mi>A</mi></msup><mo>,</mo><msup><mi>z</mi><mi>B</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid z^A, z^B)</annotation></semantics></math></span>
+からのサンプリングとして書き、それが一種の分散的な言語ゲームでサンプリングできると述べている。第7章の
+MHNG
+がまさにそのゲームである。音楽の記号創発も同じ構図で考えられるなら、作曲と鑑賞のやりとりを
+MHNG
+として組み立てれば、二人の内側を一つにまとめた分布から楽曲をサンプリングできるはずである。この考えを生成AIで試した研究を、第<a href="#sec:ch16-mhmug">16.4</a>節で扱う。その前に、創造性という語をどう扱うかを決めておく。</p>
+<h2 id="sec:ch16-systems">16.3　創造性を系として見る</h2>
+<p>創造性はどこにあるのか。素朴には、作曲家の頭の中にあると考えたくなる。しかし、ある曲が「新しい」「優れている」と認められるのは、作曲家が書いた瞬間ではない。演奏され、聴かれ、評価され、記録されて、後の作り手が参照する蓄積に加わったときである。</p>
+<p>チクセントミハイ（Mihaly
+Csikszentmihalyi）は、この事情を<strong>創造性のシステムモデル</strong>（systems
+model of creativity）として定式化した<span class="citation"
+data-cites="Csikszentmihalyi1996">(Csikszentmihalyi
+1996)</span>。創造性は個人の内側にあるのではなく、個人、新しいものを評価し選び取る人々の集まり、選ばれたものが蓄積される文化の三者の相互作用からなる系にある、という見方である。音楽に引きつけて言えば、ミエル（Dorothy
+Miell）らの音楽的コミュニケーションの議論<span class="citation"
+data-cites="Miell2005">(Miell et al.
+2005)</span>が示すように、音楽は作曲者と聴き手と社会文化的な文脈とのあいだのやりとりから現れる。</p>
+<p>この見方は、本書の枠組みとよく噛み合う。創造の過程を「作る」と「聴いて選ぶ」の二つの役割に分けると、それは第7章の提案と受諾判定にそのまま対応する。作る者は自分の内側から候補を差し出し、聴く者は自分の内側の物差しで候補を測る。選ばれたものは共有され、次の作り手の出発点になる。つまり、創造性のシステムモデルは、生成と評価を別の主体が担う分散的な過程として創造性を描いており、その構造は
+MHNG の構造と同じ形をしている。</p>
+<p>創造性を系として見ることには、もう一つの帰結がある。系が閉じていると、何が起きるか。ウッツィ（Brian
+Uzzi）とスピロ（Jarrett
+Spiro）は、ブロードウェイのミュージカル制作者の共同ネットワークを分析し、ネットワークの構造が作品の創造的・商業的な成功と関係することを示した<span
+class="citation" data-cites="Uzzi2005">(Uzzi and Spiro
+2005)</span>。同じ顔ぶれだけで閉じた共同作業が続くと、新しい要素が入りにくくなる。第<a href="#sec:ch16-experiments">16.6</a>節で見る実験結果は、この論点と関係している。</p>
+<h2 id="sec:ch16-mhmug">16.4　MH-MuG――名付けゲームからの差分</h2>
+<p>筆者らは、二つの生成AIのあいだで楽曲を提案し合うゲームを構成し、Metropolis–Hastings
+Music Generation Game（MH-MuG）と名付けた<span class="citation"
+data-cites="Sakurai2026MHMuG">(Sakurai et al.
+2026)</span>。本節では、このゲームを第7章の MHNG
+からの差分として導く。目標は、どの変数の中身が入れ替わり、どの手続が保たれているかを一つずつ確認することである。</p>
+<h3 id="subsec:ch16-notation">16.4.1　記法の対応</h3>
+<p>MH-MuG
+の二人のエージェントは、どちらも<strong>潜在拡散モデル</strong>（latent
+diffusion model; LDM）<span class="citation"
+data-cites="Rombach2022LDM">(Rombach et al.
+2022)</span>を作曲の道具として持つ。LDM
+は、第4章の変分オートエンコーダ（VAE）<span class="citation"
+data-cites="Kingma2014VAE">(Kingma and Welling
+2014)</span>が与える潜在空間の上で、雑音を少しずつ取り除く過程を学習した生成モデルであり、テキストなどの条件を与えてデータを生成できる。原論文では、一方のエージェントをクラシックの楽曲だけで、もう一方をジャズの楽曲だけで事前学習した。二人は同じ道具を持つが、何を自然な音楽と感じるかという嗜好がはじめから違う。</p>
+<p>楽曲はピアノロール（音高と時間の二次元の格子に音符を並べた表現）として扱われる。各楽曲には、その曲調を短く述べたテキストの概要が付いている。原論文ではこの概要を、音楽理解のための大規模言語モデル
+MU-LLaMA<span class="citation" data-cites="Liu2024MULLaMA">(Liu et al.
+2024)</span>で自動生成している。表<a href="#tab:ch16-notation">16.2</a>に、第3章、第7章、MH-MuG
+の変数の対応を示す。</p>
+<div id="tab:ch16-notation">
+<table>
+<caption>表16.2　第3章・第7章・MH-MuG の変数の対応。MH-MuG の列は<span
+class="citation" data-cites="Sakurai2026MHMuG">Sakurai et al.
+(2026)</span> の記法（エージェントを上付きの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A, B</annotation></semantics></math></span>、観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>
+で表す）を本書の記法に読み替えたもの。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\phi_k</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\psi_k</annotation></semantics></math></span>
+は原論文ではそれぞれ LDM と ProbVLM のパラメータである。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>役割</strong></th>
+<th style="text-align: left;"><strong>第3章</strong></th>
+<th style="text-align: left;"><strong>第7章（MHNG）</strong></th>
+<th style="text-align: left;"><strong>MH-MuG</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">共有表現</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span></td>
+<td style="text-align: left;">対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+の語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>d</mi></msub><annotation encoding="application/x-tex">w_d</annotation></semantics></math></span></td>
+<td style="text-align: left;">楽曲
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>（8小節・16秒のピアノロール）</td>
+</tr>
+<tr>
+<td style="text-align: left;">観測</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span></td>
+<td style="text-align: left;">対象の画像
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span></td>
+<td style="text-align: left;">テキストの概要
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>（原論文の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>o</mi><mi>k</mi></msup><annotation encoding="application/x-tex">o^k</annotation></semantics></math></span>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">内部表現</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">z_{k,d}</annotation></semantics></math></span></td>
+<td style="text-align: left;">楽曲とテキストの潜在表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">個体の知識・嗜好</td>
+<td style="text-align: left;">――</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>k</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\phi_k, \theta_k</annotation></semantics></math></span></td>
+<td style="text-align: left;">作曲用 LDM の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\phi_k</annotation></semantics></math></span>、鑑賞用
+ProbVLM の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\psi_k</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">提案</td>
+<td style="text-align: left;">――</td>
+<td style="text-align: left;">話し手の局所事後分布</td>
+<td style="text-align: left;">作曲者の LDM による条件付き生成</td>
+</tr>
+<tr>
+<td style="text-align: left;">受諾判定</td>
+<td style="text-align: left;">――</td>
+<td style="text-align: left;">聞き手の局所尤度比</td>
+<td style="text-align: left;">聴取者の ProbVLM による尤度比</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch16-notation">16.2</a>を見ると、第7章との違いが三つ浮かび上がる。第一に、共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+は有限個の語彙から選ぶ離散の語ではなく、高次元の楽曲そのものである。第3章で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の器に「音楽のフレーズ系列」が入ると予告したのは、この意味である。一つの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+がすでに8小節分の音符の並びであり、ゲームが進むと、その
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の列、すなわちフレーズの系列が生み出される。第二に、二人の違いがどこにあるかが変わっている。第7章の実験では、二人は同じ対象を異なる角度から見ており、違いは観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">x_{k,d}</annotation></semantics></math></span>
+の側にあった。MH-MuG
+の実験では、二人は同じテキストの概要を受け取る。違いは観測ではなく、事前学習で身につけたパラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>k</mi></msub><mo>,</mo><msub><mi>ψ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\phi_k, \psi_k</annotation></semantics></math></span>、すなわち嗜好の側にある。第三に、作曲と鑑賞に別々のモデルが使われている。これは次項で見るとおり、厳密さに関わる差分である。</p>
+<h3 id="subsec:ch16-target">16.4.2　生成モデルと標的分布</h3>
+<p>原論文は、楽曲
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を頂点に置き、各エージェントの内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mi>A</mi></msup><mo>,</mo><msup><mi>z</mi><mi>B</mi></msup></mrow><annotation encoding="application/x-tex">z^A, z^B</annotation></semantics></math></span>
+とテキストの概要
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>o</mi><mi>A</mi></msup><mo>,</mo><msup><mi>o</mi><mi>B</mi></msup></mrow><annotation encoding="application/x-tex">o^A, o^B</annotation></semantics></math></span>
+を配したグラフィカルモデルを想定し、ゲーム全体が事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msup><mi>o</mi><mi>A</mi></msup><mo>,</mo><msup><mi>o</mi><mi>B</mi></msup><mo>;</mo><msup><mi>ϕ</mi><mi>A</mi></msup><mo>,</mo><msup><mi>ϕ</mi><mi>B</mi></msup><mo>,</mo><msup><mi>ψ</mi><mi>A</mi></msup><mo>,</mo><msup><mi>ψ</mi><mi>B</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid o^A, o^B; \phi^A, \phi^B, \psi^A, \psi^B)</annotation></semantics></math></span>
+からのサンプリングとして働くと述べている<span class="citation"
+data-cites="Sakurai2026MHMuG">(Sakurai et al.
+2026)</span>。これを第7章の式に重ねるために、本書では各エージェントの嗜好をまとめて一つの関数で表す。</p>
+<blockquote>
+<p><strong>定義：嗜好を含む局所尤度と MH-MuG の標的分布</strong></p>
+<p>エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">k \in \{1, 2\}</annotation></semantics></math></span>
+が、楽曲
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が自分の受け取った概要
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+にどれだけ合うかを、自分のパラメータで評価した値を <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>ψ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \ell_k(w) \coloneqq p(x_k \mid w, \psi_k)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch16-local-likelihood">(16.2)</span></span></span> と書き、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の局所尤度と呼ぶ。二人が共有する楽曲の事前分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+とするとき、MH-MuG の標的分布を <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>Z</mi></mfrac><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>Z</mi><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \pi(w) \coloneqq P(w \mid x_1, x_2)
+  = \frac{1}{Z}\,p(w)\,\ell_1(w)\,\ell_2(w),
+  \qquad
+  Z = \int p(w)\,\ell_1(w)\,\ell_2(w)\,\mathrm{d}w
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch16-target">(16.3)</span></span></span> で定める。</p>
+</blockquote>
+<p>式<a href="#eq:ch16-target">(16.3)</a>は、第3章の集合事後分布（式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>）に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K = 2</annotation></semantics></math></span>
+を入れ、各人の尤度にその人の嗜好のパラメータを書き込んだものである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_k(w)</annotation></semantics></math></span>
+は「この楽曲は、与えられた概要に照らして、自分の耳にどれだけしっくりくるか」を表している。同じ概要を受け取っても、クラシックで耳を育てたエージェントとジャズで耳を育てたエージェントでは、同じ楽曲に対する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_k(w)</annotation></semantics></math></span>
+の値が違う。標的分布は二人の物差しの積である。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math></span>
+は第7章の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>d</mi></msub><annotation encoding="application/x-tex">Z_d</annotation></semantics></math></span>
+と同じく、二人の物差しを一箇所に集めなければ計算できない量であり、しかも
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が高次元の楽曲であるため、和ではなく積分になっている。</p>
+<p>ここで一つ断っておく。嗜好をすべて局所尤度の側に寄せ、事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を二人に共通とする書き方は、第7章の受諾確率の形をそのまま使うための本書の整理である。実際には、各エージェントの
+LDM
+は自分のジャンルの楽曲から「どんな曲がありそうか」も学んでおり、嗜好は事前分布の側にも入っている。第7章第<a href="07.html#subsec:ch07-prior">7.7.3</a>項で見たように、話し手が提案に使う事前分布が標的の事前分布と食い違うと、受諾確率には事前比が残る。</p>
+<h3 id="subsec:ch16-proposal-judgment">16.4.3　作曲は提案、鑑賞は判定</h3>
+<p>ゲームの一巡は、第7章の一巡と同じ骨格を持つ（図<a href="#fig:ch16-mhmug-loop">16.1</a>）。</p>
+<ol>
+<li><p>一方が作曲者（composer）、もう一方が聴取者（listener）になる。</p></li>
+<li><p>作曲者は、受け取った概要を条件として自分の LDM
+で楽曲を一つ生成し、聴取者に提案する。</p></li>
+<li><p>聴取者は、提案された楽曲と自分がいま保持している楽曲とを、自分のモデルで評価し、受諾確率に従って受け入れるかどうかを決める。</p></li>
+<li><p>受け入れれば、聴取者の保持する楽曲が提案されたものに置き換わる。</p></li>
+<li><p>役割を交替し、以上を繰り返す。</p></li>
+</ol>
+<figure id="fig:ch16-mhmug-loop" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch16-mhmug-loop.png" alt="" style="width:98.0%" />
+<figcaption>図16.1　MH-MuG の一巡。作曲者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span>
+は自分の LDM（パラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\phi_S</annotation></semantics></math></span>）で概要
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>S</mi></msub><annotation encoding="application/x-tex">x_S</annotation></semantics></math></span>
+を条件として楽曲
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>w</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">w^\star</annotation></semantics></math></span>
+を生成して提案し（1）、聴取者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+は自分の ProbVLM（パラメータ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mi>L</mi></msub><annotation encoding="application/x-tex">\psi_L</annotation></semantics></math></span>）で計算した局所尤度の比によって受諾を判定する（2,
+3）。中央の点線を越えるのは楽曲だけである。役割を交替して繰り返し、微調整ありの条件ではラウンドの終わりに受諾した楽曲で自分のモデルを更新する（4）。<span
+class="citation" data-cites="Sakurai2026MHMuG">Sakurai et al.
+(2026)</span> の概要図と Algorithm 1 の構成をもとに、第7章の図<a href="07.html#fig:ch07-mhng-loop">7.1</a>と同じ記法で再作図した。</figcaption>
+</figure>
+<p>第7章の言葉で書けば、手順2は話し手の局所事後分布からの提案である。作曲者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span>
+の LDM が概要
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>S</mi></msub><annotation encoding="application/x-tex">x_S</annotation></semantics></math></span>
+を条件として楽曲を生成するとき、その出力の分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>S</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_S(w \mid x_S)</annotation></semantics></math></span>
+を、作曲者の局所事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>S</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_S) \propto p(w)\,p(x_S \mid w)</annotation></semantics></math></span>
+とみなす。この見立てのもとでは、第7章の導出ノート（式<a href="07.html#eq:ch07-deriv-step1">(7.8)</a>〜<a href="07.html#eq:ch07-deriv-step5">(7.12)</a>）がそのままたどれる。標的分布の比に提案分布の比を掛けると、全体の正規化定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math></span>
+と作曲者側の因子が約分され、聴取者の局所尤度の比だけが残る。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>→</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mfrac><mrow><msub><mi>ℓ</mi><mi>L</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>ℓ</mi><mi>L</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \alpha(w \to w^\star) = \min\!\left(1,\; \frac{\ell_L(w^\star)}{\ell_L(w)}\right)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch16-acceptance">(16.4)</span></span></span> 式<a href="#eq:ch16-acceptance">(16.4)</a>は、聴取者が、作曲者の嗜好も確信の度合いも知らずに、「提案された曲は、いま自分が持っている曲と比べて、概要に照らして自分の耳にどれだけしっくりくるか」を比べるだけで判断できることを述べている。しっくりくる度合いが上がるなら必ず受け入れ、下がるなら下がった割合に応じて受け入れる。つまり、作曲と鑑賞の分業は、第7章の提案と受諾判定の分業を、語から楽曲へとそのまま移したものである。</p>
+<p>原論文はこの比を、ProbVLM<span class="citation"
+data-cites="Upadhyay2023ProbVLM">(Upadhyay et al.
+2023)</span>を使って計算している。ProbVLM は、CLIP<span class="citation"
+data-cites="Radford2021CLIP">(Radford et al.
+2021)</span>のような事前学習済みの画像とテキストの埋め込みモデルに後付けする小さなネットワークで、決定的な埋め込みベクトルの代わりに、埋め込みの周りの確率分布（一般化正規分布）のパラメータを出力する。MH-MuG
+では、楽曲のピアノロールを画像として CLIP に通し、その埋め込みから
+ProbVLM
+が出力する分布のもとで、概要のテキストの埋め込みがどれだけありそうかを計算する。これが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>L</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_L(w)</annotation></semantics></math></span>
+の実装である。同じ構成は、画像の説明文を二つの視覚言語モデルのあいだで提案し合う
+Metropolis–Hastings Captioning Game<span class="citation"
+data-cites="Matsui2025MHCG">(Matsui et al.
+2025)</span>でも使われており、MH-MuG はそれにならっている。</p>
+<p>ただし、ここで第三の差分が効いてくる。第7章の導出で話し手の因子が約分できたのは、提案分布と標的分布が同じ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>S</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)\,p(x_S \mid w)</annotation></semantics></math></span>
+から作られていたからである。MH-MuG では、提案は LDM が、評価は ProbVLM
+が担う。作曲者自身の LDM
+が生成する分布と、その作曲者が聴取者になったときに ProbVLM
+で計算する局所尤度とは、別々に学習された二つのモデルであり、両者が同じ一つの生成モデルの二つの顔になっている保証はない。したがって、式<a href="#eq:ch16-acceptance">(16.4)</a>による受諾判定は、第7章の命題の意味で厳密に式<a href="#eq:ch16-target">(16.3)</a>を定常分布に持つとは言えない。原論文も、このゲームを近似ベイズ推論と位置づけている<span
+class="citation" data-cites="Sakurai2026MHMuG">(Sakurai et al.
+2026)</span>。</p>
+<h3 id="subsec:ch16-variants">16.4.4　二つの変種――知識を固定するか、互いに適応するか</h3>
+<p>原論文は、二つの変種を比べている。一つは、各エージェントのモデルを固定したまま楽曲のやりとりだけを繰り返す
+MH-MuG（w/o
+f.t.）である。これは第7章の命題の設定、すなわちパラメータを固定して語だけを動かす設定に対応し、純粋な協調サンプリングとして働く。もう一つは、各ラウンドの終わりに、そのラウンドで自分が受け入れた楽曲を学習データとして、自分の
+LDM と ProbVLM を微調整する MH-MuG（w/
+f.t.）である。微調整には、元の重みを凍結し、低ランクの行列二つの積で表した差分だけを学習する
+LoRA（Low-Rank Adaptation）<span class="citation"
+data-cites="Hu2022LoRA">(Hu et al.
+2022)</span>が使われた。後者は、相手の音楽を取り込んで自分の好みを相手に寄せていく相互適応のモデルにあたる。</p>
+<p>二つの変種を分けたことには意味がある。前者は「同じ知識のまま、やりとりだけで何が起きるか」を、後者は「やりとりで知識そのものが変わると何が起きるか」を切り分ける。第7章で言えば、前者は語の更新だけ、後者は語の更新と聞き手の内部更新の両方に対応する。ただし
+MHNG
+では聞き手の内部更新も同時事後分布を標的とするサンプリングの一歩として設計されていたのに対し、MH-MuG（w/
+f.t.）の微調整は受け入れた楽曲への勾配学習であり、同じ保証は与えられていない。</p>
+<h2 id="sec:ch16-intersection">16.5　平均ではなく交差――楽曲の系列は何をサンプリングしているか</h2>
+<p>では、このゲームを長く回すと、どんな楽曲の系列が生まれるのか。冒頭の問いの「新しい」は、この節で答える。</p>
+<h3 id="subsec:ch16-toy">16.5.1　四つのフレーズで手を動かす</h3>
+<p>仮想例として、楽曲の候補を四つに絞る。以下の数値は説明のために設定したものであり、原論文の実験値ではない。</p>
+<blockquote>
+<p><strong>具体例：クラシック耳とジャズ耳の四択</strong></p>
+<p>候補のフレーズを、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>（端正な和声進行のクラシック風）、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></span>（シンコペーションとテンションの強いジャズ風）、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>（整った進行の上にジャズのリズムが乗った融合型）、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span>（どちらの語法にもならない崩れたフレーズ）の四つとする。事前分布は一様とし、二人の局所尤度を規格化したもの（一様事前分布のもとでは各自の局所事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+と一致する）を次のように置く。</p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span></th>
+<th
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></span></th>
+<th
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span></th>
+<th
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>（クラシック耳）<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>1</mn></msub><annotation encoding="application/x-tex">q_1</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.60</mn><annotation encoding="application/x-tex">0.60</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.30</mn><annotation encoding="application/x-tex">0.30</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>（ジャズ耳）<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>2</mn></msub><annotation encoding="application/x-tex">q_2</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.60</mn><annotation encoding="application/x-tex">0.60</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.30</mn><annotation encoding="application/x-tex">0.30</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">積
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>1</mn></msub><msub><mi>q</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">q_1 q_2</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0300</mn><annotation encoding="application/x-tex">0.0300</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0300</mn><annotation encoding="application/x-tex">0.0300</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0900</mn><annotation encoding="application/x-tex">0.0900</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0025</mn><annotation encoding="application/x-tex">0.0025</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">標的
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>∝</mo><msub><mi>q</mi><mn>1</mn></msub><msub><mi>q</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\pi \propto q_1 q_2</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.197</mn><annotation encoding="application/x-tex">0.197</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.197</mn><annotation encoding="application/x-tex">0.197</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.590</mn><annotation encoding="application/x-tex">0.590</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.016</mn><annotation encoding="application/x-tex">0.016</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">平均
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mn>1</mn></msub><mo>+</mo><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tfrac{1}{2}(q_1 + q_2)</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.325</mn><annotation encoding="application/x-tex">0.325</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.325</mn><annotation encoding="application/x-tex">0.325</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.300</mn><annotation encoding="application/x-tex">0.300</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.050</mn><annotation encoding="application/x-tex">0.050</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>積の合計は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1525</mn><annotation encoding="application/x-tex">0.1525</annotation></semantics></math></span>
+であり、これで割ったものが標的
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+である。どちらのエージェントも、単独では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+を第1位に推していない。クラシック耳にとっての第1位は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>、ジャズ耳にとっては
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></span>
+である。ところが積をとると
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.590</mn><annotation encoding="application/x-tex">0.590</annotation></semantics></math></span>
+で第1位になる。平均をとると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.325</mn><annotation encoding="application/x-tex">0.325</annotation></semantics></math></span>
+で並び、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+は第3位に落ちる。</p>
+<p>二人がいま
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>
+を保持しているとき、ジャズ耳の作曲者は確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.60</mn><annotation encoding="application/x-tex">0.60</annotation></semantics></math></span>
+で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></span>
+を提案するが、クラシック耳の聴取者にとっての尤度比は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mi>/</mi><mn>0.60</mn><mo>≈</mo><mn>0.083</mn></mrow><annotation encoding="application/x-tex">0.05/0.60 \approx 0.083</annotation></semantics></math></span>
+であり、ほとんど退けられる。確率
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.30</mn><annotation encoding="application/x-tex">0.30</annotation></semantics></math></span>
+で提案される
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+は、尤度比
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mi>/</mi><mn>0.60</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">0.30/0.60 = 0.5</annotation></semantics></math></span>
+なので半分の確率で受け入れられる。いったん
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+に移ると、そこから
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>
+や
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></span>
+への提案は、相手側の聴取者にとって尤度比
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mi>/</mi><mn>0.30</mn><mo>≈</mo><mn>0.17</mn></mrow><annotation encoding="application/x-tex">0.05/0.30 \approx 0.17</annotation></semantics></math></span>
+でしか受け入れられない。こうして系列は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+の上に長く留まる。</p>
+</blockquote>
+<p>例の数値の形は第7章の手計算例と同じだが、読み方が違う。第7章では、二人の観測が別々の手がかりを与え、その積が対象の正体（みかん）を浮かび上がらせた。ここでは対象の正体という正解はない。積が浮かび上がらせたのは、クラシック耳もジャズ耳もある程度は許すフレーズの領域、つまり二人の好みの交差である。</p>
+<h3 id="subsec:ch16-proposition">16.5.2　交差と混合</h3>
+<p>この対比を命題としてまとめる。第7章で証明した二つの結果、すなわち
+MH通信が集合事後分布を定常分布に持つこと（第7章の詳細釣り合いの命題）と、常に受け入れると算術平均になること（式<a href="07.html#eq:ch07-all-accept">(7.22)</a>）を、楽曲の場面に読み替えるだけである。</p>
+<blockquote>
+<p><strong>命題：受諾規則が決める楽曲系列の分布</strong></p>
+<p>作曲者と聴取者が交互に役割を交替し、作曲者が共通の生成モデルにおける自分の局所事後分布から提案する場合を考える。各手番の終了時点で、棄却によって同じ楽曲が残った回も含めて記録する。局所尤度比による受諾では以下の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+が定常分布となり、収束条件は第7章の命題に従う。常に受諾する場合は、二人の手番を同数含めて平均する。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">局所尤度比で受諾（式(16.4)）</mtext><mo>:</mo></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">常に受諾</mtext><mo>:</mo></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    &amp;\text{局所尤度比で受諾（式(16.4)）}: &amp;&amp;
+      \pi(w) \propto p(w)\,\ell_1(w)\,\ell_2(w), \\
+    &amp;\text{常に受諾}: &amp;&amp;
+      \tfrac{1}{2}\bigl(q_1(w) + q_2(w)\bigr)
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch16-product-vs-mixture">(16.5)</span></span></span>
+すなわち、受諾を聴取者の物差しで割り引くと二人の好みの積（交差）が、割り引かずに受け入れると二人の好みの混合（平均）が、系列の分布になる。</p>
+</blockquote>
+<p>前者は、提案分布と局所尤度が同じ生成モデルから作られているという第7章の仮定のもとでの結果であり、前節で述べたとおり
+MH-MuG の実装はこの仮定を近似的にしか満たさない。後者の導出は第7章第<a href="07.html#subsec:ch07-all-accept-mean">7.8.3</a>項と同じで、常に受け入れると、作曲者
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></span>
+の手番の直後の楽曲は直前の楽曲と無関係に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>S</mi></msub><annotation encoding="application/x-tex">q_S</annotation></semantics></math></span>
+に従うので、二人の手番を合わせて数えると平均になる。</p>
+<p>混合と交差の違いを、楽曲の系列として思い浮かべてみたい。混合の系列は、クラシック風の曲とジャズ風の曲が交互に並ぶプレイリストのようなものになる。一曲一曲はどちらかのジャンルそのものであり、両者が一つの曲の中で混ざることはない。交差の系列は、一曲の中にクラシックの整った構造とジャズのリズムがともに含まれるような曲の上に長く留まる。この例では、両者が高く評価する曲に積の重みが集まる。融合した特徴をもつ曲が候補に含まれるかどうかは、提案分布にも依存する。</p>
+<h3 id="subsec:ch16-fit-novel">16.5.3　「しっくりくる」と「新しい」の数理的な読み</h3>
+<p>冒頭の問いに、本章の枠組みの範囲で答えておく。「しっくりくる」は、聴取者の局所尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>L</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_L(w)</annotation></semantics></math></span>
+が高いことである。指示対象がなくても、各自の物差しは自分の内側にあるので、判断はできる。そして二人ともが繰り返し受け入れる楽曲、すなわち標的分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+の高い領域にある楽曲は、二人の物差しのどちらで測っても極端に低くはならない。これが「しっくりくる」が共有されるということの、このモデルでの意味である。</p>
+<p>「新しい」は、もう少し慎重に扱う必要がある。四択の例では、二人のどちらも単独では第1位に推さなかった
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span>
+が、積のもとで第1位になった。各自にとって、自分ひとりでは最も出しそうにない種類の曲が、二人のやりとりの中ではいちばん多く現れる。この意味で、交差は各個人から見た新しさを生む。一方で、積は掛け算であるから、どちらか一方がほぼ零を与える楽曲は、もう一方がどれほど推しても現れない。交差が生み出せるのは、二人の好みの台が重なる範囲の中だけである。両者の重なりの外にまったく新しいものを持ち込むことは、この仕組みの射程の外にある。つまり、MH-MuG
+が描く創造性は、異なる知識の組み合わせとしての新しさであり、誰の物差しも想定していなかった領域を切り開く新しさではない。この区別は、第<a href="#sec:ch16-limits">16.7</a>節の限界の議論につながる。</p>
+<h2 id="sec:ch16-experiments">16.6　実験が示したこと</h2>
+<p>ここからは、<span class="citation"
+data-cites="Sakurai2026MHMuG">Sakurai et al. (2026)</span>
+の実験の設定と結果を、論文に書かれた範囲で紹介する。</p>
+<h3 id="subsec:ch16-setup">16.6.1　設定</h3>
+<p>学習データは、楽譜共有サイト Musescore
+から集めたクラシックとジャズの楽曲各100曲である。再現性のため、パブリックドメインかつピアノ独奏の曲に限っている。各曲を16秒（8小節）の単位に区切り、MU-LLaMA
+で各区間のテキストの概要を作った。区切った後のデータ数は、クラシックが学習1018、検証182、テスト64、ジャズが学習1002、検証151、テスト73である。原論文は、各ジャンル100曲という規模がジャンル全体を網羅するためのものではなく、異なる傾向を身につけた二つのエージェントの知識を融合できるかを確かめる概念実証のためのものだと明記している。LDM
+の本体には Diffusion Transformer（DiT）<span class="citation"
+data-cites="Peebles2023DiT">(Peebles and Xie
+2023)</span>の構成が使われた。</p>
+<p>比較したのは次の四つの条件である。二つのジャンルを合わせたデータで学習した単一の
+LDM（中央集権的な比較対象で、全知識にアクセスできるモデルにあたる）、一つのジャンルだけで学習した単一の
+LDM（各エージェントの初期状態にあたる）、MH-MuG（w/o f.t.）、MH-MuG（w/
+f.t.）である。さらに、受諾判定の役割を確かめるため、すべての提案を受け入れる条件（All
+Accept）も評価している。</p>
+<p>評価は三種類である。調性の安定性を測るピッチクラス・ヒストグラム・エントロピー（PCHE）と、リズムの安定性を測るグルーヴ・パターン類似度（GPS）<span
+class="citation" data-cites="Wu2020JazzTransformer">(Wu and Yang
+2020)</span>は、元のデータセットの値に近いほど良いとされる。多様性の指標は、高いほど生成された楽曲が多様であることを表す。これに加えて、14名の参加者による主観評価を行った。参加者は、7条件から5曲ずつ、計35曲を聴き、クラシックの特徴を含むか（Q1）、ジャズの特徴を含むか（Q2）、品質はどうか（Q3）をそれぞれ5段階で評価した。</p>
+<h3 id="subsec:ch16-quantitative">16.6.2　定量評価</h3>
+<p>定量評価の結果を表<a href="#tab:ch16-results">16.3</a>に示す。</p>
+<div id="tab:ch16-results">
+<table>
+<caption>表16.3　MH-MuG の定量評価（<span class="citation"
+data-cites="Sakurai2026MHMuG">(Sakurai et al. 2026)</span>
+の定量評価の表より転記）。値は平均（括弧内は標準偏差）。PCHE と GPS
+は元のデータセットの値に近いほど良く、多様性は高いほど多様である。エージェント
+A はクラシック、B はジャズで事前学習した。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>条件</strong></th>
+<th style="text-align: center;"><strong>PCHE</strong></th>
+<th style="text-align: center;"><strong>GPS</strong></th>
+<th style="text-align: center;"><strong>多様性</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">元のデータセット</td>
+<td style="text-align: center;">2.929 (0.288)</td>
+<td style="text-align: center;">0.610 (0.171)</td>
+<td style="text-align: center;">5.587 (1.369)</td>
+</tr>
+<tr>
+<td style="text-align: left;">LDM（クラシック＋ジャズ）</td>
+<td style="text-align: center;">2.889 (0.296)</td>
+<td style="text-align: center;">0.614 (0.154)</td>
+<td style="text-align: center;">5.743 (1.222)</td>
+</tr>
+<tr>
+<td style="text-align: left;">LDM（クラシックのみ）</td>
+<td style="text-align: center;">2.855 (0.427)</td>
+<td style="text-align: center;">0.661 (0.146)</td>
+<td style="text-align: center;">6.250 (1.402)</td>
+</tr>
+<tr>
+<td style="text-align: left;">LDM（ジャズのみ）</td>
+<td style="text-align: center;">2.990 (0.208)</td>
+<td style="text-align: center;">0.579 (0.104)</td>
+<td style="text-align: center;">4.418 (1.212)</td>
+</tr>
+<tr>
+<td style="text-align: left;">MH-MuG（w/o f.t.）エージェント A</td>
+<td style="text-align: center;">2.995 (0.217)</td>
+<td style="text-align: center;">0.589 (0.119)</td>
+<td style="text-align: center;">4.700 (1.195)</td>
+</tr>
+<tr>
+<td style="text-align: left;">MH-MuG（w/o f.t.）エージェント B</td>
+<td style="text-align: center;">2.988 (0.241)</td>
+<td style="text-align: center;">0.593 (0.127)</td>
+<td style="text-align: center;">4.917 (1.248)</td>
+</tr>
+<tr>
+<td style="text-align: left;">MH-MuG（w/ f.t.）エージェント A</td>
+<td style="text-align: center;">2.960 (0.115)</td>
+<td style="text-align: center;">0.502 (0.097)</td>
+<td style="text-align: center;">3.988 (0.785)</td>
+</tr>
+<tr>
+<td style="text-align: left;">MH-MuG（w/ f.t.）エージェント B</td>
+<td style="text-align: center;">2.845 (0.143)</td>
+<td style="text-align: center;">0.506 (0.096)</td>
+<td style="text-align: center;">4.983 (1.460)</td>
+</tr>
+<tr>
+<td style="text-align: left;">全受諾（All Accept）エージェント A</td>
+<td style="text-align: center;">1.760 (0.708)</td>
+<td style="text-align: center;">0.837 (0.158)</td>
+<td style="text-align: center;">7.645 (2.371)</td>
+</tr>
+<tr>
+<td style="text-align: left;">全受諾（All Accept）エージェント B</td>
+<td style="text-align: center;">2.953 (0.176)</td>
+<td style="text-align: center;">0.606 (0.082)</td>
+<td style="text-align: center;">6.162 (1.319)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>読みどころは四つある。第一に、全受諾を除く各条件の PCHE は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.800</mn><annotation encoding="application/x-tex">2.800</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.000</mn><annotation encoding="application/x-tex">3.000</annotation></semantics></math></span>
+の範囲に収まり、原論文はどのモデルの調性も元のデータセットと同程度であると結論している。第二に、MH-MuG（w/
+f.t.）の GPS は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.502</mn><annotation encoding="application/x-tex">0.502</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.506</mn><annotation encoding="application/x-tex">0.506</annotation></semantics></math></span>
+であり、元のデータセットの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.610</mn><annotation encoding="application/x-tex">0.610</annotation></semantics></math></span>
+から明らかに離れている。原論文はこれを、微調整を繰り返してクラシックとジャズのリズムを統合した結果、実際の音楽よりリズムが不安定になったと解釈している。MH-MuG（w/o
+f.t.）の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.589</mn><annotation encoding="application/x-tex">0.589</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.593</mn><annotation encoding="application/x-tex">0.593</annotation></semantics></math></span>、二つのジャンルを合わせた
+LDM の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.614</mn><annotation encoding="application/x-tex">0.614</annotation></semantics></math></span>
+は、元のデータセットに近い値にとどまった。</p>
+<p>第三に、多様性が非対称に動いた。クラシックで事前学習したエージェント
+A の多様性は、単独の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6.250</mn><annotation encoding="application/x-tex">6.250</annotation></semantics></math></span>
+から w/o f.t. で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4.700</mn><annotation encoding="application/x-tex">4.700</annotation></semantics></math></span>
+に下がり、ジャズで事前学習したエージェント B は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4.418</mn><annotation encoding="application/x-tex">4.418</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4.917</mn><annotation encoding="application/x-tex">4.917</annotation></semantics></math></span>
+に上がった。原論文は、これを事前学習したモデルそのものの多様性の差で説明する。多様性の高いクラシックのモデルが多様性の低いジャズのモデルの提案を受け入れると全体が均され、逆向きでは幅が広がる、という解釈である。微調整を加えると、A
+の多様性はさらに
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.988</mn><annotation encoding="application/x-tex">3.988</annotation></semantics></math></span>
+まで下がった。</p>
+<p>第四に、全受諾の条件では、エージェント A の PCHE が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.760</mn><annotation encoding="application/x-tex">1.760</annotation></semantics></math></span>、GPS
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.837</mn><annotation encoding="application/x-tex">0.837</annotation></semantics></math></span>
+と、元のデータセットから大きく外れた。エージェント B
+は比較的安定していた。A の多様性
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>7.645</mn><annotation encoding="application/x-tex">7.645</annotation></semantics></math></span>
+は高いが、原論文はこれを標準偏差
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.371</mn><annotation encoding="application/x-tex">2.371</annotation></semantics></math></span>
+が示す出力の不安定さの表れであり、音楽的に意味のある多様さではないと解釈している。前節の命題に照らすと、受諾の割り引きを外すとゲームは集合事後分布からのサンプリングとして働かなくなる。この結果は、その理論的な予測と矛盾しない。</p>
+<h3 id="subsec:ch16-subjective">16.6.3　主観評価</h3>
+<p>主観評価では、Kruskal–Wallis
+検定で条件間の差を調べ、Dwass–Steel–Critchlow–Fligner
+法による5%水準の多重比較を行った。クラシックの特徴を含むかを問う Q1
+では、条件間に有意差は見られなかった。ジャズの特徴を含むかを問う Q2
+では有意差があり、MH-MuG（w/o
+f.t.）がもっともジャズの特徴を含むと判定された。品質を問う Q3
+でも有意差があり、MH-MuG（w/o
+f.t.）がもっとも高い品質と評価された。原論文は、これらの結果から、MH-MuG（w/o
+f.t.）が二つのジャンルを合わせて学習した単一の LDM
+をも上回ったと述べている。また、クラシックで事前学習したエージェント A
+の w/o f.t. の楽曲が、Q2 でジャズで事前学習したエージェント B
+の楽曲より高くジャズらしいと評価された点について、原論文は、品質が高いほど聴き手が様式の特徴を聞き取りやすくなるという仮説を述べている。</p>
+<p>Q1
+で差が出なかったことについて、原論文は、テキストの概要の限界として解釈している。「ジャズ」という語はシンコペーションやスウィングのような比較的はっきりした特徴を呼び起こすが、「クラシック」はバロックからロマン派やミニマリズムまでを含む広くあいまいな語であり、ProbVLM
+がこれを「調性的な音楽」や「ジャズでない音楽」の代わりとして扱い、幅広い提案を受け入れた可能性がある、という仮説である。原論文はここから、MH-MuG
+のような協調の枠組みの効果は、エージェントが使う観測（概要）の具体性と、それが二人のあいだでどれだけ共通に理解されているかに強く依存すると述べている。</p>
+<h3 id="subsec:ch16-siloing">16.6.4　閉じた循環とサイロ化</h3>
+<p>原論文の結論は二つにまとめられる。第一に、知識を固定した MH-MuG（w/o
+f.t.）は、協調的な音楽生成ゲームとして働き、二人の様式を融合した品質の高い楽曲を生成した。第二に、相互適応を入れた
+MH-MuG（w/
+f.t.）では、素朴な期待に反して、リズム構造の劣化と多様性の大きな低下が起きた。</p>
+<p>原論文は第二の結果を失敗とは見ず、<strong>サイロ化</strong>（siloing）の計算モデルとして解釈している<span
+class="citation" data-cites="Sakurai2026MHMuG">(Sakurai et al.
+2026)</span>。第<a href="#sec:ch16-systems">16.3</a>節で触れたウッツィとスピロの議論<span
+class="citation" data-cites="Uzzi2005">(Uzzi and Spiro
+2005)</span>にならえば、少数の固定した顔ぶれのあいだで閉じた循環が続くと、創造の過程は早く収束しすぎ、開かれた発展が妨げられる。二人のエージェントは、互いの楽曲を受け入れては学び直すことを繰り返すうちに、互いの好みを狭い領域に寄せ合ってしまったと読める。つまり、やりとりだけなら融合が生まれ、やりとりで物差しまで書き換え合うと幅が失われる、という対照が実験から得られた。</p>
+<p>本書の枠組みからこの結果を眺めると、もう一つの読み方ができる。第3章と第7章で見たトップダウンの経路、すなわち共有された記号が個体の表現を方向づける経路は、記号の共有を可能にする一方で、個体の多様さを削る方向にも働きうる。MHNG
+ではこの経路が同時事後分布のサンプリングとして設計されていたが、MH-MuG（w/
+f.t.）の微調整はその保証の外にある。開かれた系では、新しい参加者や新しい観測が、狭まりかけた分布を押し広げる。閉じた二者の系にはその供給源がない。ただし、この解釈は本書の整理であり、原論文の実験はエージェントの数や外部からの入力を変えて検証したものではない。</p>
+<h2 id="sec:ch16-limits">16.7　限界と開かれた問い</h2>
+<p>第一に、実験の規模である。各ジャンル100曲のデータ、二人のエージェント、14名の主観評価という規模は、原論文自身が述べるとおり概念実証のためのものである。ジャンルの組み合わせを変えたとき、エージェントを増やしたとき、楽曲の長さを伸ばしたときに同じ傾向が保たれるかは、まだ確かめられていない。</p>
+<p>第二に、観測の性質である。MH-MuG
+の実験では、二人は同じテキストの概要を受け取った。概要は MU-LLaMA
+が生成したものであり、二人の違いはもっぱら事前学習で身につけた嗜好にある。冒頭のセッションの例でいえば、二人は同じ言葉で曲調を取り決めただけで、それぞれの身体で異なる何かを感じ取ったわけではない。指示対象のない記号の意味が身体の内側の予測に根を持つという第<a href="#subsec:ch16-meaning">16.2.3</a>項の仮説は、この実験では検証されていない。つまり、実験が確かめたのは嗜好の違う二者による融合であり、身体の違う二者による共創ではない。</p>
+<p>第三に、厳密さである。第<a href="#subsec:ch16-proposal-judgment">16.4.3</a>項で述べたとおり、作曲と鑑賞を別々に学習したモデルが担うため、第7章の命題の保証は近似的にしか及ばない。また、楽曲の空間は連続で高次元であり、有限語彙を仮定した第7章の収束の議論はそのままでは使えない。有限回のやりとりで標的にどれだけ近づくかも評価されていない。</p>
+<p>第四に、創造性の射程である。第<a href="#subsec:ch16-fit-novel">16.5.3</a>項で見たとおり、積が生む新しさは、二人の好みの台の重なりの内側に限られる。チクセントミハイの言う創造性には、評価の基準そのものが変わっていく過程が含まれるが、MH-MuG（w/o
+f.t.）では評価の物差しは固定されている。物差しが変わる MH-MuG（w/
+f.t.）では、むしろ多様性が失われた。物差しを変えながら開かれた発展を保つにはどうすればよいかは、未解決の問いである。</p>
+<p>第五に、時間と身体である。原論文は、主要な限界として、エージェントの経験が感情に接地していないことを挙げている<span
+class="citation" data-cites="Sakurai2026MHMuG">(Sakurai et al.
+2026)</span>。構成主義的な感情理論<span class="citation"
+data-cites="Barrett2017">(Barrett
+2017)</span>と、音楽が内受容感覚に接地するという仮説<span
+class="citation"
+data-cites="Taniguchi2023MusicLanguage Seth2013">(Taniguchi 2023; Seth
+2013)</span>に立てば、記号を交換するだけでなく、互いの身体的・情動的な状態を予測し合い、同調していくエージェントどうしの協働をモデル化することが、開かれた音楽的創造性のモデルへの重要な一歩になる、と原論文は述べる。その候補として挙げられているのが、第14章の
+System 0/1/2/3 の枠組みをもつエージェントである<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi et al.
+2025)</span>。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>本章で確立した到達点：指示対象のない音楽で「しっくりくる」と「新しい」が共有される仕組みを、第7章の名付けゲームの言葉で整理した。名付けゲームの受諾判定がもともと聞き手の内側の物差しだけで決まっていたことに注目すると、共同注意の対象がなくても、共有される記号と各自の評価の物差しがあればゲームは成立する。言語と音楽の生成過程は同じ形に書けるが、音楽は二重分節を持たず、外界を明示的に指示しないという違いがあり、音楽の意味は内受容感覚の予測に根を持つという仮説がある<span
+class="citation" data-cites="Taniguchi2023MusicLanguage">(Taniguchi
+2023)</span>。そのうえで、MH-MuG<span class="citation"
+data-cites="Sakurai2026MHMuG">(Sakurai et al.
+2026)</span>を第7章からの差分として導き、共有表現が高次元の楽曲になること、二人の違いが観測ではなく嗜好のパラメータにあること、作曲と鑑賞が別のモデルで担われることの三点を確認した。聴取者が局所尤度の比で受諾すると楽曲系列は二人の好みの積（交差）を、常に受け入れると混合（平均）をサンプリングすることを、仮想的な四択の例とともに示した。実験では、知識を固定した条件が二人の様式を融合した品質の高い楽曲を生成し、相互に微調整する条件では多様性が低下した。</p></li>
+<li><p>留保と限界（既発表の限界／未検証）：言語と音楽の並行性と内受容感覚の仮説は、原論文の時点で仮説的な見取り図であり、計算モデルや実験による裏づけはない（未検証）。MH-MuG
+の実験は二人のエージェント、各ジャンル100曲、14名の主観評価による概念実証であり、二人は同じテキストの概要を観測していた（既発表の限界）。作曲と鑑賞を別々のモデルが担うため、第7章の定常分布の保証は近似的にしか及ばない。積が生む新しさは二人の好みの重なりの内側に限られ、評価の基準そのものが変わる創造性は扱えていない。サイロ化としての解釈と、本書が加えたトップダウンの経路による読みは、エージェント数や外部入力を変えた検証を経ていない（未検証）。</p></li>
+<li><p>次章への接続：本章では、共有される記号の意味を、指示対象ではなく各自の内側の物差しの重なりとして捉えた。では、その物差しを形づくる内側の経験の質――赤の赤さ、音の響きの感じ――は、言語の共有とどのような関係にあるのか。第17章では、クオリアの構造と言語の創発のあいだの双方向の影響を扱う。また、作る者と評価して選ぶ者の分業という本章の構図は、第18章で、仮説の提案と査読による受諾を通じて科学理論が共有される過程として、もう一度現れる。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Barrett2017" class="csl-entry" role="listitem">
+Barrett, Lisa Feldman. 2017. <em>How Emotions Are Made: The Secret Life
+of the Brain</em>. Houghton Mifflin Harcourt.
+</div>
+<div id="ref-Csikszentmihalyi1996" class="csl-entry" role="listitem">
+Csikszentmihalyi, Mihaly. 1996. <em>Creativity: Flow and the Psychology
+of Discovery and Invention</em>. HarperCollins.
+</div>
+<div id="ref-Hu2022LoRA" class="csl-entry" role="listitem">
+Hu, Edward J., Yelong Shen, Phillip Wallis, et al. 2022.
+<span>“<span>LoRA</span>: Low-Rank Adaptation of Large Language
+Models.”</span> <em>International Conference on Learning Representations
+(ICLR)</em>.
+</div>
+<div id="ref-Jackendoff1982" class="csl-entry" role="listitem">
+Jackendoff, Ray, and Fred Lerdahl. 1982. <span>“A Grammatical Parallel
+Between Music and Language.”</span> In <em>Music, Mind, and Brain: The
+Neuropsychology of Music</em>, edited by Manfred Clynes. Plenum Press.
+</div>
+<div id="ref-Kingma2014VAE" class="csl-entry" role="listitem">
+Kingma, Diederik P., and Max Welling. 2014. <span>“Auto-Encoding
+Variational <span>Bayes</span>.”</span> <em>International Conference on
+Learning Representations (ICLR)</em>.
+</div>
+<div id="ref-Liu2024MULLaMA" class="csl-entry" role="listitem">
+Liu, Shansong, Atin Sakkeer Hussain, Chenshuo Sun, and Ying Shan. 2024.
+<span>“Music Understanding <span>LLaMA</span>: Advancing Text-to-Music
+Generation with Question Answering and Captioning.”</span>
+<em>Proceedings of the IEEE International Conference on Acoustics,
+Speech and Signal Processing (ICASSP)</em>, 286–90.
+</div>
+<div id="ref-Matsui2025MHCG" class="csl-entry" role="listitem">
+Matsui, Yuta, Ryosuke Yamaki, Ryo Ueda, Seitaro Shinagawa, and Tadahiro
+Taniguchi. 2025. <em><span>Metropolis-Hastings</span> Captioning Game:
+Knowledge Fusion of Vision Language Models via Decentralized
+<span>Bayesian</span> Inference</em>. arXiv:2504.09620. <a
+href="https://arxiv.org/abs/2504.09620">https://arxiv.org/abs/2504.09620</a>.
+</div>
+<div id="ref-Miell2005" class="csl-entry" role="listitem">
+Miell, Dorothy, Raymond MacDonald, and David J. Hargreaves, eds. 2005.
+<em>Musical Communication</em>. Oxford University Press.
+</div>
+<div id="ref-Peebles2023DiT" class="csl-entry" role="listitem">
+Peebles, William, and Saining Xie. 2023. <span>“Scalable Diffusion
+Models with Transformers.”</span> <em>Proceedings of the IEEE/CVF
+International Conference on Computer Vision (ICCV)</em>, 4195–205.
+</div>
+<div id="ref-Radford2021CLIP" class="csl-entry" role="listitem">
+Radford, Alec, Jong Wook Kim, Chris Hallacy, et al. 2021.
+<span>“Learning Transferable Visual Models from Natural Language
+Supervision.”</span> <em>Proceedings of the 38th International
+Conference on Machine Learning (ICML)</em>, Proceedings of machine
+learning research, vol. 139: 8748–63.
+</div>
+<div id="ref-Rombach2022LDM" class="csl-entry" role="listitem">
+Rombach, Robin, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and
+Björn Ommer. 2022. <span>“High-Resolution Image Synthesis with Latent
+Diffusion Models.”</span> <em>Proceedings of the IEEE/CVF Conference on
+Computer Vision and Pattern Recognition (CVPR)</em>, 10684–95.
+</div>
+<div id="ref-Sakurai2026MHMuG" class="csl-entry" role="listitem">
+Sakurai, Koki, Haruto Uenoyama, Akira Taniguchi, and Tadahiro Taniguchi.
+2026. <span>“<span>MH-MuG</span>: Collaborative Music Generation Game
+Between <span>AI</span> Agents Towards Emergent Musical
+Creativity.”</span> <em>IEEE Access</em> 14: 29239–49.
+</div>
+<div id="ref-Seth2013" class="csl-entry" role="listitem">
+Seth, Anil K. 2013. <span>“Interoceptive Inference, Emotion, and the
+Embodied Self.”</span> <em>Trends in Cognitive Sciences</em> 17 (11):
+565–73. <a
+href="https://doi.org/10.1016/j.tics.2013.09.007">https://doi.org/10.1016/j.tics.2013.09.007</a>.
+</div>
+<div id="ref-Taniguchi2023MusicLanguage" class="csl-entry"
+role="listitem">
+Taniguchi, Tadahiro. 2023. <span>“On Parallelism in Music and Language:
+A Perspective from Symbol Emergence Systems Based on Probabilistic
+Generative Models.”</span> <em>Music in the AI Era: 15th International
+Symposium on Computer Music Multidisciplinary Research (CMMR 2021)</em>
+(Cham), 9–25. <a
+href="https://doi.org/10.1007/978-3-031-35382-6_2">https://doi.org/10.1007/978-3-031-35382-6_2</a>.
+</div>
+<div id="ref-Taniguchi2025System0123" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yuga Hirai, Masahiro Suzuki, Shingo Murata, Takato
+Horii, and Kazutoshi Tanaka. 2025. <span>“<span>System 0/1/2/3</span>:
+Quad-Process Theory for Multitimescale Embodied Collective Cognitive
+Systems.”</span> <em>Artificial Life</em> 31 (4): 465–96.
+</div>
+<div id="ref-Upadhyay2023ProbVLM" class="csl-entry" role="listitem">
+Upadhyay, Uddeshya, Shyamgopal Karthik, Massimiliano Mancini, and Zeynep
+Akata. 2023. <span>“<span>ProbVLM</span>: Probabilistic Adapter for
+Frozen Vision-Language Models.”</span> <em>Proceedings of the IEEE/CVF
+International Conference on Computer Vision (ICCV)</em>.
+</div>
+<div id="ref-Uzzi2005" class="csl-entry" role="listitem">
+Uzzi, Brian, and Jarrett Spiro. 2005. <span>“Collaboration and
+Creativity: The Small World Problem.”</span> <em>American Journal of
+Sociology</em> 111 (2): 447–504.
+</div>
+<div id="ref-Wu2020JazzTransformer" class="csl-entry" role="listitem">
+Wu, Shih-Lun, and Yi-Hsuan Yang. 2020. <span>“The <span>Jazz
+Transformer</span> on the Front Line: Exploring the Shortcomings of
+<span>AI</span>-Composed Music Through Quantitative Measures.”</span>
+<em>Proceedings of the 21st International Society for Music Information
+Retrieval Conference (ISMIR)</em>, 142–49.
+</div>
+</div>

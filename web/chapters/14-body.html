@@ -1,0 +1,1221 @@
+<div id="chap:system0123">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>初めての坂道を自転車で下るとき、私たちの知能はいくつもの速さで同時に働いている。ハンドルの微妙な揺れは腕と車体の弾性が勝手に吸収し、傾きに対する立て直しは考える前に起こり、分かれ道でどちらへ行くかは少し立ち止まって考え、そもそも「この先は一方通行」という標識の意味は、私たちが生まれるずっと前から社会が作り上げてきた取り決めに従って読まれる。認知心理学の二重過程理論は、このうち速い直観と遅い熟慮の二つを取り出して人間の思考を説明してきた。本章では、その手前に身体と環境の物理的な相互作用が担う超高速の層を、その先に言語や制度や科学を通じて集団が担う超低速の層を加えた四重過程理論、System
+0/1/2/3
+を学ぶ。四つの層は、それぞれ固有の速さで動きながら上下に制約し合う。本書がここまで積み上げてきた言葉で言えば、個体の自由エネルギー最小化は
+System 1 と System 2 の働きとして、集合的予測符号化は System 3
+の働きとして読み直せる。本章ではこの読み直しを数式で確かめ、個体の自由エネルギーが集団の自由エネルギーの中に入れ子として収まることを示す。最後に、記憶や注意といった個体の能力を集団の水準へ持ち上げる議論と、頭蓋の外にまで広がる心をめぐる認知科学の議論を
+CPC の側から捉え直し、第V部の展望へと扉を開く。</p>
+</blockquote>
+<h2 id="sec:ch14-dual-process">14.1　二重過程理論とその外側</h2>
+<p>人間の思考は一つの仕組みで動いているのだろうか。本節では、この問いに「二つ」と答えてきた二重過程理論を出発点に、なぜ二つでは足りないのかを考える。</p>
+<blockquote>
+<p><strong>具体例：坂道の自転車――四つの速さ</strong></p>
+<p>自転車で初めての坂道を下る場面を、時間の細かいほうから順に眺めてみよう。</p>
+<p>路面の小さな凹凸による振動は、タイヤとフレームの弾性、そして腕の筋肉の硬さによって、数ミリ秒のうちに吸収される。ここでは脳は何も計算していない。身体と道具の物理的な性質が、振動を減衰させる計算を肩代わりしている。</p>
+<p>車体が少し傾くと、私たちは考える前にハンドルを切ってバランスを立て直す。何度も転びながら身につけたこの技能は、意識せずに一瞬で働く。</p>
+<p>前方に二股の分かれ道が見えてくると、私たちは少し速度を落とし、地図を思い浮かべ、「右は近道だが急坂で、左は遠回りだが緩やかだ」と比べてから進路を決める。これは数秒の時間をかけた熟慮である。</p>
+<p>そして分かれ道の手前には「この先一方通行」という標識が立っている。標識の形と文字が何を意味するかは、私たちの誰かが一人で決めたことではない。交通の規則と言葉は、何世代にもわたる社会のやりとりの中で作られ、今も少しずつ改められている。</p>
+</blockquote>
+<p>例の四つの場面は、ミリ秒、秒未満、数秒、そして年から世紀という、桁の違う時間尺度で進む過程である。二重過程理論はこのうちの真ん中の二つに名前を与えた。本章の主題は、残る両端をどう理論の中に入れるかである。</p>
+<h3 id="subsec:ch14-system12-history">14.1.1　System 1 と System 2 の系譜</h3>
+<p><strong>二重過程理論</strong>（dual-process
+theory）は、人間の認知を、速く自動的で直観的な処理と、遅く意識的で熟慮的な処理の二つに分けて説明する理論の総称である<span
+class="citation" data-cites="Evans2008 Kahneman2011">(Evans 2008;
+Kahneman 2011)</span>。認知心理学と行動経済学で広く議論され、前者を
+System 1、後者を System 2 と呼ぶ呼称はスタノビッチ（Keith E.
+Stanovich）とウェスト（Richard F. West）に由来する<span class="citation"
+data-cites="Stanovich2000">(Stanovich and West
+2000)</span>。カーネマン（Daniel Kahneman）の著書<span class="citation"
+data-cites="Kahneman2011">(Kahneman
+2011)</span>を通じてこの呼称は一般にも知られるようになった<span
+class="citation" data-cites="Taniguchi2026RSJ">(谷口 2026)</span>。</p>
+<p>この枠組みは人工知能の研究にも持ち込まれた<span class="citation"
+data-cites="Taniguchi2025System0123 Taniguchi2026RSJ">(Taniguchi, Hirai,
+et al. 2025; 谷口
+2026)</span>。かつての記号的な人工知能は、論理推論と探索という時間のかかる遅い処理を中心にしていた。その後の機械学習と深層学習は、画像認識や音声認識のような速い処理を可能にした。そこで、深層学習を
+System 1、記号推論を System 2
+に対応させ、両者をどう統合するかが議論されるようになった。2019年にベンジオ（Yoshua
+Bengio）は NeurIPS の講演で、深層学習は System 1 を手に入れたが System 2
+はどうするのか、と問いかけた<span class="citation"
+data-cites="Taniguchi2026RSJ">(谷口
+2026)</span>。その後の大規模言語モデル（large language model;
+LLM）は、中間の推論過程を言葉で書き出させる chain-of-thought<span
+class="citation" data-cites="Wei2022CoT">(Wei et al.
+2022)</span>などの手法によって、段階的な推論を深層学習の枠の中で実現しつつある<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。ロボティクスでも、言語指示に条件づけられて行動を出力する
+Vision-Language-Action（VLA）モデルが、速い感覚運動制御と言語による遅い計画を階層的に統合する方向へ進んでいる<span
+class="citation" data-cites="Taniguchi2026RSJ">(谷口 2026)</span>。</p>
+<p>神経回路のダイナミクスの側からも、同じ二層の時間構造が繰り返し見出されてきた。谷（淳）らのパラメトリックバイアス付き再帰型ニューラルネットワーク（RNN
+with parametric bias; RNNPB）<span class="citation"
+data-cites="Tani2003">(Tani
+2003)</span>や多時間尺度再帰型ニューラルネットワーク（multiple timescale
+recurrent neural network; MTRNN）<span class="citation"
+data-cites="Yamashita2008MTRNN">(Yamashita and Tani
+2008)</span>では、速く変化する下位の層が感覚運動の細かなプリミティブを、ゆっくり変化する上位の層がそれらの組合せを表すように自己組織化する。System
+0/1/2/3 の原論文は、この下位の層を System 1 に、上位の層を System 2
+に対応しうるものとして位置づけている<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。確率的な潜在変数を入れた拡張<span class="citation"
+data-cites="Ahmadi2019PVRNN">(Ahmadi and Tani
+2019)</span>は、第5章の自由エネルギー原理の定式化とも整合する。つまり、速い層と遅い層の二階建ては、心理学、人工知能、神経回路モデルのいずれの側からも支持されてきた構図である。</p>
+<h3 id="subsec:ch14-three-gaps">14.1.2　二重過程理論に欠けている三つのもの</h3>
+<p>それでは、二階建てで何が足りないのか。原論文は二重過程理論の限界を三点にまとめている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+<ul>
+<li><p>身体の欠落：二重過程理論は主に脳の内側の認知過程に焦点を当て、身体性や環境との感覚運動的な相互作用を扱わない。</p></li>
+<li><p>集団の欠落：言語や記号システムが人間社会の中で動的に変化していく集合知（collective
+intelligence）を説明しない。</p></li>
+<li><p>時間階層の欠落：反射のような速い反応から社会の知識の進化のような遅い変化まで、認知が複数の時間尺度で展開するという広い時間の階層をとらえていない。</p></li>
+</ul>
+<p>第一の欠落は、坂道の例の最初の場面に対応する。振動の吸収は、速い直観よりもさらに速く、しかも神経の計算を経ない。第5章の末尾で触れたように、受動歩行機械は脳による計算なしに歩行という振る舞いを生み出す<span
+class="citation" data-cites="Taniguchi2023WM">(Taniguchi et al.
+2023)</span>。現在のロボット基盤モデルの多くは視覚と運動の情報に基づく計算に重心を置いており、こうした身体の物理的な応答を所与のものとして扱っている<span
+class="citation" data-cites="Taniguchi2026RSJ">(谷口 2026)</span>。</p>
+<p>第二の欠落は、例の最後の場面に対応する。VLA モデルに組み込まれる LLM
+にとって、言語は最初から与えられた道具として使われている。しかし言語は、人間社会が世代を超えた集合的な過程の中で作り上げてきた外部表現の体系であり、そのダイナミクスは個体の認知よりはるかに長い時間尺度で、脳の外側で展開される<span
+class="citation" data-cites="Taniguchi2026RSJ">(谷口
+2026)</span>。第1章で強調した記号の恣意性（arbitrariness）は、この遅い変化が可能であることの裏返しである。</p>
+<p>第三の欠落は、前の二つを束ねる視点である。身体から社会までを、桁の違う時間尺度の階層として一つの図に収めなければ、層どうしの関係を語ることができない。つまり、二重過程理論は知能の時間軸の中央の一区間を切り出した理論であり、その「手前」と「先」が空白のまま残されているのである。</p>
+<h2 id="sec:ch14-four-layers">14.2　System 0/1/2/3 の四層</h2>
+<p>この空白を埋めるために、筆者らは System 0/1/2/3
+の枠組みを提案した<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。これは二重過程理論の System 1 と System 2
+の下に身体の物理ダイナミクスを担う System 0
+を、上に集合知と記号創発を担う System 3
+を加えた<strong>四重過程理論</strong>（quad-process
+theory）である。全体の構図を図<a href="#fig:ch14-system0123">14.1</a>に、各層の相対的な特徴を表<a href="#tab:ch14-characteristics">14.1</a>に示す。</p>
+<figure id="fig:ch14-system0123" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch14-system0123.png" alt="" style="width:98.0%" />
+<figcaption>図14.1　System 0/1/2/3
+の四層構造を本書の記法で描き直した模式図（<span class="citation"
+data-cites="Taniguchi2025System0123">Taniguchi, Hirai, et al.
+(2025)</span>の図をもとに作成）。System 0
+は身体と環境の物理的な結合（波線）として、System 1 は観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+から内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を一度で推定する学習済みの推論として、System 2
+は世界モデル上の反復的な推論と計画として、System 3
+は作動的閉鎖（中央の点線）を越えて集団が共有する記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の推論として描かれている。左の軸は各層の特徴的な時間尺度を、右の二本の矢印は層のあいだの双方向の制約を表す。System
+1 と System 2
+の内容を推論の仕方の違いとして書いているのは本書の読みであり、原論文は両者をそれぞれ世界モデルと言語モデルに対応づけている（表<a href="#tab:ch14-characteristics">14.1</a>）。</figcaption>
+</figure>
+<div id="tab:ch14-characteristics">
+<table>
+<caption>表14.1　System 0/1/2/3 の相対的な特徴（<span class="citation"
+data-cites="Taniguchi2025System0123">Taniguchi, Hirai, et al.
+(2025)</span>の表と<span class="citation"
+data-cites="Taniguchi2026RSJ">谷口
+(2026)</span>の日本語表記に基づく）。各行は層のあいだの相対的な違いを表しており、絶対的な境界を引くものではない。System
+3 の意識性に付けられた疑問符は原論文のとおりである。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><strong>System 0</strong></th>
+<th style="text-align: left;"><strong>System 1</strong></th>
+<th style="text-align: left;"><strong>System 2</strong></th>
+<th style="text-align: left;"><strong>System 3</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">時間尺度</td>
+<td style="text-align: left;">超高速</td>
+<td style="text-align: left;">高速</td>
+<td style="text-align: left;">低速</td>
+<td style="text-align: left;">超低速</td>
+</tr>
+<tr>
+<td style="text-align: left;">対応モデル</td>
+<td style="text-align: left;">物理・力学系</td>
+<td style="text-align: left;">世界モデル</td>
+<td style="text-align: left;">言語モデル</td>
+<td style="text-align: left;">創発的記号システム</td>
+</tr>
+<tr>
+<td style="text-align: left;">表象の種類</td>
+<td style="text-align: left;">前表象的</td>
+<td style="text-align: left;">暗黙的表象</td>
+<td style="text-align: left;">内的表象</td>
+<td style="text-align: left;">外的表象</td>
+</tr>
+<tr>
+<td style="text-align: left;">認知プロセス</td>
+<td style="text-align: left;">反射的</td>
+<td style="text-align: left;">直感的</td>
+<td style="text-align: left;">熟慮的</td>
+<td style="text-align: left;">集合的</td>
+</tr>
+<tr>
+<td style="text-align: left;">意識性</td>
+<td style="text-align: left;">非意識的</td>
+<td style="text-align: left;">潜在意識的</td>
+<td style="text-align: left;">意識的</td>
+<td style="text-align: left;">（超意識的？）</td>
+</tr>
+<tr>
+<td style="text-align: left;">言語の関与</td>
+<td style="text-align: left;">非言語的</td>
+<td style="text-align: left;">下位言語的</td>
+<td style="text-align: left;">前言語的（内言）</td>
+<td style="text-align: left;">言語的（外言）</td>
+</tr>
+<tr>
+<td style="text-align: left;">相互作用の範囲</td>
+<td style="text-align: left;">物理的</td>
+<td style="text-align: left;">個体的</td>
+<td style="text-align: left;">個人的</td>
+<td style="text-align: left;">社会的</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="subsec:ch14-system0">14.2.1　System 0――身体が計算する</h3>
+<p>System 0
+は、認知システムの最も基底に位置する層であり、神経の計算を介さずに身体と環境の物理的な相互作用によって適応的な振る舞いを生み出す、超高速の過程である<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。この層の中心にあるのが<strong>形態計算</strong>（morphological
+computation）<span class="citation" data-cites="Pfeifer1999">(Pfeifer
+and Scheier
+1999)</span>、すなわち身体の形や材質と環境との物理的な相互作用そのものが情報処理を担うという考え方である。</p>
+<p>最も象徴的な例が受動歩行機械（passive dynamic walker）である<span
+class="citation" data-cites="McGeer1990">(McGeer
+1990)</span>。受動歩行機械はアクチュエータも計算機も持たないが、脚の形態と重力と斜面の相互作用だけで坂を歩いて下る。ソフトグリッパは、把持対象の形に合わせて受動的に変形することで、同じ制御信号のまま多様な形の物体を安定して掴む<span
+class="citation" data-cites="Shintake2018">(Shintake et al.
+2018)</span>。原論文はさらに、柔らかい手首をもつロボットアームが、ペグと穴の接触状態に応じた手首の受動的な変形に助けられて、単純な指令の組合せでペグ挿入を効率よく学習する例や、人間の走者が拮抗筋を同時に収縮させて足首の硬さを調整する例を挙げている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+<p>形態計算は、行動の生成だけでなく認識にも使われる。物理リザバーコンピューティング（physical
+reservoir
+computing）は、物理的な素材の動的な状態変化を計算資源として使う枠組みである<span
+class="citation" data-cites="Tanaka2019PRC">(Tanaka et al.
+2019)</span>。原論文が紹介する例では、柔らかい翼に曲げセンサを付けた羽ばたき飛行ロボットが、羽ばたきに伴う翼の複雑な変形のパターンから周囲の風向きを認識する。風向きは翼の変形に反映されているので、曲げセンサの時系列に単純な線形識別器を当てるだけで分類できる<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+<p>この例は、System 0 と System 1
+の関係をよく示している。身体が複雑な変換の大部分を物理的に済ませているので、その後の神経の処理は線形識別という軽い計算で足りる。System
+0 は単独で完結するのではなく、その物理的な応答が System 1
+の知覚・制御・学習の入力を構成し、計算の負荷を減らすのである<span
+class="citation" data-cites="Taniguchi2026RSJ">(谷口
+2026)</span>。つまり、System 0
+とは脳の外にある前処理器であり、その設計は身体の設計そのものである。</p>
+<h3 id="subsec:ch14-system12">14.2.2　System 1 と System 2――個体の認知</h3>
+<p>System 1 と System 2
+について、原論文は二重過程理論の慣習的な定義に従う<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。System 1
+は速く直観的な知覚と行動のループであり、パターン認識や反射的な意思決定を担う。System
+2 は遅く熟慮的な推論であり、計画や論理的な思考を担う。</p>
+<p>表<a href="#tab:ch14-characteristics">14.1</a>の「対応モデル」の行で、原論文は近年の人工知能の言葉を使って
+System 1 を世界モデル、System 2
+を言語モデルに対応づけている。表象の行では、System 1
+は言語化されない特徴のような暗黙的な表象を扱い、ポランニー（Michael
+Polanyi）の暗黙知<span class="citation"
+data-cites="Polanyi1966">(Polanyi 1966)</span>に通じる。System 2
+は明示的な内的表象を扱い、それは他者に向けて発せられない内言（inner
+speech）と結びつけられる<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。</p>
+<p>ここで一つ注意しておく。意識性の行の「潜在意識的」と「意識的」は、二重過程理論で一般的な意識的な情報処理の区別を指しており、主観的な経験としての意識（クオリアを含む）の区別ではない。原論文は、意識が
+System 2 だけのものだとは主張しておらず、むしろ System 1
+の速い感覚的な処理が現象的な意識の素材を与えるという見方を示している<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。この論点は第17章のクオリア構造の議論で再び取り上げる。</p>
+<h3 id="subsec:ch14-system3">14.2.3　System 3――集団が認知する</h3>
+<p>System 3 は、System 2
+のさらに上にある、記号を介した社会的な相互作用のダイナミクスである<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。人間の知能の独自性は、個体の認知能力に還元されない適応性にある。私たちは言語や規範や社会制度を作り出し、集団として環境に適応する。この適応と創造の過程は、個人の脳の中ではなく、社会の中に分散して進む。原論文は、System
+3
+を集合知と記号創発を担う最上位の層として位置づけ、その中心に集合的予測符号化（Collective
+Predictive Coding; CPC）<span class="citation"
+data-cites="Taniguchi2024CPC">(Taniguchi 2024)</span>を置いている。</p>
+<p>System 3
+の可塑性は、記号システムの恣意性に支えられている。記号と対象の結びつきは固定されておらず、共同体や時代によって変わる。原論文はこの性質を記号論的可塑性（semiotic
+plasticity）と呼び、脳の神経可塑性に対応する社会の水準の可塑性として位置づけた<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。System 1 と System 2
+が神経可塑性によって個体の内部表現を作り変えるのに対し、System 3
+は記号論的可塑性によって集団の外部表現を作り変える。</p>
+<p>自由エネルギー原理と能動的推論は、個体の認知主体を表すモデルとして神経科学で注目されてきた。もし社会全体のダイナミクスも同じように理解できるなら、エージェントの集まりである社会そのものを一つの主体とみなすことができる。原論文はこの意味で、System
+3
+を認知（cognitive）というより超認知（super-cognitive）のシステムと呼ぶほうが適切かもしれない、と述べている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+<h3 id="subsec:ch14-interlayer">14.2.4　層のあいだの双方向の制約</h3>
+<p>四つの層は独立に働くのではなく、双方向の制約を通じて連動している<span
+class="citation" data-cites="Taniguchi2026RSJ">(谷口 2026)</span>。図<a href="#fig:ch14-system0123">14.1</a>の右の二本の矢印がこれを表している。</p>
+<p>上から下へのトップダウンの向きでは、社会で共有された言語や規範（System
+3）が個人の熟慮の枠組みを制約し、その熟慮が知覚と行動のループにおける注意や技能の構造を方向づけ、さらには動作に求められる身体の使い方にまで及ぶ。下から上へのボトムアップの向きでは、身体の物理的な特性が感覚運動経験の範囲を決め、積み重なった感覚運動経験が内的表象と熟慮の基盤を作り、個人の内的表象がコミュニケーションを通じて共有されることで集合的な記号系の創発に寄与する<span
+class="citation" data-cites="Taniguchi2026RSJ">(谷口 2026)</span>。</p>
+<p>この双方向性から、検証可能な予測も導かれる。CPC
+の観点からは、エージェントの身体の形が異なれば感覚運動経験も異なり、その結果として創発する言語の構造も変わりうる。原論文は、硬いグリッパと柔らかいマニピュレータという異なる形態のロボット集団を比べ、創発する言語がそれぞれの感覚運動の特性を反映して分かれるかを調べる実験を提案している<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。つまり、System 0 と System 3
+という最下層と最上層は、四層の両端に離れて置かれていながら、CPC
+を介して直接に結びついているのである。</p>
+<h2 id="sec:ch14-generative-reading">14.3　生成モデルの言葉で四層を読む</h2>
+<p>本節では、第3章から第6章までに積み上げた確率的生成モデルの言葉を使って、四つの層が生成モデルのどこに対応するかを読み直す。原論文は
+System 1 と System 2
+を世界モデルと言語モデルという「何を表すか」の違いで特徴づけたが、本節では同じ区別を「どう推論するか」の違いとして書き直す。これは第4章から第6章の内容と原論文をつなぐための、本書での解釈である。</p>
+<h3 id="subsec:ch14-notation">14.3.1　記法の対応</h3>
+<p>本章では第3章の基本記法
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を主に使う。行動や時間を明示する必要のある箇所では、第5章と第6章の記法を借りる。原論文の記法との対応も含めて表<a href="#tab:ch14-notation">14.2</a>にまとめる。</p>
+<div id="tab:ch14-notation">
+<table>
+<caption>表14.2　本章の記法と第3章・第5〜6章・原論文<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>の記法との対応。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>本章</strong></th>
+<th style="text-align: left;"><strong>第5〜6章</strong></th>
+<th style="text-align: left;"><strong>原論文</strong></th>
+<th style="text-align: left;"><strong>意味</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>o</mi><mi>k</mi></msup><annotation encoding="application/x-tex">o^k</annotation></semantics></math></span></td>
+<td style="text-align: left;">エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の感覚観測（System 0 を経て届く信号）</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mi>k</mi></msup><annotation encoding="application/x-tex">z^k</annotation></semantics></math></span></td>
+<td style="text-align: left;">エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span></td>
+<td style="text-align: left;">――</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span></td>
+<td style="text-align: left;">集団で共有される記号（外部表現）</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>k</mi></msub><annotation encoding="application/x-tex">a_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>a</mi><mi>k</mi></msup><annotation encoding="application/x-tex">a^k</annotation></semantics></math></span></td>
+<td style="text-align: left;">エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の行動。本章では主に省略する</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z_k \mid x_k)</annotation></semantics></math></span></td>
+<td style="text-align: left;">――</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mi>k</mi></msup><mo>∣</mo><msup><mi>o</mi><mi>k</mi></msup><mo>,</mo><msup><mi>a</mi><mi>k</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z^k \mid o^k, a^k)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;">推論ネットワークによる近似事後分布（第4章）</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span></td>
+<td style="text-align: left;">――</td>
+<td style="text-align: left;">エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の個体の変分自由エネルギー</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℱ</mi><annotation encoding="application/x-tex">\mathcal{F}</annotation></semantics></math></span></td>
+<td style="text-align: left;">――</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span></td>
+<td style="text-align: left;">集合的自由エネルギー（第11章）</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(\pi)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(\pi)</annotation></semantics></math></span></td>
+<td style="text-align: left;">――</td>
+<td style="text-align: left;">方策
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+の期待自由エネルギー（第6章）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>原論文の CPC の生成モデルは行動系列を条件に含めた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi mathvariant="bold-italic">𝒛</mi><mo>,</mo><mi mathvariant="bold-italic">𝒐</mi><mo>∣</mo><mi mathvariant="bold-italic">𝒂</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w, \mathbf{z}, \mathbf{o} \mid \mathbf{a})</annotation></semantics></math></span>
+の形で書かれている<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。行動の役割は第6章で詳しく扱ったので、本章では見通しをよくするために行動を条件から外し、第3章の式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>をそのまま使う。</p>
+<h3 id="subsec:ch14-two-inference-modes">14.3.2　個体の自由エネルギーと二つの推論の仕方</h3>
+<blockquote>
+<p><strong>具体例：見慣れた顔と、薄暗がりの人影</strong></p>
+<p>毎朝会う同僚の顔は、見た瞬間に誰だか分かる。何かを比べたり考えたりした覚えはない。ところが夕暮れの駐車場で遠くに人影が見えたときには、背格好、歩き方、持っている鞄を一つずつ確かめ、「あの人だろうか、いや違うか」と見立てを何度か修正してから、ようやく同僚だと判断する。どちらの場面でも、私たちがしているのは「目に入った感覚から、それを生み出した原因を推し量る」という同じ推論である。違うのは推論の進め方である。前者は一回の照合で答えが出て、後者は見立てを繰り返し改める。</p>
+</blockquote>
+<p>この二つの推論の仕方を式で書き分けるために、まず第5章の変分自由エネルギーを、共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を与えたもとでのエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の量として書いておこう。第3章の生成モデルでは、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の事前分布は共有記号から与えられる
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+である。</p>
+<blockquote>
+<p><strong>定義：共有記号のもとでの個体の変分自由エネルギー</strong></p>
+<p>共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を一つ固定し、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現についての近似事後分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_k(z_k)</annotation></semantics></math></span>
+とする。このとき <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F_k(q_k; w) = \mathbb{E}_{q_k(z_k)}\bigl[-\log p(x_k \mid z_k)\bigr] + D_{\mathrm{KL}}\bigl(q_k(z_k) \parallel p(z_k \mid w)\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-individual-vfe">(14.1)</span></span></span> をエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の個体の変分自由エネルギーと呼ぶ。第1項は個体の予測誤差、第2項は共有記号が与える事前分布からのずれである。</p>
+</blockquote>
+<p>式<a href="#eq:ch14-individual-vfe">(14.1)</a>は、第5章の式<a href="05.html#eq:ch05-vfe-complexity-accuracy">(5.13)</a>の複雑さと正確さの分解において、事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(s)</annotation></semantics></math></span>
+を共有記号に条件づけた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+に置き換えたものである。社会で共有された記号が、個体の推論に事前分布として上から入り込んでいる。トップダウンの制約が数式の上ではこの位置にあることを覚えておこう。</p>
+<p>さて、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+を小さくする
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+の求め方には二通りある。一つは、第4章の amortized inference である。観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を入力として近似事後分布のパラメータを直接出力する推論ネットワーク
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z_k \mid x_k)</annotation></semantics></math></span>
+をあらかじめ学習しておき、新しい観測が届くたびに順伝播を一回行う。推論の費用は学習の段階で前払いされているので、推論そのものは速い。もう一つは、観測ごとに
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+を自由な分布として持ち、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+が下がるように何度も更新を繰り返す反復的な変分推論である。第5章で見た予測符号化の状態更新は、この反復的な推論の一つの形であった。</p>
+<p>本書は、System 1 を前者、System 2
+を後者に対応づけて読む。見慣れた顔の認識は一回の順伝播で済む amortized
+inference
+であり、薄暗がりの人影の判断は見立てを何度も改める反復的な推論である。行動の選択についても同じ読み方ができる。学習済みの方策ネットワークが状態から行動を直接出力するのが習慣的な
+System 1 の行動であり、第6章の期待自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(\pi)</annotation></semantics></math></span>（式<a href="06.html#eq:ch06-efe-def">(6.4)</a>）を世界モデルの上で方策ごとに評価し、想像の中で未来を比べてから行動を選ぶのが
+System 2 の計画である。</p>
+<p>二つの推論の仕方の関係は、amortization gap と呼ばれる量で表せる。</p>
+<blockquote>
+<p><strong>導出：amortization gap と熟慮の役割</strong></p>
+<p><span>【第1歩：個体の自由エネルギーの書き換え】</span>
+第2章で確かめた恒等式を式<a href="#eq:ch14-individual-vfe">(14.1)</a>に当てはめると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を固定したもとで <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  F_k(q_k; w) = D_{\mathrm{KL}}\bigl(q_k(z_k) \parallel p(z_k \mid x_k, w)\bigr) - \log p(x_k \mid w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-vfe-posterior-gap">(14.2)</span></span></span> が成り立つ。ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>z</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">p(x_k \mid w) = \int p(x_k \mid z_k)\,p(z_k \mid w)\,\mathrm{d}z_k</annotation></semantics></math></span>
+は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のもとでの観測の周辺尤度であり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+によらない。</p>
+<p><span>【第2歩：二つの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+を比べる】</span> 推論ネットワークの出力
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(\cdot \mid x_k)</annotation></semantics></math></span>
+と、同じ分布族
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒬</mi><annotation encoding="application/x-tex">\mathcal{Q}</annotation></semantics></math></span>
+の中で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+を最小にする分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mi>k</mi><mo>*</mo></msubsup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mrow><mi>q</mi><mo>∈</mo><mi mathvariant="script">𝒬</mi></mrow></msub><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_k^{\ast} = \arg\min_{q \in \mathcal{Q}} F_k(q; w)</annotation></semantics></math></span>
+を比べる。式<a href="#eq:ch14-vfe-posterior-gap">(14.2)</a>の第2項は共通なので打ち消し合い、
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>F</mi><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>;</mo><mi>w</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>q</mi><mi>k</mi><mo>*</mo></msubsup><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>q</mi><mi>k</mi><mo>*</mo></msubsup><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    &amp;F_k\bigl(q_\phi(\cdot \mid x_k); w\bigr) - F_k(q_k^{\ast}; w) \\
+    &amp;\quad= D_{\mathrm{KL}}\bigl(q_\phi(\cdot \mid x_k) \parallel p(z_k \mid x_k, w)\bigr) \\
+    &amp;\qquad - D_{\mathrm{KL}}\bigl(q_k^{\ast} \parallel p(z_k \mid x_k, w)\bigr)
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-amortization-gap">(14.3)</span></span></span> となる。</p>
+<p><span>【第3歩：符号の確認】</span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(\cdot \mid x_k)</annotation></semantics></math></span>
+も
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒬</mi><annotation encoding="application/x-tex">\mathcal{Q}</annotation></semantics></math></span>
+に属するから、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>q</mi><mi>k</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">q_k^{\ast}</annotation></semantics></math></span>
+の定義より式<a href="#eq:ch14-amortization-gap">(14.3)</a>の左辺は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+以上である。この非負の差を amortization gap
+と呼ぶ。推論ネットワークは全データで共有される一つの関数なので、個々の観測に対しては最良の近似から少しずれる。</p>
+</blockquote>
+<p>式<a href="#eq:ch14-amortization-gap">(14.3)</a>の読み方はこうである。System
+1
+の答えは速いが、個々の場面に対して最良とは限らない。そのずれが大きい場面、たとえば学習で見たことのない薄暗がりでは、System
+1
+の出力を初期値として反復的な更新を続け、ずれを縮める価値がある。これが本書の読みにおける
+System 2
+の熟慮の役割である。逆に、熟慮して得た答えを推論ネットワークの学習データとして使えば、次からは同じ場面を
+System 1
+で処理できるようになる。原論文が、単一のニューラルネットワークで System
+1 と System 2
+を表すとき、長い時間尺度でのパラメータの変化は学習に、短い時間尺度での変化は推論に対応すると述べている点<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>も、この読み方と整合する。つまり、System 1 と System
+2 は別々の生成モデルを持つ二つの装置ではなく、同じ個体の自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+を異なる速さと手間で下げる二つのやり方として位置づけられる。</p>
+<h3 id="subsec:ch14-system0-in-model">14.3.3　System 0
+は生成モデルのどこにあるか</h3>
+<p>それでは System 0 は、生成モデルのどこに入るのだろうか。System 0
+は推論をしない。したがって近似事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+の側にはない。System 0 が決めているのは、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+に届く観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+そのものである。</p>
+<p>ここで、エージェントが内側に持つ生成モデルと、実際に観測を生み出している外界の過程とを区別しておく必要がある。前者はエージェントが学習する予測の仕組みであり、後者はエージェントの外で物理法則に従って進む過程である。身体と環境の物理的な相互作用は、この外界の過程の一部である。同じ物体を掴んでも、硬いグリッパと柔らかい指とでは、センサに届く信号が違う。羽ばたき飛行ロボットの例では、風向きという外界の状態が柔らかい翼の変形という物理過程を経て曲げセンサの信号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+になり、その時点で風向きは線形に読み出せる形に変換されていた<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+<p>本書の読みでは、System 0 は観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を生み出す物理過程を形づくることで、System 1
+以上が解くべき推論問題の難しさそのものを変える。よく設計された身体は、外界の状態を推論しやすい形で観測に写す。そのとき推論ネットワーク
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z_k \mid x_k)</annotation></semantics></math></span>
+は単純な関数で足り、amortization gap も小さくなりやすい。原論文が、FEP
+は感覚運動のレベルから始まってすべての層で階層的に働くことを前提とし、CPC
+の定式化に現れる観測と行動はSystem 0
+の物理的な相互作用を通じて生み出される感覚運動信号であると明記していること<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>は、この位置づけと一致する。つまり、System 0
+は自由エネルギーの式の中に項としては現れないが、式に代入される観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+の質を通じて、すべての上位の層を下から支えているのである。</p>
+<h3 id="subsec:ch14-timescales">14.3.4　四つの時間尺度と、動く変数</h3>
+<p>ここまでの読みを、どの変数がどの時間尺度で動くかという観点からまとめておこう（表<a href="#tab:ch14-variables">14.3</a>）。同じ生成モデルの中で、速い層は個々の観測ごとに、遅い層は多くの観測や多くの個体にわたって変数を動かす。</p>
+<div id="tab:ch14-variables">
+<table>
+<caption>表14.3　生成モデルの言葉で読んだ System
+0/1/2/3。どの変数をどの時間尺度で動かすかに注目した本書の整理であり、とくに
+System 1 と System 2
+の列は原論文の対応（世界モデルと言語モデル）を推論の仕方の違いとして読み直したものである。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>層</strong></th>
+<th style="text-align: left;"><strong>生成モデル上の位置</strong></th>
+<th
+style="text-align: left;"><strong>速い変化（推論・応答）</strong></th>
+<th
+style="text-align: left;"><strong>遅い変化（学習・形成）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">System 0</td>
+<td style="text-align: left;">観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を生み出す身体と環境の物理過程</td>
+<td style="text-align: left;">身体の受動的な応答・反射</td>
+<td style="text-align: left;">進化と発達による身体の形の変化</td>
+</tr>
+<tr>
+<td style="text-align: left;">System 1</td>
+<td style="text-align: left;">推論ネットワーク
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z_k \mid x_k)</annotation></semantics></math></span>、習慣的な方策</td>
+<td style="text-align: left;">一回の順伝播による
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の推定</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math></span>
+と生成モデルのパラメータの学習（神経可塑性）</td>
+</tr>
+<tr>
+<td style="text-align: left;">System 2</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+の反復的な最小化、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(\pi)</annotation></semantics></math></span>
+による計画</td>
+<td style="text-align: left;">見立ての修正、想像の中での方策の比較</td>
+<td style="text-align: left;">世界モデルの学習、熟慮の結果の System 1
+への蒸留</td>
+</tr>
+<tr>
+<td style="text-align: left;">System 3</td>
+<td style="text-align: left;">共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+とその分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span></td>
+<td
+style="text-align: left;">発話と受諾判定によるコミュニケーション</td>
+<td style="text-align: left;">記号系の創発と変化（記号論的可塑性）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch14-variables">14.3</a>の System 3
+の行は、原論文の対応に直接もとづいている。原論文は、System 3
+における長い時間尺度での変化を記号創発に、短い時間尺度での変化をコミュニケーションに対応づけ、複数のエージェントが推論の過程で行うコミュニケーションを集合知における集合的な推論の過程とみなしている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。第7章の
+Metropolis–Hastings名付けゲーム（MHNG）の一回一回の発話と受諾判定は、この短い時間尺度の推論にあたる。</p>
+<h2 id="sec:ch14-cfe-hierarchy">14.4　個体の自由エネルギーから集合的自由エネルギーへ</h2>
+<p>前節で、System 1 と System 2 はエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の個体の自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+を下げる二つのやり方として読めた。では System 3
+は何を下げているのか。本節では、第11章で導いた集合的自由エネルギーを本章の観点から読み直し、個体の自由エネルギーがその中に入れ子として収まることを示す。</p>
+<blockquote>
+<p><strong>具体例：二つの地方の「しんどい」</strong></p>
+<p>ある方言で「しんどい」は「疲れた」を意味し、別の地方では同じ語が「難しい、面倒だ」の意味で多く使われているとしよう。二つの地方の人が一緒に仕事をし始めると、最初は互いの「しんどい」がうまく通じない。各人の頭の中では、自分の経験に照らして語の意味を推し量る個体の推論が進むが、それだけでは食い違いは解消しない。やりとりを重ねるうちに、職場では「しんどい」をどちらの意味で使うかという取り決めが、誰が決めたわけでもなく少しずつ定まっていく。各人が自分の経験をうまく説明しようとする努力と、職場全体で語の使い方がそろっていく過程は、同じ一つの量の別々の部分を下げている。</p>
+</blockquote>
+<h3 id="subsec:ch14-cfe-three">14.4.1　集合的自由エネルギーの三項分解</h3>
+<p>原論文は、CPC 仮説<span class="citation"
+data-cites="Taniguchi2024CPC">(Taniguchi
+2024)</span>の生成モデルに対して、集団全体の近似分布を <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q(w, z_{1:K} \mid x_{1:K}) = q(w \mid z_{1:K})\prod_{k=1}^{K} q(z_k \mid x_k)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-cfe-inference-model">(14.4)</span></span></span> と置いた<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_k \mid x_k)</annotation></semantics></math></span>
+は各エージェントが自分の観測から内部表現を推論する部分であり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{1:K})</annotation></semantics></math></span>
+は集団の言語ゲームによって推定されると想定される部分である。</p>
+<blockquote>
+<p><strong>定義：集合的自由エネルギー（第11章の再掲）</strong></p>
+<p>第3章の生成モデル（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>）と式<a href="#eq:ch14-cfe-inference-model">(14.4)</a>の近似分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+に対して <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℱ</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{F}(q) = \mathbb{E}_{q(w, z_{1:K} \mid x_{1:K})}\bigl[\log q(w, z_{1:K} \mid x_{1:K}) - \log p(w, z_{1:K}, x_{1:K})\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-cfe-def">(14.5)</span></span></span>
+を集合的自由エネルギー（collective free energy）と呼ぶ<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+</blockquote>
+<p>式<a href="#eq:ch14-cfe-def">(14.5)</a>は、第2章の変分自由エネルギーを、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人分の観測をまとめた集団全体の生成モデルに当てはめたものである。この量を、意味の読み取れる三つの項に分けよう。</p>
+<blockquote>
+<p><strong>導出：集合的自由エネルギーの三項分解</strong></p>
+<p><span>【第1歩：対数の中の積を和に開く】</span> 生成モデル（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>）と近似分布（式<a href="#eq:ch14-cfe-inference-model">(14.4)</a>）の対数をとると
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{align}
+  \log q(w, z_{1:K} \mid x_{1:K}) &amp;= \log q(w \mid z_{1:K}) + \sum_{k=1}^{K}\log q(z_k \mid x_k), \\
+  \log p(w, z_{1:K}, x_{1:K}) &amp;= \log p(w) + \sum_{k=1}^{K}\bigl[\log p(z_k \mid w) + \log p(x_k \mid z_k)\bigr]
+\end{align}</annotation></semantics></math></span><span class="formula-numbers"></span></span> である。</p>
+<p><span>【第2歩：項を組み替える】</span>
+差をとり、共有記号に関わる項と各エージェントに関わる項に並べ直す。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \log q - \log p
+    &amp;= \bigl[\log q(w \mid z_{1:K}) - \log p(w)\bigr] \\
+    &amp;\quad + \sum_{k=1}^{K}\Bigl[-\log p(x_k \mid z_k) + \log q(z_k \mid x_k) - \log p(z_k \mid w)\Bigr]
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"></span></span></p>
+<p><span>【第3歩：各項の期待値をとる】</span> 第1項の期待値は、まず
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{1:K})</annotation></semantics></math></span>
+について、次に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_{1:K} \mid x_{1:K}) = \prod_k q(z_k \mid x_k)</annotation></semantics></math></span>
+についてとれば、KLダイバージェンスの期待値になる。第2項の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log p(x_k \mid z_k)</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+だけに依存するので、期待値は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_k \mid x_k)</annotation></semantics></math></span>
+についてだけとればよい。第3項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の両方に依存するので、集団全体の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+についての期待値として残す。以上より <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="script">ℱ</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">集団レベルの正則化</mtext></munder></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo minsize="300%" maxsize="300%" stretchy="true" form="prefix">[</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体の予測誤差</mtext></munder><mo>+</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>q</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">個体レベルの正則化</mtext></munder><mo minsize="300%" maxsize="300%" stretchy="true" form="postfix">]</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{align}
+  \mathcal{F}(q)
+  &amp;= \underbrace{\mathbb{E}_{q(z_{1:K} \mid x_{1:K})}\Bigl[D_{\mathrm{KL}}\bigl(q(w \mid z_{1:K}) \parallel p(w)\bigr)\Bigr]}_{\text{集団レベルの正則化}}
+  \\
+  &amp;\quad + \sum_{k=1}^{K}\Biggl[
+     \underbrace{\mathbb{E}_{q(z_k \mid x_k)}\bigl[-\log p(x_k \mid z_k)\bigr]}_{\text{個体の予測誤差}}
+   + \underbrace{\mathbb{E}_{q}\Bigl[\log \frac{q(z_k \mid x_k)}{p(z_k \mid w)}\Bigr]}_{\text{個体レベルの正則化}}
+   \Biggr]
+\end{align}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-cfe-three-terms">(14.9)</span></span></span> を得る。</p>
+</blockquote>
+<p>式<a href="#eq:ch14-cfe-three-terms">(14.9)</a>の三つの項は、原論文の分解に対応する<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。第1項は、集団が共有する記号の分布が事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+からどれだけ離れるかを測る集団レベルの正則化（collective
+regularization）である。第2項は、各エージェントが自分の内部表現から自分の観測をどれだけうまく予測できるかを測る個体の予測誤差（individual
+prediction
+error）である。第3項は、各エージェントの内部表現が共有記号の与える事前分布からどれだけ離れるかを測る個体レベルの正則化（individual
+regularization）である<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a>。</p>
+<p>また、第2章の恒等式から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℱ</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{F}(q) = D_{\mathrm{KL}}\bigl(q \parallel p(w, z_{1:K} \mid x_{1:K})\bigr) - \log p(x_{1:K}) \ge -\log p(x_{1:K})</annotation></semantics></math></span>
+が成り立つ。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℱ</mi><annotation encoding="application/x-tex">\mathcal{F}</annotation></semantics></math></span>
+を最小にする
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+は集団全体の事後分布に近づき、その
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+についての周辺分布は第3章の集合事後分布（式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>）に近づく。つまり、集合的自由エネルギーの最小化は、第3章で立てた標的分布へ変分推論の側から近づく手続きの目的関数である。</p>
+<h3 id="subsec:ch14-nesting">14.4.2　個体の自由エネルギーの入れ子</h3>
+<p>式<a href="#eq:ch14-cfe-three-terms">(14.9)</a>の第2項と第3項を見ると、前節の個体の自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>（式<a href="#eq:ch14-individual-vfe">(14.1)</a>）と同じ形の項が並んでいることに気づく。この関係を正確に述べるために、近似分布を共有記号と内部表現が独立な平均場の形
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msub><mo>∏</mo><mi>k</mi></msub><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)\prod_k q_k(z_k)</annotation></semantics></math></span>
+に制限してみよう。</p>
+<blockquote>
+<p><strong>命題：集合的自由エネルギーにおける個体の自由エネルギーの入れ子</strong></p>
+<p>集団全体の近似分布が平均場の形
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msubsup><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w, z_{1:K}) = q(w)\prod_{k=1}^{K} q_k(z_k)</annotation></semantics></math></span>
+をとるとき、集合的自由エネルギーは、集団レベルの正則化と、各エージェントの個体の自由エネルギーを共有記号の分布で平均したものの和に分かれる。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℱ</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{F}(q) = D_{\mathrm{KL}}\bigl(q(w) \parallel p(w)\bigr) + \sum_{k=1}^{K}\mathbb{E}_{q(w)}\bigl[F_k(q_k; w)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-nesting">(14.10)</span></span></span> さらに、各エージェントの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+を固定して
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+について最小化すると、最適な共有記号の分布は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q^{\ast}(w) \propto p(w)\prod_{k=1}^{K}\exp\Bigl(\mathbb{E}_{q_k(z_k)}\bigl[\log p(z_k \mid w)\bigr]\Bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch14-qw-poe">(14.11)</span></span></span>
+となる。各エージェントの寄与は、自分の内部表現の分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+だけから計算できる因子として掛け合わされる。</p>
+</blockquote>
+<blockquote>
+<p><strong>導出：入れ子構造と最適な
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+の導出</strong></p>
+<p><span>【第1歩：平均場の形を代入する】</span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>+</mo><msub><mo>∑</mo><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\log q - \log p = \bigl[\log q(w) - \log p(w)\bigr] + \sum_k\bigl[\log q_k(z_k) - \log p(z_k \mid w) - \log p(x_k \mid z_k)\bigr]</annotation></semantics></math></span>
+である。</p>
+<p><span>【第2歩：第1項の期待値】</span> 第1項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+だけに依存するので、期待値は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+についてだけとればよく、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}\bigl(q(w) \parallel p(w)\bigr)</annotation></semantics></math></span>
+になる。</p>
+<p><span>【第3歩：エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の項の期待値】</span> 平均場の形では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+が独立なので、期待値を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+についての外側の期待値と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_k(z_k)</annotation></semantics></math></span>
+についての内側の期待値に分けられる。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mo>+</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    &amp;\mathbb{E}_{q(w)}\Bigl[\mathbb{E}_{q_k(z_k)}\bigl[-\log p(x_k \mid z_k)\bigr] \\
+    &amp;\qquad + \mathbb{E}_{q_k(z_k)}\bigl[\log q_k(z_k) - \log p(z_k \mid w)\bigr]\Bigr] \\
+    &amp;\quad= \mathbb{E}_{q(w)}\bigl[F_k(q_k; w)\bigr]
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+内側の二つの項は、それぞれ式<a href="#eq:ch14-individual-vfe">(14.1)</a>の予測誤差と
+KLダイバージェンスである。第2歩と第3歩を合わせると式<a href="#eq:ch14-nesting">(14.10)</a>を得る。</p>
+<p><span>【第4歩：<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+についての最小化】</span>
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+を固定すると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_k(q_k; w)</annotation></semantics></math></span>
+のうち
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に依存するのは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">-\mathbb{E}_{q_k(z_k)}[\log p(z_k \mid w)]</annotation></semantics></math></span>
+だけである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+によらない部分を定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></span>
+にまとめると <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℱ</mi><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathcal{F} = \mathbb{E}_{q(w)}\Bigl[\log q(w) - \log p(w) - \sum_{k=1}^{K}\mathbb{E}_{q_k(z_k)}\bigl[\log p(z_k \mid w)\bigr]\Bigr] + C
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+と書ける。右辺の期待値の中の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi mathvariant="double-struck">𝔼</mi><msub><mi>q</mi><mi>k</mi></msub></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">-\log p(w) - \sum_k \mathbb{E}_{q_k}[\log p(z_k \mid w)]</annotation></semantics></math></span>
+を正規化した分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>q</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{q}(w)</annotation></semantics></math></span>
+の負の対数とみなせば、右辺は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mover><mi>q</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}\bigl(q(w) \parallel \tilde{q}(w)\bigr)</annotation></semantics></math></span>
+に定数を加えたものになる。KLダイバージェンスは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mover><mi>q</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w) = \tilde{q}(w)</annotation></semantics></math></span>
+のときに最小値
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+をとるので、式<a href="#eq:ch14-qw-poe">(14.11)</a>を得る。</p>
+</blockquote>
+<p>命題が述べていることを言葉に戻そう。式<a href="#eq:ch14-nesting">(14.10)</a>の和の中に現れる
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo>;</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_k(q_k; w)</annotation></semantics></math></span>
+は、第5章で学んだ個体の変分自由エネルギーそのものであり、前節の読みでは
+System 1 と System 2
+が下げる量である。各エージェントは、自分の観測と自分の内部表現だけを使ってこの項を下げることができる。一方、第1項の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(q(w) \parallel p(w))</annotation></semantics></math></span>
+と、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+を平均する重みとしての
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+は、どのエージェントの頭の中にもない共有記号の分布に関わる。これを動かせるのは集団のやりとりだけであり、本章の読みではこれが
+System 3 の担当である。</p>
+<p>式<a href="#eq:ch14-qw-poe">(14.11)</a>は、第3章の Product
+of
+Experts（PoE）の構造がここにも現れることを示している。各エージェントは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="double-struck">𝔼</mi><msub><mi>q</mi><mi>k</mi></msub></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(\mathbb{E}_{q_k}[\log p(z_k \mid w)])</annotation></semantics></math></span>
+という因子を自分の手元で計算できるが、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></span>
+人分の因子を掛け合わせることは誰にもできない。作動的閉鎖のもとでこの積を計算する手続きが、第7章の
+MHNG
+や第9章の変分ベイズ名付けゲームであった。原論文はこの事情を、各エージェントは自分の個体の予測誤差と正則化の項を下げようと努め、同時にエージェント間の相互作用を通じて、どのエージェントも単独では下げられない集団レベルの正則化を集団として下げる、と表現している<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。つまり、集団は中央の制御者なしに集合的自由エネルギーの勾配を下っていく。</p>
+<h3 id="subsec:ch14-comparison">14.4.3　比較表――個体の自由エネルギーと集合的自由エネルギー</h3>
+<p>ここまでの対応を表<a href="#tab:ch14-fe-comparison">14.4</a>にまとめる。</p>
+<div id="tab:ch14-fe-comparison">
+<table>
+<caption>表14.4　個体の自由エネルギーと集合的自由エネルギーの比較。System
+0/1/2/3 との対応は本章の読みによる。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>観点</strong></th>
+<th style="text-align: left;"><strong>個体の自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span></strong></th>
+<th style="text-align: left;"><strong>集合的自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℱ</mi><annotation encoding="application/x-tex">\mathcal{F}</annotation></semantics></math></span></strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">最小化する主体</td>
+<td style="text-align: left;">エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+一人</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を共有するエージェントの集団全体</td>
+</tr>
+<tr>
+<td style="text-align: left;">観測</td>
+<td style="text-align: left;">本人の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span></td>
+<td style="text-align: left;">全員の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>（誰も一人では全部を持たない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">推論する潜在変数</td>
+<td style="text-align: left;">内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span></td>
+<td style="text-align: left;">内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">z_{1:K}</annotation></semantics></math></span>
+と共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">事前分布</td>
+<td style="text-align: left;">共有記号が与える
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span></td>
+<td style="text-align: left;">記号系の事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">正則化の項</td>
+<td style="text-align: left;">個体レベルの正則化</td>
+<td
+style="text-align: left;">個体レベルの正則化の和と集団レベルの正則化</td>
+</tr>
+<tr>
+<td style="text-align: left;">支える可塑性</td>
+<td style="text-align: left;">神経可塑性</td>
+<td style="text-align: left;">神経可塑性と記号論的可塑性</td>
+</tr>
+<tr>
+<td style="text-align: left;">最小化の手続き</td>
+<td style="text-align: left;">amortized inference
+と反復的な変分推論（第4〜6章）</td>
+<td
+style="text-align: left;">各個体の推論と言語ゲーム（第7〜10章、第11章）</td>
+</tr>
+<tr>
+<td style="text-align: left;">関係</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℱ</mi><annotation encoding="application/x-tex">\mathcal{F}</annotation></semantics></math></span>
+の中に入れ子として現れる（式<a href="#eq:ch14-nesting">(14.10)</a>）</td>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+で平均して束ね、集団レベルの正則化を加える</td>
+</tr>
+<tr>
+<td style="text-align: left;">主に担う層</td>
+<td style="text-align: left;">System 1 と System 2</td>
+<td style="text-align: left;">System 3（その下に System 0〜2
+を含む）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch14-fe-comparison">14.4</a>の「支える可塑性」の行は、System
+3
+が言語ゲームに参加する個体の学習だけに還元されないことを表している。原論文は、System
+3 の学習が個体の言語学習という System 2
+の過程だけに依存していると考えたくなるかもしれないが、System 3
+は集合的な創発システムであり、個体の神経可塑性だけでなく言語そのものの可塑性を予測符号化に用いて環境に適応する、と主張している<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。式<a href="#eq:ch14-nesting">(14.10)</a>で言えば、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math></span>
+を動かすことと
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w)</annotation></semantics></math></span>
+を動かすことは、同じ目的関数を下げる二つの別々の自由度である。原論文はこの主張から検証可能な予測も導いている。環境が変わったとき、共有された言語を作り直せる集団は、言語を固定して個体の学習だけで適応する集団よりも効率よく適応するはずであり、これはエージェントシミュレーションで比べられる<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+<p>最後に、この集合的な過程を支える経験的な証拠に触れておく。第8章で見た共同注意名付けゲームの人間実験では、相手が提案した名前を受け入れるか退けるかという参加者の判断が、他のヒューリスティックなモデルよりも
+Metropolis–Hastings法の受諾確率によってよく予測された<span
+class="citation" data-cites="Okumura2023">(Okumura et al.
+2023)</span>。原論文はこれを、CPC
+の中心的な仕組みが理論上の構成物にとどまらないことを示す直接の支持として挙げている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。</p>
+<h2 id="sec:ch14-bergson">14.5　時間の厚み――ベルクソンの多時間尺度解釈</h2>
+<p>四つの層は、なぜ「時間尺度」で区切られるのだろうか。原論文は、この問いに哲学の側から答えるために、ベルクソン（Henri
+Bergson）の時間論を多時間尺度の観点から読み直す解釈<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>を援用している。</p>
+<p>ベルクソンは、水に砂糖が溶けるのを待たねばならないという例を挙げ、出来事にはそれぞれ固有の持続があり、それを意のままに伸び縮みさせることはできないと述べた。原論文はこれを、局所的な相互作用系ごとに固有の時間尺度がある、という多元的な時間の見方として読む。認知もまた固有の時間尺度をもつ自然現象である。ベルクソンは、現実の現在は必ず一定の持続を占め、本質的に感覚運動的であると述べた。原論文は、この「現在の厚み」を、上限と下限をもつ<strong>現在の窓</strong>（window
+of the
+present）として整理する。上限について、現代の研究は心理的現在をおよそ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+秒から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math></span>
+秒程度と見積もり、下限については、ベルクソンは知覚の時間分解能としておよそ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+ミリ秒という値を引いている<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。</p>
+<p>この窓の厚みから、二重過程理論の原型が読み取れる。ベルクソンは、薄い現在に閉じた自動的な再認と、現在の厚みを使って記憶にアクセスする注意的な再認とを区別した。原論文は、前者がおおむね
+System 1 に、後者が System 2 に対応すると述べている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。さらにベルクソンは、反復によって身につく技能や習慣としての運動記憶と、一回ごとの経験をそのまま保持する純粋記憶とを区別した。原論文は運動記憶を、実際の経験に先立って行われる自己組織的な最適化と定義し直し、その結果としてできあがる行動の起こりやすさの地形を、ウォディントン（Conrad
+H. Waddington）の用語を借りて運河化された地形（canalized
+landscape）と呼ぶ。物理法則、進化、個体の学習、そして社会の規範や言語が、それぞれの時間尺度でこの地形を彫り込む。進化の時間尺度で形づくられた地形は受動歩行のような
+System 0 の振る舞いを、個体の生涯の学習で形づくられた地形は System 1 と
+System 2 の技能を、文化進化の時間尺度で形づくられた社会の地形は System 3
+の言語使用を支える<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。</p>
+<p>生物としての現在の窓は数秒に限られるが、記号システムの発明はこの限界を人為的に広げる。原論文はこれを拡張された現在の窓（extended
+window of the present）と呼ぶ<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。会話、記号によるメモ、交換記憶（transactive memory）<span
+class="citation" data-cites="Wegner1987">(Wegner
+1987)</span>、熟慮や対話の中で他者の認知資源を取り込むことによって、現在の窓は個体の生物学的な限界を越えて広がる。社会の地形との相互作用は共有された作業記憶として働き、原論文はこれを
+CPC 仮説によって説明されるものとして位置づけている。つまり、System 3
+とは、個体の頭蓋に収まらない厚みをもった現在を、言語を通じて集団で生きる層だと言い換えられる。</p>
+<h2 id="sec:ch14-beyond-skull">14.6　頭蓋を越える認知</h2>
+<p>前節の最後に現れた「共有された作業記憶」という表現は、認知がどこで起きているかという問いを呼び起こす。本節では、記憶や注意といった個体の能力を集団の水準へ持ち上げる議論と、心が頭蓋の外に広がるとする認知科学の議論を取り上げ、CPC
+の観点から両者を結ぶ。</p>
+<h3 id="subsec:ch14-collective-memory-attention">14.6.1　集団の記憶と集団の注意</h3>
+<p>Transformer の注意機構<span class="citation"
+data-cites="Vaswani2017">(Vaswani et al.
+2017)</span>は、長い系列から必要な情報を取り出す仕組みとして、人工知能の多くの分野に広がった。パー（Thomas
+Parr）、ペッツーロ（Giovanni Pezzulo）、フリストン（Karl J.
+Friston）は、マルコフ性を越えた長い文脈を扱う仕組みとしての記憶と注意を、生成モデルと能動的推論の観点から論じた<span
+class="citation" data-cites="Parr2025BeyondMarkov">(Parr et al.
+2025)</span>。この論文に寄せた論評で、筆者はその議論を個体の外へ広げることを提案した<span
+class="citation" data-cites="Taniguchi2025Beyond">(Taniguchi
+2025)</span>。</p>
+<p>論評の出発点は一つの問いである。言語の系列データの中に、取り出すに値する情報と構造を埋め込んだのは誰か。埋め込み空間の重要性はよく知られており、その背後には、語の意味が他の語との共起の分布に現れるという分布意味論<span
+class="citation" data-cites="Harris1954">(Harris
+1954)</span>がある。しかし、埋め込み空間に分布意味論として現れる言語の構造を作ったのは、個々の人間ではなく集団としての人間である<span
+class="citation" data-cites="Taniguchi2025Beyond">(Taniguchi
+2025)</span>。この問いは、記憶や注意という個体の言語能力の問題を、言語の創発という集団の問題へとつなぐ。</p>
+<p>CPC
+から見ると、創発した言語で結びつけられたエージェントの集団は、能動的推論や予測符号化を行う一つの主体とみなせる<span
+class="citation" data-cites="Taniguchi2025Beyond">(Taniguchi
+2025)</span>。この主体、すなわち System 3
+の観点からは、個体を越えた記憶と注意を考えることができる。書き言葉によって社会は情報を外部に蓄え、集合的な記憶を作る。個人はコミュニケーションを通じて他者が蓄えた記憶にアクセスできる。注意については、集団の水準の能動的推論の主体が行う注意が個々の存在に因子分解され、その各個体の脳の中で、パーらが描いた注意機構の因子分解が起こるのかもしれない<span
+class="citation" data-cites="Taniguchi2025Beyond">(Taniguchi
+2025)</span>。</p>
+<p>論評はまた、パーらが立てた「次の語の予測は言語を学ぶ最も効果的な方法か」という問いに肯定的に答えている<span
+class="citation" data-cites="Taniguchi2025Beyond">(Taniguchi
+2025)</span>。次のトークンの予測は、観測の確率分布をモデル化することにほかならない。言語が部分的にしか観測できない多数のエージェントの観測を統合し、それを構造として表しているという
+CPC
+の見方をとれば、その分布をモデル化することは人間の言語学習の本質であり、それを通じて集合的世界モデル（collective
+world model）を学ぶことになる<span class="citation"
+data-cites="Taniguchi2025Beyond Taniguchi2026GenEmCom">(Taniguchi 2025;
+Taniguchi et al.
+2026)</span>。この論点は第13章で詳しく扱った。つまり、個体の記憶と注意を語る生成モデルの言葉は、そのまま集団の記憶と注意を語る言葉へと持ち上げることができるのである。</p>
+<h3 id="subsec:ch14-extended-mind">14.6.2　拡張された心・分散認知と CPC</h3>
+<p>心は頭蓋の中に収まっているのか。この問いに否と答える議論は、認知科学の中で長い蓄積をもつ。クラーク（Andy
+Clark）とチャーマーズ（David J.
+Chalmers）は、記憶に障害のある人が持ち歩くノートが、別の人にとっての生物的な記憶と同じ機能的な役割を果たしているなら、そのノートは心の一部とみなすべきだと論じ、これを<strong>拡張された心</strong>（extended
+mind）と呼んだ<span class="citation" data-cites="Clark1998">(Clark and
+Chalmers 1998)</span>。ハッチンス（Edwin
+Hutchins）は、大型船の航海を民族誌的に調べ、船の位置を割り出す計算が、一人の航海士の頭の中ではなく、複数の乗組員と海図や計器のあいだに分散して実行されていることを示した。これを<strong>分散認知</strong>（distributed
+cognition）と呼ぶ<span class="citation"
+data-cites="Hutchins1995">(Hutchins 1995)</span>。ウェグナー（Daniel M.
+Wegner）の交換記憶は、集団の成員が「誰が何を知っているか」を共有することで、集団全体として個人を越える記憶を実現するという考え方である<span
+class="citation" data-cites="Wegner1987">(Wegner 1987)</span>。</p>
+<p>System 0/1/2/3 は、これらの議論と同じ方向を向いている。System 0
+は、心の働きの一部を脳の外の身体と環境に置く。System 3
+は、心の働きの一部を集団と記号の側に置く。原論文が、時間の観点から認知を切り分けることで内と外という空間的な区別の重要性が薄れると述べているのは、この点に関わる<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。運河化された地形が個体の内にあるか外にあるかよりも、その地形がどの時間尺度で、現在の窓に先立って形づくられたかが問題になるからである。</p>
+<p>では、CPC
+はこれらの議論に何を付け加えるのか。本書の立場からは、次の三点を挙げられる。第一に、拡張された心や分散認知は、すでにある道具や役割分担が認知をどう担うかを記述することに重心がある。これに対して
+CPC は、共有される外部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+そのものがどのように作られ、変わっていくかを、集合事後分布を標的とする推論として記述する。ノートや海図の中身がどこから来たのかを問うのである。第二に、CPC
+は、集団で共有される外部表現が何を最適化しているのかを、集合的自由エネルギー（式<a href="#eq:ch14-cfe-three-terms">(14.9)</a>）という明示的な目的関数で与える。第三に、CPC
+は作動的閉鎖を保ったままの拡張を描く。各エージェントの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+は他者から直接読み書きできないままであり、頭蓋を越えるのは内部状態ではなく記号である。式<a href="#eq:ch14-nesting">(14.10)</a>が示すとおり、個体の自由エネルギー
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math></span>
+は各自の頭の中に残り、集団レベルの正則化だけが個体の外側に置かれる。つまり、CPC
+における頭蓋を越える認知とは、脳どうしが溶け合うことではなく、閉じた脳どうしが記号を介して一つの推論を分担することである。</p>
+<h3 id="subsec:ch14-supra-conscious">14.6.3　System 3 は意識をもつか</h3>
+<p>表<a href="#tab:ch14-characteristics">14.1</a>の意識性の行で、System 3
+には「（超意識的？）」と疑問符付きの記述が与えられていた。デュルケーム（Émile
+Durkheim）の集合意識やユング（Carl G.
+Jung）の集合的無意識のように、個体を越える認知現象という考え方には長い歴史がある。原論文は時間性に焦点を当てることで、これと関連しつつも異なる問いを立てる。個体の認知と、社会の記号系の超低速の進化とのあいだにある大きな時間尺度の差から、何らかの形の意識が生じうるのか、という問いである。原論文はこれを論文の範囲を越えた開かれた問いとしたうえで、この仮説的な可能性を指すために「超意識的」という語を用いている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al.
+2025)</span>。本書もこの問いに答えを与えない。ただ、個体の意識と言語の関係については、言語がクオリア構造に上から影響しうるという仮説が既に提起されており<span
+class="citation"
+data-cites="Taniguchi2025Qualia Taniguchi2025Beyond">(Taniguchi, Oizumi,
+et al. 2025; Taniguchi
+2025)</span>、第17章でその構成論的な検討を扱う。</p>
+<h2 id="sec:ch14-to-part5">14.7　第V部への扉</h2>
+<p>本章で描いた四層の図は、第V部の各章がどの層に焦点を当てているかを示す地図としても使える。</p>
+<p>原論文は、CPC
+の感覚観測として視覚や触覚のような外受容感覚の代わりに内受容感覚を置けば、音楽、詩、パフォーマンスのような芸術的・娯楽的な表現も
+CPC の射程に入ると述べている<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>。第15章の感情の共構成は、内受容感覚という身体の内側の信号から、共有される感情語彙という
+System 3
+の外部表現が立ち上がる過程を扱う。第16章の音楽的共創は、創造性を生成だけでなく評価と受容を含む系として捉え、System
+3
+の中で作品と共同体が互いに影響し合う循環を扱う。第17章のクオリア構造は、System
+1 が与える感覚的な素材と、System 3
+で形成される言語の構造との双方向の影響を扱う。</p>
+<p>System 3
+は言語ゲームにとどまらず、制度と科学にも及ぶ。原論文は、ベルクソンが最後の主著で展開した社会的に運河化された地形の概念を引き、人々が集団で行動するとき、協調の問題を解くために社会規範、規則、道徳といった行動の水路が社会の地形に刻まれると述べている<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。科学的な探究を CPC として定式化した Collective
+Predictive Coding as a Model of Science（CPC-MS）<span class="citation"
+data-cites="Taniguchi2025CPCMS">(Taniguchi, Takagi, et al.
+2025)</span>は第18章で、人間と AI
+が共に記号系を形成する社会のアライメントは第19章で、価格や制度が分散した情報を集約する仕組みは第20章で扱う。</p>
+<p>工学の側にも課題が残る。原論文は、ロボット基盤モデルと VLA モデルが
+System 1 と System 2 の統合を進めつつあることを認めたうえで、System 0
+の受動ダイナミクスと System 3
+の社会的に形成された言語の役割を組み込むことが次の課題であると述べる<span
+class="citation" data-cites="Taniguchi2025System0123">(Taniguchi, Hirai,
+et al. 2025)</span>。CPC
+の観点からは、人間とは異なる身体をもつロボットには、その身体に合った固有の言語構造が必要になりうる<span
+class="citation"
+data-cites="Taniguchi2025System0123 Taniguchi2026RSJ">(Taniguchi, Hirai,
+et al. 2025; 谷口 2026)</span>。身体の設計（System
+0）と言語の社会的起源（System
+3）を射程に入れることが、ロボットの基盤モデルの次の課題として残されている。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>本章で確立した到達点：二重過程理論の System 1 と System 2
+に、身体と環境の物理的な相互作用を担う System 0
+と、言語・制度・科学を通じた集合知と記号創発を担う System 3
+を加えた四重過程理論、System 0/1/2/3<span class="citation"
+data-cites="Taniguchi2025System0123">(Taniguchi, Hirai, et al.
+2025)</span>を、時間尺度・表象・意識性・言語の関与・相互作用の範囲の観点から整理した。次に、個体の変分自由エネルギーを共有記号のもとで定義し、System
+1 を amortized inference、System 2
+を反復的な変分推論と期待自由エネルギーによる計画として読み、その差を
+amortization gap
+として導いた。さらに、集合的自由エネルギーを三項に分解し、平均場近似のもとで個体の自由エネルギーが集合的自由エネルギーの中に入れ子として現れること、最適な共有記号の分布が各エージェントの因子の積になることを導いた。最後に、記憶と注意を集団の水準へ持ち上げる議論<span
+class="citation" data-cites="Taniguchi2025Beyond">(Taniguchi
+2025)</span>と、拡張された心・分散認知の議論を CPC
+の観点から結んだ。</p></li>
+<li><p>留保と限界：第一に、System 1 を amortized inference、System 2
+を反復的な推論に対応させる読み、および System 0
+を観測の生成過程の側に置く読みは本書の整理であり、原論文は System 1 と
+System 2
+を世界モデルと言語モデルに対応づけている。二つの対応づけがどこまで両立するかは検討されていない（未定式化）。第二に、式<a href="#eq:ch14-nesting">(14.10)</a>の入れ子構造は平均場近似のもとで導いたものであり、原論文の構造化された近似分布（式<a href="#eq:ch14-cfe-inference-model">(14.4)</a>）では個体レベルの正則化が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の相関を含むため、きれいには分かれない。第三に、四つの層の時間尺度の境界は相対的なものであり、層の数を四つとすることの必然性は示されていない。第四に、原論文自身が述べるとおり、System
+0/1/2/3
+の動態が実世界の身体をもつ人工知能と人間の認知にどう現れるかの実証はこれからであり、身体の形態の違いが創発する言語を分けるという予測や、記号論的可塑性による集団適応の効率についての予測は未検証である（既発表の限界）。第五に、System
+3
+の「超意識的」という可能性は問いとして立てられているにすぎない（未検証）。</p></li>
+<li><p>次章以降への接続：本章で第IV部は閉じる。第11章の集合的自由エネルギー、第12章の協調行動、第13章の集合的世界モデル仮説は、いずれも
+System 3
+の働きを異なる側面から定式化したものとして、本章の四層の図の上に配置できる。第V部では、この図を地図として、内受容感覚と感情（第15章）、音楽と創造性（第16章）、クオリア構造（第17章）、科学（第18章）、人間と
+AI の共生（第19章）、市場と制度（第20章）へと CPC
+の射程を広げ、第21章で開かれた課題を整理する。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Ahmadi2019PVRNN" class="csl-entry" role="listitem">
+Ahmadi, Ahmadreza, and Jun Tani. 2019. <span>“A Novel
+Predictive-Coding-Inspired Variational <span>RNN</span> Model for Online
+Prediction and Recognition.”</span> <em>Neural Computation</em> 31 (11):
+2025–74.
+</div>
+<div id="ref-Clark1998" class="csl-entry" role="listitem">
+Clark, Andy, and David J. Chalmers. 1998. <span>“The Extended
+Mind.”</span> <em>Analysis</em> 58 (1): 7–19.
+</div>
+<div id="ref-Evans2008" class="csl-entry" role="listitem">
+Evans, Jonathan St. B. T. 2008. <span>“Dual-Processing Accounts of
+Reasoning, Judgment, and Social Cognition.”</span> <em>Annual Review of
+Psychology</em> 59: 255–78.
+</div>
+<div id="ref-Harris1954" class="csl-entry" role="listitem">
+Harris, Zellig S. 1954. <span>“Distributional Structure.”</span>
+<em>Word</em> 10 (2–3): 146–62.
+</div>
+<div id="ref-Hutchins1995" class="csl-entry" role="listitem">
+Hutchins, Edwin. 1995. <em>Cognition in the Wild</em>. MIT Press.
+</div>
+<div id="ref-Kahneman2011" class="csl-entry" role="listitem">
+Kahneman, Daniel. 2011. <em>Thinking, Fast and Slow</em>. Farrar,
+Straus; Giroux.
+</div>
+<div id="ref-McGeer1990" class="csl-entry" role="listitem">
+McGeer, Tad. 1990. <span>“Passive Dynamic Walking.”</span> <em>The
+International Journal of Robotics Research</em> 9 (2): 62–82.
+</div>
+<div id="ref-Okumura2023" class="csl-entry" role="listitem">
+Okumura, Ryota, Tadahiro Taniguchi, Yoshinobu Hagiwara, and Akira
+Taniguchi. 2023. <span>“<span>Metropolis-Hastings</span> Algorithm in
+Joint-Attention Naming Game: Experimental Semiotics Study.”</span>
+<em>Frontiers in Artificial Intelligence</em> 6: 1235231.
+</div>
+<div id="ref-Parr2025BeyondMarkov" class="csl-entry" role="listitem">
+Parr, Thomas, Giovanni Pezzulo, and Karl J. Friston. 2025. <span>“Beyond
+<span>Markov</span>: Transformers, Memory, and Attention.”</span>
+<em>Cognitive Neuroscience</em>.
+</div>
+<div id="ref-Pfeifer1999" class="csl-entry" role="listitem">
+Pfeifer, Rolf, and Christian Scheier. 1999. <em>Understanding
+Intelligence</em>. MIT Press.
+</div>
+<div id="ref-Polanyi1966" class="csl-entry" role="listitem">
+Polanyi, Michael. 1966. <em>The Tacit Dimension</em>. Doubleday.
+</div>
+<div id="ref-Shintake2018" class="csl-entry" role="listitem">
+Shintake, Jun, Vito Cacucciolo, Dario Floreano, and Herbert Shea. 2018.
+<span>“Soft Robotic Grippers.”</span> <em>Advanced Materials</em> 30
+(29): 1707035.
+</div>
+<div id="ref-Stanovich2000" class="csl-entry" role="listitem">
+Stanovich, Keith E., and Richard F. West. 2000. <span>“Individual
+Differences in Reasoning: Implications for the Rationality
+Debate?”</span> <em>Behavioral and Brain Sciences</em> 23 (5): 645–65.
+</div>
+<div id="ref-Tanaka2019PRC" class="csl-entry" role="listitem">
+Tanaka, Gouhei, Toshiyuki Yamane, Jean Benoit Héroux, et al. 2019.
+<span>“Recent Advances in Physical Reservoir Computing: A
+Review.”</span> <em>Neural Networks</em> 115: 100–123.
+</div>
+<div id="ref-Tani2003" class="csl-entry" role="listitem">
+Tani, Jun. 2003. <span>“Learning to Generate Articulated Behavior
+Through the Bottom-up and the Top-down Interaction Processes.”</span>
+<em>Neural Networks</em> 16 (1): 11–23.
+</div>
+<div id="ref-Taniguchi2024CPC" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro. 2024. <span>“Collective Predictive Coding
+Hypothesis: Symbol Emergence as Decentralized <span>Bayesian</span>
+Inference.”</span> <em>Frontiers in Robotics and AI</em> 11: 1353870.
+</div>
+<div id="ref-Taniguchi2025Beyond" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro. 2025. <span>“Beyond Individuals: Collective
+Predictive Coding for Memory, Attention, and the Emergence of
+Language.”</span> <em>Cognitive Neuroscience</em>, 1–2.
+</div>
+<div id="ref-Taniguchi2025System0123" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yuga Hirai, Masahiro Suzuki, Shingo Murata, Takato
+Horii, and Kazutoshi Tanaka. 2025. <span>“<span>System 0/1/2/3</span>:
+Quad-Process Theory for Multitimescale Embodied Collective Cognitive
+Systems.”</span> <em>Artificial Life</em> 31 (4): 465–96.
+</div>
+<div id="ref-Taniguchi2023WM" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Shingo Murata, Masahiro Suzuki, et al. 2023.
+<span>“World Models and Predictive Coding for Cognitive and
+Developmental Robotics: Frontiers and Challenges.”</span> <em>Advanced
+Robotics</em> 37 (13): 780–806.
+</div>
+<div id="ref-Taniguchi2025Qualia" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Masafumi Oizumi, Noburo Saji, Takato Horii, and
+Naotsugu Tsuchiya. 2025. <span>“Constructive Approach to Bidirectional
+Influence Between Qualia Structure and Language Emergence.”</span>
+<em>Philosophy and the Mind Sciences</em> 6.
+</div>
+<div id="ref-Taniguchi2025CPCMS" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Shiro Takagi, Jun Otsuka, Yusuke Hayashi, and Hiro
+Taiyo Hamada. 2025. <span>“Collective Predictive Coding as Model of
+Science: Formalizing Scientific Activities Towards Generative
+Science.”</span> <em>Royal Society Open Science</em> 12 (6): 241678.
+</div>
+<div id="ref-Taniguchi2026GenEmCom" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Ryo Ueda, Tomoaki Nakamura, Masahiro Suzuki, and
+Akira Taniguchi. 2026. <span>“Generative Emergent Communication: Large
+Language Model Is a Collective World Model.”</span> <em>Advanced
+Robotics</em> 40 (9): 499–524.
+</div>
+<div id="ref-Vaswani2017" class="csl-entry" role="listitem">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. 2017.
+<span>“Attention Is All You Need.”</span> <em>Advances in Neural
+Information Processing Systems</em> 30: 5998–6008.
+</div>
+<div id="ref-Wegner1987" class="csl-entry" role="listitem">
+Wegner, Daniel M. 1987. <span>“Transactive Memory: A Contemporary
+Analysis of the Group Mind.”</span> In <em>Theories of Group
+Behavior</em>, edited by Brian Mullen and George R. Goethals. Springer.
+</div>
+<div id="ref-Wei2022CoT" class="csl-entry" role="listitem">
+Wei, Jason, Xuezhi Wang, Dale Schuurmans, et al. 2022.
+<span>“Chain-of-Thought Prompting Elicits Reasoning in Large Language
+Models.”</span> <em>Advances in Neural Information Processing
+Systems</em> 35: 24824–37.
+</div>
+<div id="ref-Yamashita2008MTRNN" class="csl-entry" role="listitem">
+Yamashita, Yuichi, and Jun Tani. 2008. <span>“Emergence of Functional
+Hierarchy in a Multiple Timescale Neural Network Model: A Humanoid Robot
+Experiment.”</span> <em>PLoS Computational Biology</em> 4 (11):
+e1000220.
+</div>
+<div id="ref-Taniguchi2026RSJ" class="csl-entry" role="listitem">
+谷口忠大. 2026. <span>“<span>System
+0/1/2/3</span>：集合的認知システムの四重過程理論――集合的予測符号化が繋ぐ身体・脳・社会のマルチタイムスケール知能.”</span>
+<em>日本ロボット学会誌</em> 44 (5).
+</div>
+</div>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>原論文は第3項を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mi>k</mi></msup><mo>∣</mo><msup><mi>o</mi><mi>k</mi></msup><mo>,</mo><msup><mi>a</mi><mi>k</mi></msup><mo stretchy="false" form="postfix">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mi>k</mi></msup><mo>∣</mo><mi>w</mi><mo>,</mo><msup><mi>a</mi><mi>k</mi></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}\bigl(q(z^k \mid o^k, a^k) \parallel p(z^k \mid w, a^k)\bigr)</annotation></semantics></math></span>
+と KL の記号で略記している。式<a href="#eq:ch14-cfe-inference-model">(14.4)</a>の構造化された近似分布では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の分布が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+に依存するので、厳密には式<a href="#eq:ch14-cfe-three-terms">(14.9)</a>のように集団全体の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+についての期待値として書くのが正確である。次節の平均場近似のもとでは、この項は文字どおり
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+について平均した KLダイバージェンスになる。<a href="#fnref1"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>

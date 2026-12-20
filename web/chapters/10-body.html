@@ -1,0 +1,1230 @@
+<div id="chap:comp-mhcg">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>前章までの名付けゲームでは、一つの対象に一つの語を割り当てていた。しかし人間の言葉は「赤くて大きい四角」のように部品を組み合わせて使われ、初めて見る組み合わせにも名前を与えられる。本章ではまず、共有される記号を一語から語の並びへ広げても、集団が目指すべき標的は第3章の集合事後分布のまま変わらないことを確かめる。変わるのは、語の並びの自然さを表す言語モデルが事前の知識として加わることと、候補の数が天文学的に増えることである。名付けゲームは候補を数え上げず、話し手の提案と聞き手の判定だけで進むので、この増加に耐えられる。ただし話し手の提案を自分の事後分布どおりに出すことは難しく、学習した生成器で代用する近似が入る。その近似が何を崩しうるかを導出で示す。次に、この枠組みを三つの研究で確かめる。合成的な言語が創発するかを測った実験、事前学習済みの二つの画像説明モデルが互いの説明を選んで学び合う知識融合、そして見え方そのものが異なるエージェントのあいだの記号創発である。最後の研究からは、内部表現を互いに揃えなくても記号は共有でき、ただし見え方の違いが何を共有できるかを決める、という結論が得られる。これは第17章のクオリア構造の議論への入り口となる。</p>
+</blockquote>
+<h2 id="sec:ch10-sequence">10.1　一語から一文へ――共有表現を記号列に広げる</h2>
+<p>第7章から第9章まで、共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+はほぼ一貫して「一つの対象に一つの語」を割り当てる離散ラベルか、それを連続空間へ広げたベクトルであった。しかし私たちが日常で交わす言葉は、一語で終わることのほうが少ない。積み木遊びをする子どもに「その赤くて大きい四角を取って」と頼むとき、話し手は「赤」「大きい」「四角」という三つの部品を組み合わせて、目の前のただ一つの積み木を指している。聞き手がその組み合わせを一度も聞いたことがなくても、部品の意味さえ共有されていれば要求は通じる。本章の第一の問いは、この「部品を組み合わせて新しい対象を言い表す」性質――合成性――を、第3章の基本式の内側でどう扱えるかである。</p>
+<h3 id="subsec:ch10-why-compositional">10.1.1　なぜ部品を組み合わせるのか</h3>
+<p>合成性が何を節約しているのかを、小さな数え上げで確かめておこう。</p>
+<blockquote>
+<p><strong>具体例：積み木の名付け――丸ごとの名前と部品の組み合わせ</strong></p>
+<p>色が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+種（赤・青・緑）、形が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+種（四角・丸・三角）、大きさが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+種（大・小）の積み木があるとする。属性の組み合わせは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">3 \times 3 \times 2 = 18</annotation></semantics></math></span>
+通りである。</p>
+<ul>
+<li><p>丸ごと方式：<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>18</mn><annotation encoding="application/x-tex">18</annotation></semantics></math></span>
+通りの積み木それぞれに互いに無関係な語を一つずつ割り当てる。必要な語は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>18</mn><annotation encoding="application/x-tex">18</annotation></semantics></math></span>
+語であり、まだ一度も名付けの場面に現れていない組み合わせ（たとえば「青い小さな三角」）には、そもそも語が存在しない。</p></li>
+<li><p>合成方式：色に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+語、形に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+語、大きさに
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+語を割り当て、三語を並べて呼ぶ。必要な語は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">3 + 3 + 2 = 8</annotation></semantics></math></span>
+語で済む。しかも「青」「小さい」「三角」をそれぞれ別の場面で学んでいれば、初めて見る青い小さな三角にも名前を与えられる。</p></li>
+</ul>
+<p>属性の数や値の種類が増えるほど、この差は指数的に開く。属性が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></span>
+個でそれぞれ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>
+通りの値をとるなら、丸ごと方式は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mi>m</mi></msup><annotation encoding="application/x-tex">n^m</annotation></semantics></math></span>
+語、合成方式は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">mn</annotation></semantics></math></span>
+語を要する。</p>
+</blockquote>
+<p>この例の後半が示しているのが、<strong>合成性</strong>（compositionality）と汎化（generalization）の結びつきである。<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>は、合成性を「単純な要素を組み合わせて複雑な表現を構成する能力」、汎化を「学習したパターンを新しい状況に適用する能力」と述べ、Metropolis–Hastings名付けゲーム（Metropolis–Hastings
+naming game;
+MHNG）のもとで創発する言語にこれらの性質が現れるかを初めて正面から調べた。前章までの単一ラベル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+では、新しい対象に名を与えるには新しい語を一つ足すしかない。語を並べた列を共有表現にして初めて、見たことのない組み合わせに既存の部品で名前を与える道が開ける。</p>
+<h3 id="subsec:ch10-sequence-model">10.1.2　記号列を共有表現とする生成モデル</h3>
+<p>では、第3章の基本生成モデル（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>）のどこを変えればよいだろうか。答えは、共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の値域と、その事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の中身だけである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を有限の語彙
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒱</mi><annotation encoding="application/x-tex">\mathcal{V}</annotation></semantics></math></span>
+から選んだ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+個の語の列とし、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を「どのような語の並びが出やすいか」を表す分布に置き換える。</p>
+<blockquote>
+<p><strong>定義：記号列を共有表現とするCPC生成モデル</strong></p>
+<p>語彙を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒱</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒱</mi><mo stretchy="false" form="prefix">|</mo></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{V} = \{v_1, \ldots, v_{|\mathcal{V}|}\}</annotation></semantics></math></span>、記号列の長さを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+とし、共有表現を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>w</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w = (w_1, \ldots, w_L)</annotation></semantics></math></span>（各
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>ℓ</mi></msub><mo>∈</mo><mi mathvariant="script">𝒱</mi></mrow><annotation encoding="application/x-tex">w_\ell \in \mathcal{V}</annotation></semantics></math></span>）とする。共有表現の事前分布を、前の語に条件づけて次の語を生成する自己回帰型の分布
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>ℓ</mi><mo>=</mo><mn>2</mn></mrow><mi>L</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>ℓ</mi></msub><mo>∣</mo><msub><mi>w</mi><mrow><mn>1</mn><mo>:</mo><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(w) = p(w_1)\prod_{\ell=2}^{L} p(w_\ell \mid w_{1:\ell-1})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-seq-prior">(10.1)</span></span></span>
+で与え、それ以外の因子は第3章と同じく <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(w, z_{1:K}, x_{1:K}) = p(w)\prod_{k=1}^{K} p(z_k \mid w)\,p(x_k \mid z_k)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-seq-generative">(10.2)</span></span></span>
+とおく。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+は記号列全体を読んだうえでエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現を予測する分布である。</p>
+</blockquote>
+<p>式<a href="#eq:ch10-seq-generative">(10.2)</a>は、見た目のうえでは式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>とまったく同じである。変わったのは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の住む空間が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒱</mi><annotation encoding="application/x-tex">\mathcal{V}</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="script">𝒱</mi><mi>L</mi></msup><annotation encoding="application/x-tex">\mathcal{V}^L</annotation></semantics></math></span>
+に広がったことと、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+が語の並びの統計を担う言語モデル型の構造事前分布になったことの二点だけである。第3章で予告したとおり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を文やキャプションへ広げたとき
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は「どのような文が自然か」を表す分布の役割を引き受ける。<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>の生成過程では、先頭の語を語彙上の一様分布から選び、以降の語を再帰型ニューラルネットワーク（Gated
+Recurrent Unit;
+GRU）の出力するソフトマックス分布から順に選んでいる。これは式<a href="#eq:ch10-seq-prior">(10.1)</a>をニューラルネットワークで実装した一例である。</p>
+<p>ここで、生成モデルの構造が保たれたことの帰結を確認しておく。式<a href="#eq:ch10-seq-generative">(10.2)</a>の積構造は第3章の二つの条件付き独立性（主体間の独立と、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+による
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+の媒介）だけから導かれていたから、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が列になってもその導出は一字も変わらない。したがって集合事後分布もそのまま
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>w</mi><mo>∈</mo><msup><mi mathvariant="script">𝒱</mi><mi>L</mi></msup></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  P(w \mid x_{1:K}) = \frac{1}{Z(x_{1:K})}\,p(w)\prod_{k=1}^{K} p(x_k \mid w),
+  \qquad
+  Z(x_{1:K}) = \sum_{w \in \mathcal{V}^L} p(w)\prod_{k=1}^{K} p(x_k \mid w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-seq-posterior">(10.3)</span></span></span> となる。式<a href="#eq:ch10-seq-posterior">(10.3)</a>は、記号列であっても集団が目指す標的は第3章の集合事後分布であり、各エージェントは自分の内部表現を積分した証拠
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+だけを持ち寄ればよいことを述べている。</p>
+<h3 id="subsec:ch10-combinatorial">10.1.3　組み合わせ爆発と、比だけで済むことの意味</h3>
+<p>ただし、式<a href="#eq:ch10-seq-posterior">(10.3)</a>の正規化定数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z(x_{1:K})</annotation></semantics></math></span>
+の和は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="script">𝒱</mi><mi>L</mi></msup><annotation encoding="application/x-tex">\mathcal{V}^L</annotation></semantics></math></span>
+全体をわたる。<span class="citation" data-cites="Hoang2024ICDL">Hoang,
+Matsui, et al. (2024)</span>の実験設定である語彙
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>
+語・長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math></span>
+の記号列なら、候補の数は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>100</mn><mn>10</mn></msup><mo>=</mo><msup><mn>10</mn><mn>20</mn></msup></mrow><annotation encoding="application/x-tex">100^{10} = 10^{20}</annotation></semantics></math></span>
+に達する。全候補について尤度を並べて掛け合わせる計算は、中央計算機があったとしても現実的ではない。第3章の末尾で「<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が組み合わせ爆発を起こす空間になれば、尤度の表を流すこと自体が不可能になる」と述べた事態が、ここで具体的な数字になったわけである。</p>
+<p>第2章で学んだ
+Metropolis–Hastings法（MH法）では、現在の状態と提案された状態との確率の比さえ評価できれば、正規化定数を一度も計算せずに標的分布からサンプルを得られる。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>20</mn></msup><annotation encoding="application/x-tex">10^{20}</annotation></semantics></math></span>
+個の候補のすべてを比べる必要はなく、話し手が提案する一本の文と、聞き手がいま採用している一本の文とを比べればよい。つまり、記号列への拡張で増えるのは「列挙すべき候補の数」であって、「一回のやりとりで評価すべき量」ではない。MHNGが一語から一文へそのまま持ち上がる理由はここにある。次節では、その持ち上げを具体的な導出として確かめ、同時に、記号列だからこそ避けられない近似がどこに入るのかを見ていく。</p>
+<h2 id="sec:ch10-mhng-sequence">10.2　記号列のMHNG――受諾比と自己整合近似</h2>
+<p>記号列を発話し合うエージェントは、頭の中にどのような部品を持てばよいだろうか。第7章のMHNGと深層生成モデルの組み合わせ<span
+class="citation" data-cites="Taniguchi2023MHNG">(Taniguchi et al.
+2023)</span>では、各エージェントは観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+から内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を得る知覚のモデルと、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+と語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を結ぶカテゴリのモデルを持っていた。<span class="citation"
+data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>はこの後者を記号列向けに作り替え、各エージェントに二つの変分オートエンコーダ（variational
+autoencoder; VAE）を直列に持たせる Inter-VAE+VAE
+モデルを提案した。本節ではこのモデルを足場にして、記号列のMHNGで受諾比がどう計算され、どこに近似が入るのかを一行ずつ確かめる。</p>
+<h3 id="subsec:ch10-two-vaes">10.2.1　知覚のVAEと言語のVAE</h3>
+<p>一つ目のVAEは知覚を担う。画像などの観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+をエンコーダ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z_k \mid x_k)</annotation></semantics></math></span>
+で内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+へ圧縮し、デコーダ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_\theta(x_k \mid z_k)</annotation></semantics></math></span>
+で観測を再構成する。<span class="citation"
+data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>はここに、KL項の重み
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>
+を大きくとって潜在空間の各次元を観測の生成要因へ揃えやすくする
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+を用いた。二つ目のVAEは言語を担う。エンコーダ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\gamma(w \mid z_k)</annotation></semantics></math></span>
+は内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を初期状態としてGRUを回し、各時刻の出力を Gumbel-Softmax と
+straight-through 推定量で離散化して、長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></span>
+の語の列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>w</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w = (w_1, \ldots, w_L)</annotation></semantics></math></span>
+を一語ずつ生成する。デコーダ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_\sigma(z_k \mid w)</annotation></semantics></math></span>
+は受け取った記号列をGRUで読み込み、最後の隠れ状態から内部表現のガウス分布の平均と分散を出力する。つまり、第3章の因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)</annotation></semantics></math></span>
+を知覚のVAEが、因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+を言語のVAEのデコーダが受け持つ。</p>
+<p>二人のエージェントを並べると、共有される記号列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+から各自の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を経て各自の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+が生成される、図<a href="#fig:ch10-mhcg">10.1</a>(a)の構造になる。<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>はこの二つのVAEの結合を、要素PGMを束ねる Neuro-SERKET<span
+class="citation" data-cites="Taniguchi2020NeuroSERKET">(Taniguchi et al.
+2020)</span>
+の言葉で説明している。一人のエージェントの内側では知覚のVAEと言語のVAEが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を介して結ばれ（VAE+VAE）、二人のあいだでは二つの言語のVAEが共有ノード
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を共通の親とする tail-to-tail
+の形で結ばれる（Inter-VAE）。第4章で問うた「別々の頭に分断された要素PGMのあいだで、どうやってメッセージを渡すのか」に対して、この後者の結合をMHNGで推論するというのが答えである。</p>
+<figure id="fig:ch10-mhcg" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch10-mhcg.png" alt="" />
+<figcaption>図10.1　記号列を共有表現とするCPCと、それを推論する言語ゲーム。(a)
+共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>w</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w=(w_1,\ldots,w_L)</annotation></semantics></math></span>
+は自己回帰型の構造事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+をもつ記号列であり、各エージェントの内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">z_1, z_2</annotation></semantics></math></span>
+は互いに異なる空間（次元
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>≠</mo><msub><mi>d</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">d_1 \neq d_2</annotation></semantics></math></span>
+でもよい）に置かれる。中央の点線は作動的閉鎖を表す。(b)
+1往復の手続。話し手が自分の内部表現から記号列を提案し、聞き手は自分の内部表現に対する尤度の比だけで受諾を判定する。受諾・棄却の結果を使って聞き手が自分のモデルを更新し、役割を交代して繰り返す。<span
+class="citation"
+data-cites="Hoang2024ICDL Matsui2025MHCG Ochiai2026Hetero">Hoang,
+Matsui, et al. (2024; Matsui et al. 2025; Ochiai et al.
+2026)</span>の設定を本書の記法で描き直した。</figcaption>
+</figure>
+<h3 id="subsec:ch10-acceptance">10.2.2　受諾比の導出</h3>
+<p>手続は第7章と同じ交互の形をとる。各エージェントはまず自分の観測から内部表現をサンプルし、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{Sp}}</annotation></semantics></math></span>（話し手）と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{Li}}</annotation></semantics></math></span>（聞き手）を固定する。この条件のもとで、二人が共有する記号列の標的は
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>≜</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>,</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mrow><msup><mi>w</mi><mo>′</mo></msup><mo>∈</mo><msup><mi mathvariant="script">𝒱</mi><mi>L</mi></msup></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \pi(w) \triangleq p(w \mid z_{\mathrm{Sp}}, z_{\mathrm{Li}}) = \frac{p(w)\,p(z_{\mathrm{Sp}} \mid w)\,p(z_{\mathrm{Li}} \mid w)}{\sum_{w&#39; \in \mathcal{V}^L} p(w&#39;)\,p(z_{\mathrm{Sp}} \mid w&#39;)\,p(z_{\mathrm{Li}} \mid w&#39;)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-target">(10.4)</span></span></span> である。式<a href="#eq:ch10-target">(10.4)</a>は、第3章の集合事後分布の各因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+を、いまサンプルした内部表現に対する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+で置き換えた形をしている。分母の和は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="script">𝒱</mi><mi>L</mi></msup><annotation encoding="application/x-tex">\mathcal{V}^L</annotation></semantics></math></span>
+全体をわたるので、誰にも計算できない。話し手は自分の内部表現だけから記号列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>w</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">w^\star</annotation></semantics></math></span>
+を提案し、聞き手は自分がいま採用している記号列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>w</mi><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow></msup><annotation encoding="application/x-tex">w^{[\mathrm{Li}]}</annotation></semantics></math></span>
+と比べて受諾を決める。提案分布として、話し手が自分の内部表現のもとでの事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+をそのまま使えたとしよう。</p>
+<blockquote>
+<p><strong>導出：記号列のMHNGにおける受諾比</strong></p>
+<p>話し手の事後分布はベイズ則より <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(w \mid z_{\mathrm{Sp}}) = \frac{p(w)\,p(z_{\mathrm{Sp}} \mid w)}{p(z_{\mathrm{Sp}})}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-speaker-posterior">(10.5)</span></span></span>
+である。この提案は現在の状態に依存しない独立型の提案なので、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(w^\star \mid w) = p(w^\star \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+である。現在の状態を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><msup><mi>w</mi><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow></msup></mrow><annotation encoding="application/x-tex">w = w^{[\mathrm{Li}]}</annotation></semantics></math></span>
+と書くと、第2章のMH法の受諾比は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  R = \frac{\pi(w^\star)\,Q(w \mid w^\star)}{\pi(w)\,Q(w^\star \mid w)}
+    = \frac{\pi(w^\star)\,p(w \mid z_{\mathrm{Sp}})}{\pi(w)\,p(w^\star \mid z_{\mathrm{Sp}})}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-mh-ratio-def">(10.6)</span></span></span> となる。式<a href="#eq:ch10-target">(10.4)</a>を代入すると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+の分母の和は分子と分母に共通なので消え、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\pi(w^\star)}{\pi(w)} = \frac{p(w^\star)\,p(z_{\mathrm{Sp}} \mid w^\star)\,p(z_{\mathrm{Li}} \mid w^\star)}{p(w)\,p(z_{\mathrm{Sp}} \mid w)\,p(z_{\mathrm{Li}} \mid w)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-target-ratio">(10.7)</span></span></span> が残る。一方、式<a href="#eq:ch10-speaker-posterior">(10.5)</a>を代入すると
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{Sp}})</annotation></semantics></math></span>
+が約分されて <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{p(w \mid z_{\mathrm{Sp}})}{p(w^\star \mid z_{\mathrm{Sp}})} = \frac{p(w)\,p(z_{\mathrm{Sp}} \mid w)}{p(w^\star)\,p(z_{\mathrm{Sp}} \mid w^\star)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-proposal-ratio">(10.8)</span></span></span> となる。式<a href="#eq:ch10-target-ratio">(10.7)</a>と式<a href="#eq:ch10-proposal-ratio">(10.8)</a>を掛けると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w^\star)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{Sp}} \mid w^\star)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{Sp}} \mid w)</annotation></semantics></math></span>
+がそれぞれ分子と分母で打ち消し合い、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  R = \frac{p(z_{\mathrm{Li}} \mid w^\star)}{p(z_{\mathrm{Li}} \mid w^{[\mathrm{Li}]})},
+  \qquad
+  r = \min(1, R)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-acceptance">(10.9)</span></span></span> が得られる。</p>
+</blockquote>
+<p>式<a href="#eq:ch10-acceptance">(10.9)</a>は、<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>の受諾確率（同論文の式(7)）と同じ形である。聞き手が計算するのは、提案された記号列と自分の記号列のそれぞれについて、自分の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{Li}}</annotation></semantics></math></span>
+をどれだけうまく予測できるかの比だけである。話し手の内部表現も、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>20</mn></msup><annotation encoding="application/x-tex">10^{20}</annotation></semantics></math></span>
+項の和も現れない。</p>
+<p>ここで、記号列への拡張に固有の観察が一つある。言語モデル型の事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は、式<a href="#eq:ch10-target-ratio">(10.7)</a>と式<a href="#eq:ch10-proposal-ratio">(10.8)</a>のあいだで約分されて受諾比から消えた。文の自然さは話し手の提案の段階ですでに織り込まれているので、聞き手が改めて評価し直す必要はない。ただしこの約分は、話し手の事後分布が標的と同じ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+を使っていることに依存している。エージェントごとに異なる言語モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{Sp}}(w)</annotation></semantics></math></span>
+を持つなら、受諾比には
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>p</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w^\star)/p_{\mathrm{Sp}}(w^\star)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{Sp}}(w)/p(w)</annotation></semantics></math></span>
+の積が残る。これは次項以降で扱う提案分布の近似と同じ種類のずれであり、話し手側の分布が標的の因子と食い違えば、その食い違いがそのまま受諾比の誤差になる。</p>
+<h3 id="subsec:ch10-amortized-proposal">10.2.3　提案分布の近似とその学習</h3>
+<p>前項の導出は、話し手が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+から記号列をサンプルできることを前提にしていた。ところが式<a href="#eq:ch10-speaker-posterior">(10.5)</a>の分母
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mi>w</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{Sp}}) = \sum_{w} p(w)\,p(z_{\mathrm{Sp}} \mid w)</annotation></semantics></math></span>
+もまた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="script">𝒱</mi><mi>L</mi></msup><annotation encoding="application/x-tex">\mathcal{V}^L</annotation></semantics></math></span>
+全体の和であり、この事後分布から厳密にサンプルするのは難しい。<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>は、言語のVAEのエンコーダ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\gamma(w \mid z)</annotation></semantics></math></span>
+を提案分布として使い、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p_\sigma(w \mid z_{\mathrm{Sp}}) \approx q_\gamma(w \mid z_{\mathrm{Sp}})
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-approx">(10.10)</span></span></span>
+とおいた（同論文の式(6)）。内部表現を入れれば記号列の分布が一度の順伝播で出てくるエンコーダを、事後分布の代わりに使うわけである。第4章で学んだ
+amortized
+inference――データごとに最適化をやり直さず、一つの推論ネットワークで事後分布を近似すること――を、記号列の提案に用いたものにあたる。</p>
+<p>この置き換えは放置されているわけではない。エンコーダ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>γ</mi></msub><annotation encoding="application/x-tex">q_\gamma</annotation></semantics></math></span>
+は、デコーダと事前分布が定める真の事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_\sigma(w \mid z)</annotation></semantics></math></span>
+に近づくように学習される。<span class="citation"
+data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>はその目的関数を、両者のKLダイバージェンスから出発してELBOの形に書き直している。その変形を確かめておこう。</p>
+<blockquote>
+<p><strong>導出：言語のVAEのELBO</strong></p>
+<p>近似分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\gamma(w \mid z)</annotation></semantics></math></span>
+と真の事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_\sigma(w \mid z) = p(w)\,p_\sigma(z \mid w)/p_\sigma(z)</annotation></semantics></math></span>
+のKLダイバージェンスを定義どおりに書く。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  D_{\mathrm{KL}}\bigl(q_\gamma(w \mid z)\,\|\,p_\sigma(w \mid z)\bigr)
+  = \mathbb{E}_{q_\gamma(w \mid z)}\bigl[\log q_\gamma(w \mid z) - \log p_\sigma(w \mid z)\bigr]
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"></span></span> 真の事後分布の対数を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p_\sigma(w \mid z) = \log p(w) + \log p_\sigma(z \mid w) - \log p_\sigma(z)</annotation></semantics></math></span>
+と展開して代入する。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>γ</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><msub><mi>q</mi><mi>γ</mi></msub></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><msub><mi mathvariant="double-struck">𝔼</mi><msub><mi>q</mi><mi>γ</mi></msub></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  D_{\mathrm{KL}}\bigl(q_\gamma \,\|\, p_\sigma(\cdot \mid z)\bigr)
+  = \mathbb{E}_{q_\gamma}\bigl[\log q_\gamma(w \mid z) - \log p(w)\bigr] - \mathbb{E}_{q_\gamma}\bigl[\log p_\sigma(z \mid w)\bigr] + \log p_\sigma(z)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"></span></span> 最後の項
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p_\sigma(z)</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を含まないので期待値の外に出した。第1項は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(q_\gamma(w \mid z)\,\|\,p(w))</annotation></semantics></math></span>
+そのものである。移項して整理すると <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>σ</mi><mo>,</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="2.0em"></mspace><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>γ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation}
+  \begin{aligned}
+    \log p_\sigma(z)
+    &amp;= \underbrace{\mathbb{E}_{q_\gamma(w \mid z)}\bigl[\log p_\sigma(z \mid w)\bigr]
+      - D_{\mathrm{KL}}\bigl(q_\gamma(w \mid z)\,\|\,p(w)\bigr)}_{\mathcal{L}(\sigma, \gamma)} \\
+    &amp;\qquad
+    + D_{\mathrm{KL}}\bigl(q_\gamma(w \mid z)\,\|\,p_\sigma(w \mid z)\bigr)
+  \end{aligned}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-elbo-identity">(10.13)</span></span></span> を得る。左辺
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p_\sigma(z)</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span>
+に依存しないから、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span>
+について
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>σ</mi><mo>,</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{L}(\sigma, \gamma)</annotation></semantics></math></span>
+を最大化することは、右辺最後のKLダイバージェンスを最小化すること、すなわち近似<a href="#eq:ch10-approx">(10.10)</a>を良くすることと同値である。</p>
+</blockquote>
+<p>式<a href="#eq:ch10-elbo-identity">(10.13)</a>の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>σ</mi><mo>,</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{L}(\sigma, \gamma)</annotation></semantics></math></span>
+は、<span class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et
+al.
+(2024)</span>の言語のVAEのELBO（同論文の式(10)）である。第1項は「生成した記号列から自分の内部表現をどれだけ復元できるか」、第2項は「生成する記号列が事前分布からどれだけ離れるか」を測る。なお<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>は、このELBOの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+について「典型的には一様分布を仮定する」と述べており、生成過程の記述（先頭の語のみ一様で、以降はGRUで生成）とは扱いを分けている。式<a href="#eq:ch10-seq-prior">(10.1)</a>の構造事前分布を学習の段階でどこまで明示的に持ち込むかは、実装ごとに異なる設計の選択である。</p>
+<h3 id="subsec:ch10-self-consistency">10.2.4　近似が崩れたときに何が残るか</h3>
+<p>では、近似<a href="#eq:ch10-approx">(10.10)</a>が完全には成り立たないとき、聞き手が式<a href="#eq:ch10-acceptance">(10.9)</a>を使い続けると何が起きるのか。正しい受諾比との差を、提案分布を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></span>
+にしたまま計算し直してみる。</p>
+<blockquote>
+<p><strong>導出：近似した提案分布のもとでの受諾比の残差</strong></p>
+<p>提案分布が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+のとき、MH法の正しい受諾比は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  R_{\mathrm{exact}} = \frac{\pi(w^\star)\,q(w \mid z_{\mathrm{Sp}})}{\pi(w)\,q(w^\star \mid z_{\mathrm{Sp}})}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"></span></span> である。式<a href="#eq:ch10-target-ratio">(10.7)</a>の右辺のうち
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w^\star)\,p(z_{\mathrm{Sp}} \mid w^\star)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)\,p(z_{\mathrm{Sp}} \mid w)</annotation></semantics></math></span>
+を式<a href="#eq:ch10-speaker-posterior">(10.5)</a>で書き直すと、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{Sp}})</annotation></semantics></math></span>
+が約分されて <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \frac{\pi(w^\star)}{\pi(w)} = \frac{p(w^\star \mid z_{\mathrm{Sp}})}{p(w \mid z_{\mathrm{Sp}})} \cdot \frac{p(z_{\mathrm{Li}} \mid w^\star)}{p(z_{\mathrm{Li}} \mid w)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"></span></span> となる。これを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">R_{\mathrm{exact}}</annotation></semantics></math></span>
+に代入し、真の事後分布と近似の比を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>≜</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho(w) \triangleq p(w \mid z_{\mathrm{Sp}})/q(w \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+とおくと、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mi>R</mi><mo>⋅</mo><mfrac><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}
+  R_{\mathrm{exact}}
+  = \frac{p(z_{\mathrm{Li}} \mid w^\star)}{p(z_{\mathrm{Li}} \mid w)} \cdot \frac{p(w^\star \mid z_{\mathrm{Sp}})}{q(w^\star \mid z_{\mathrm{Sp}})} \cdot \frac{q(w \mid z_{\mathrm{Sp}})}{p(w \mid z_{\mathrm{Sp}})}
+  = R \cdot \frac{\rho(w^\star)}{\rho(w)}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-residual">(10.16)</span></span></span> を得る。ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+は式<a href="#eq:ch10-acceptance">(10.9)</a>の聞き手側の尤度比である。</p>
+</blockquote>
+<p>式<a href="#eq:ch10-residual">(10.16)</a>が言っているのは、聞き手の尤度比
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></span>
+が正しい受諾比と一致するのは、比
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho(w)</annotation></semantics></math></span>
+が提案されうるすべての記号列で同じ値をとるとき、つまり
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+が一致するときに限られるということである。話し手の記号列生成器（エンコーダ）が、自分の記号列解釈器（デコーダ）と事前分布が含意する事後分布と整合していればいるほど、残差
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho(w^\star)/\rho(w)</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+に近づく。</p>
+<p><span class="citation" data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>は、<span class="citation"
+data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>に由来するこの置き換え
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid z_{\mathrm{Sp}}) \approx q(w \mid z_{\mathrm{Sp}})</annotation></semantics></math></span>
+を<strong>自己整合近似</strong>（self-consistency
+approximation）と呼んだ。そのうえで、この近似は学習の初期には弱く、また実装上のやりとりは一続きのマルコフ連鎖ではないことから、式<a href="#eq:ch10-acceptance">(10.9)</a>を厳密な事後サンプリングとしてではなく、聞き手側の知覚にもとづく近似的な受諾規則として扱うと明記している。近似の程度は経験的に診断されている。デコーダ側とエンコーダ側の対数スコアの順位相関（スピアマン相関）は、学習開始時（エポック
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>）の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.03</mn></mrow><annotation encoding="application/x-tex">-0.03</annotation></semantics></math></span>
+から、エポック
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>40</mn><annotation encoding="application/x-tex">40</annotation></semantics></math></span>
+でおよそ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.77</mn><annotation encoding="application/x-tex">0.77</annotation></semantics></math></span>
+まで上がり、有限の候補上で測った両分布のJensen–Shannonダイバージェンスは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.660</mn><annotation encoding="application/x-tex">0.660</annotation></semantics></math></span>
+からおよそ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.35</mn><annotation encoding="application/x-tex">0.35</annotation></semantics></math></span>
+まで下がった（後述の Hetero1 条件）<span class="citation"
+data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>。ゲームと学習を繰り返すうちに、話し手の生成器と自分の解釈器が互いに整合していくわけである。</p>
+<p>つまり、記号列のMHNGは二層の構造をもつ。標的が第3章の集合事後分布であり、聞き手は自分の尤度比だけを見ればよいという骨格は、記号列でも厳密に保たれる。一方で、話し手がその骨格どおりに提案するには自分の事後分布からのサンプルが要り、記号列空間ではそれを
+amortized inference
+で近似するしかない。この近似の質が、手続が標的にどれだけ忠実かを決める。</p>
+<h2 id="sec:ch10-compositionality">10.3　合成性と汎化は現れたか</h2>
+<p>標的と手続が整ったところで、実験に目を移そう。問いは二つある。MHNGで記号列をやりとりしたエージェントのあいだに、部品を組み合わせる構造をもった言語が生まれるか。そしてその言語は、訓練で見たことのない対象にも通用するか。</p>
+<h3 id="subsec:ch10-topsim">10.3.1　合成性をどう測るか</h3>
+<p>合成性は目で見て判断しにくい性質なので、数値で測る工夫が要る。創発コミュニケーション（emergent
+communication）の研究でよく使われるのが、トポグラフィック類似度（topographic
+similarity;
+TopSim）である。対象どうしの「意味の距離」と、それらに付いたメッセージどうしの「記号列の距離」を全ペアについて計算し、二つの距離の順位相関をとる。意味が近い対象ほどメッセージも近いなら相関は高くなる。</p>
+<blockquote>
+<p><strong>具体例：三つの積み木で測るTopSim</strong></p>
+<p>赤い四角（対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>）、赤い丸（対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>）、青い丸（対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>）の三つを考え、意味の距離を「異なる属性の数」で測る。対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+は形だけが違うので距離
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>、対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+は色も形も違うので距離
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>、対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+は色だけが違うので距離
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+である。</p>
+<ul>
+<li><p>合成的な言語：対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1, 2, 3</annotation></semantics></math></span>
+をそれぞれ「ア・カ」「ア・キ」「イ・キ」と呼ぶ（一語目が色、二語目が形）。何文字目が違うかを数える距離で測ると、記号列の距離も
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1, 2, 1</annotation></semantics></math></span>
+となり、意味の距離と完全に同じ順序になる。</p></li>
+<li><p>丸ごとの言語：三つを「ア・カ」「イ・キ」「ウ・ク」と呼ぶ。記号列の距離はどのペアでも
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+になり、意味の距離との対応は失われる。</p></li>
+</ul>
+<p>前者ではメッセージの部分が対象の属性に対応しているので、意味の近さがそのまま記号列の近さに写る。TopSimはこの写り方の度合いを一つの数にまとめたものである。</p>
+</blockquote>
+<p><span class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et
+al. (2024)</span>は TopSim に加えて、相互情報量ギャップ（mutual
+information gap;
+MIG）も用いた。こちらは、データの生成要因（形、大きさ、回転など）のそれぞれについて、表現のどの成分とどれだけ情報を共有しているかを測り、最も強く結びつく成分と二番目の成分との差を見る指標である。一つの要因が一つの成分にだけ強く対応していれば値が大きくなる。</p>
+<h3 id="subsec:ch10-icdl-results">10.3.2　Inter-VAE+VAE の実験</h3>
+<p>実験には、もつれを解いた表現（disentangled
+representation）の研究で広く使われる二つの画像データセットが用いられた<span
+class="citation" data-cites="Hoang2024ICDL">(Hoang, Matsui, et al.
+2024)</span>。dSprites
+は形・大きさ・回転・縦横の位置という五つの生成要因をもつ二次元図形の画像であり、3Dshapes
+は床・壁・物体の色相、大きさ、形、向きという六つの生成要因をもつ三次元物体の画像である。</p>
+<p>この実験の設計で重要なのは、二人のエージェントに同じ物体を異なる角度から見せたことである。dSprites
+では、エージェントAには回転
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+とその隣の向きの画像を、エージェントBには同じ物体を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+だけ回した向きとその隣の向きの画像を与え、それぞれ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mo>,</mo><mn>864</mn></mrow><annotation encoding="application/x-tex">36{,}864</annotation></semantics></math></span>
+枚とした。3Dshapes では、Aには
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">-30</annotation></semantics></math></span>・<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>25</mn></mrow><annotation encoding="application/x-tex">-25</annotation></semantics></math></span>・<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>21</mn></mrow><annotation encoding="application/x-tex">-21</annotation></semantics></math></span>
+度、Bには
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>21</mn></mrow><annotation encoding="application/x-tex">+21</annotation></semantics></math></span>・<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>25</mn></mrow><annotation encoding="application/x-tex">+25</annotation></semantics></math></span>・<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">+30</annotation></semantics></math></span>
+度の向きの画像を各
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">96{,}000</annotation></semantics></math></span>
+枚与えた。テストには残りの向きの画像（dSprites で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>663</mn><mo>,</mo><mn>552</mn></mrow><annotation encoding="application/x-tex">663{,}552</annotation></semantics></math></span>
+枚、3Dshapes で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>288</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">288{,}000</annotation></semantics></math></span>
+枚）を使い、どちらのエージェントも訓練で見ていない向きへの汎化を調べた。同じ場面を別の視点から見る二人の人間という状況を、データの分け方で作ったわけである。語彙は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>
+語、記号列の長さは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math></span>
+語、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\beta = 10</annotation></semantics></math></span>
+とし、知覚のVAEを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>500</mn><annotation encoding="application/x-tex">500</annotation></semantics></math></span>
+反復学習した後、MHNGによる言語のVAEの学習を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>500</mn><annotation encoding="application/x-tex">500</annotation></semantics></math></span>
+反復行った。各実験は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math></span>
+回行って平均をとっている。</p>
+<div id="tab:ch10-icdl">
+<table>
+<caption>表10.1　Inter-VAE+VAE の合成性指標（<span class="citation"
+data-cites="Hoang2024ICDL">(Hoang, Matsui, et al. 2024)</span>の Table I
+より転載）。比較対象は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-TCVAE（いずれも
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\beta=10</annotation></semantics></math></span>）と、Lewisの参照ゲームで学習する
+Xu らのモデル（dSprites のみ）。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th colspan="2" style="text-align: center;">dSprites</th>
+<th colspan="2" style="text-align: center;">3Dshapes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span>2-3</span>(lr)<span>4-5</span>
+<strong>モデル</strong></td>
+<td style="text-align: center;">TopSim</td>
+<td style="text-align: center;">MIG</td>
+<td style="text-align: center;">TopSim</td>
+<td style="text-align: center;">MIG</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.06</mn><annotation encoding="application/x-tex">0.06</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.22</mn><annotation encoding="application/x-tex">0.22</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.28</mn><annotation encoding="application/x-tex">0.28</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-TCVAE</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.09</mn><annotation encoding="application/x-tex">0.09</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.23</mn><annotation encoding="application/x-tex">0.23</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.07</mn><annotation encoding="application/x-tex">0.07</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.27</mn><annotation encoding="application/x-tex">0.27</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Xu らの参照ゲーム</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.22</mn><annotation encoding="application/x-tex">0.22</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.30</mn><annotation encoding="application/x-tex">0.30</annotation></semantics></math></span></td>
+<td style="text-align: center;">――</td>
+<td style="text-align: center;">――</td>
+</tr>
+<tr>
+<td style="text-align: left;">Inter-VAE+VAE（エージェントA）</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.19</mn><annotation encoding="application/x-tex">0.19</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.31</mn><annotation encoding="application/x-tex">0.31</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.17</mn><annotation encoding="application/x-tex">0.17</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.33</mn><annotation encoding="application/x-tex">0.33</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Inter-VAE+VAE（エージェントB）</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.20</mn><annotation encoding="application/x-tex">0.20</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.30</mn><annotation encoding="application/x-tex">0.30</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.15</mn><annotation encoding="application/x-tex">0.15</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.36</mn><annotation encoding="application/x-tex">0.36</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>結果を表<a href="#tab:ch10-icdl">10.1</a>に示す。Inter-VAE+VAE の TopSim と
+MIG は、両データセットで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-TCVAE
+を上回った。dSprites では、Lewisの参照ゲームで学習する Xu らのモデルの
+TopSim（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.22</mn><annotation encoding="application/x-tex">0.22</annotation></semantics></math></span>）がわずかに高く、MIG
+はほぼ同等であった。受諾率は学習とともに上がり、dSprites でおよそ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>70</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">70\%</annotation></semantics></math></span>、3Dshapes
+でおよそ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">80\%</annotation></semantics></math></span>
+に落ち着いた。著者らはこれを、二人が相互理解に至る能力の向上と読んでいる。</p>
+<p>この比較の読み方には注意が要る。参照ゲームでは話し手がエンコーダ、聞き手がデコーダという役割が学習中ずっと固定され、聞き手が正解を当てたかどうかという外部の報酬で双方が学習する。MHNGでは二人がともに知覚と言語の両方のモデルを持ち、役割を交代しながら、それぞれが自分の観測だけを使って受諾を判断する。<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>が強調するのは、正解のフィードバックも固定した役割分担もない分散ベイズ推論の手続で、参照ゲームに近い水準の合成性が得られたという点である。著者らは同時に、GRUの代わりに長短期記憶（Long
+Short-Term Memory;
+LSTM）を使っても平均的な結果はほぼ同じであったこと、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>
+や最適化の設定などのハイパーパラメータは十分に探索していないことを限界として挙げている。</p>
+<h3 id="subsec:ch10-tlm">10.3.3　Transformer言語モデルへの拡張</h3>
+<p>GRUは語を一つずつ読み書きする再帰型のネットワークであり、長い記号列の中の離れた語どうしの関係を捉えるには限りがある。<span
+class="citation" data-cites="Hoang2026TCDS">Hoang et al.
+(2026)</span>はこの会議論文を学術誌論文へ拡張し、言語のVAEを Transformer
+言語モデルに置き換えた Inter-TLM+VAE
+を構成して、MHNGのもとでの合成的汎化（compositional
+generalization）を調べた。同論文は Transformer を LSTM や GRU
+と比較しており、受諾規則と提案分布の近似、言語側のELBOは、本節で導いた式<a href="#eq:ch10-acceptance">(10.9)</a>・式<a href="#eq:ch10-approx">(10.10)</a>・式<a href="#eq:ch10-elbo-identity">(10.13)</a>と同じ骨格の上に組まれている。</p>
+<p>言語モデルの表現力を高めると、第3章の基本式のどこに影響するのだろうか。式<a href="#eq:ch10-seq-generative">(10.2)</a>で言語モデルが担うのは、構造事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+と、記号列から内部表現を予測する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>、そしてその逆向きの提案分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_k)</annotation></semantics></math></span>
+である。とくに提案分布の表現力が上がれば、式<a href="#eq:ch10-residual">(10.16)</a>の残差
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho(w^\star)/\rho(w)</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+に近づける余地が広がる。つまり、言語モデルの改良は、創発する言語の表現力を高めるだけでなく、分散推論の手続を標的に忠実にする方向にも働きうる。後者がどの程度実現しているかは、次節以降で見る自己整合性の診断のような測定によって確かめるべき問いである。</p>
+<h2 id="sec:ch10-mhcg">10.4　視覚言語モデルの知識融合――MHキャプションゲーム</h2>
+<p>ここまでのエージェントは、まっさらな状態から言語を作り上げた。では、すでに大量のデータで事前学習され、それぞれの言葉を持っている二つのモデルを出会わせたら何が起きるだろうか。画像を見て説明文（キャプション）を書く視覚言語モデル（vision-language
+model;
+VLM）は、事前学習に使ったデータの性格を色濃く引き継ぐ。ウェブ上の画像と代替テキストの組で学んだモデルと、人手で丁寧に注釈された写真で学んだモデルとでは、同じ画像に付ける言葉づかいも、知っている物の名前も違ってくる。</p>
+<blockquote>
+<p><strong>具体例：二人の解説者の知識を合わせる</strong></p>
+<p>美術館の展示を二人の解説者が見ているとする。一人はウェブ記事を大量に読んできた人で、「春の訪れを感じさせる一枚」のように雰囲気や画像の外側の文脈を語るのが得意である。もう一人は写真の注釈作業を長く続けてきた人で、「テーブルの上にカップが二つと皿が一枚ある」のように写っている物を細かく挙げるのが得意である。二人の知識を一つにまとめたいとき、素朴なやり方は二つある。</p>
+<ul>
+<li><p>毎回二人に同時に聞いて、答えを混ぜる（アンサンブル）。ただし説明のたびに二人分の手間がかかる。</p></li>
+<li><p>二人の頭の中を平均した一人を作る（重みの平均）。ただし、別々に学んだ二つの頭を平均しても、まともな一人になる保証はない。</p></li>
+</ul>
+<p>第三のやり方は、二人に交互に説明させ、聞き手が自分の目で見て「確かにそう見える」と思える説明だけを取り入れて学び直すことである。説明のたびに二人を呼ぶ必要はなくなり、学び終えた一人ひとりが相手の知識の一部を身につけている。</p>
+</blockquote>
+<p><span class="citation" data-cites="Matsui2025MHCG">Matsui et al.
+(2025)</span>が提案した Metropolis–Hastings
+キャプションゲーム（Metropolis–Hastings Captioning Game;
+MHCG）は、この第三のやり方を分散ベイズ推論として定式化したものである。</p>
+<h3 id="subsec:ch10-mhcg-model">10.4.1　キャプションを共有表現とする生成モデル</h3>
+<p><span class="citation" data-cites="Matsui2025MHCG">Matsui et al.
+(2025)</span>の生成モデルは、本書の記法に直すと次のとおりである。共有表現はキャプション
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>（論文の記号では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></span>）、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">k \in \{A, B\}</annotation></semantics></math></span>
+の観測は画像
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>（同
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math></span>）、内部表現は画像の埋め込み
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+である。対象
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span>
+ごとに、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>d</mi></msub><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w_d \sim p(w_d)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>w</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">z_{k,d} \sim p(z_{k,d} \mid w_d)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∼</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msub><mi>z</mi><mrow><mi>k</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x_{k,d} \sim p(x_{k,d} \mid z_{k,d})</annotation></semantics></math></span>
+と生成される。これは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K=2</annotation></semantics></math></span>
+とした式<a href="#eq:ch10-seq-generative">(10.2)</a>そのものであり、標的は二人の画像経験に条件づけたキャプションの事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>d</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>B</mi><mo>,</mo><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w_d \mid x_{A,d}, x_{B,d})</annotation></semantics></math></span>
+である。</p>
+<p>実装の部品は、既存の視覚言語モデルの部品から組まれている。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+は、CLIPのような決定論的な埋め込みの上に一般化ガウス分布を置いてそのパラメータを出力する確率的アダプタ
+ProbVLM<span class="citation" data-cites="Upadhyay2023ProbVLM">(Upadhyay
+et al. 2023)</span> で表される。提案分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_k)</annotation></semantics></math></span>
+は、画像の埋め込みを接頭辞として言語モデルにキャプションを生成させる
+ClipCap<span class="citation" data-cites="Mokady2021ClipCap">(Mokady et
+al. 2021)</span> 型の生成器である。受諾規則は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mo>⋆</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo>,</mo><mi>d</mi></mrow></msub><mo>∣</mo><msubsup><mi>w</mi><mi>d</mi><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow></msubsup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+  r = \min\!\left(1,\ \frac{p(z_{\mathrm{Li},d} \mid w_d^\star)}{p(z_{\mathrm{Li},d} \mid w_d^{[\mathrm{Li}]})}\right)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-mhcg-acceptance">(10.17)</span></span></span> であり、<span
+class="citation" data-cites="Matsui2025MHCG">Matsui et al.
+(2025)</span>は、話し手の真の事後分布を提案分布で置き換える<span
+class="citation" data-cites="Hoang2024ICDL">Hoang, Matsui, et al.
+(2024)</span>の近似を明示的に引き継いでこの形を得ている。式<a href="#eq:ch10-mhcg-acceptance">(10.17)</a>は式<a href="#eq:ch10-acceptance">(10.9)</a>と同じものである。</p>
+<p>興味深いのは、<span class="citation"
+data-cites="Matsui2025MHCG">Matsui et al.
+(2025)</span>がキャプションの事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+の具体的な形を指定していないことである。同論文は、その理由を「学習にも推論にも使わないから」と脚注で述べている。これは前節の導出と整合する。話し手の提案が事前分布を織り込んだ事後分布の近似であるかぎり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は受諾比から約分されて消える。自然な英文としての統計は、事前学習済みのキャプション生成器の側にすでに宿っているのである。</p>
+<h3 id="subsec:ch10-mhcg-algorithm">10.4.2　ゲームの手順と学習</h3>
+<p>MHCGの一回り（ラウンド）は次のように進む。まず両エージェントが全画像について内部表現をサンプルする。次に、Aが話し手・Bが聞き手となって全画像についてキャプションを提案・判定し、役割を交代してもう一度繰り返す。最後に各エージェントが、受諾によって手元に残ったキャプションを使って自分のモデルを更新する。更新の目的関数は、残ったキャプション
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>w</mi><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow></msup><annotation encoding="application/x-tex">w^{[\mathrm{Li}]}</annotation></semantics></math></span>
+に対して、生成器の対数尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log q(w \mid z)</annotation></semantics></math></span>
+と、アダプタの対数尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(z \mid w)</annotation></semantics></math></span>
+をそれぞれ大きくすることである。事後分布からのサンプルで期待値をとり、パラメータを更新するこの形を、著者らは
+EM アルゴリズムに似た学習と呼んでいる。</p>
+<p>事前学習済みのモデルを相手のキャプションで更新すると、自分がもともと持っていた知識を忘れる破滅的忘却（catastrophic
+forgetting）が起きやすい。<span class="citation"
+data-cites="Matsui2025MHCG">Matsui et al.
+(2025)</span>は、更新するパラメータを低ランクの差分に限る Low Rank
+Adaptation（LoRA）と、過去のデータと出力をバッファに保存して再学習に混ぜる
+Dark Experience Replay++（DER++）を併用してこれを抑えている。</p>
+<p>比較対象の設計にも本章の論点が表れている。相手が生成したキャプションをすべて受け入れて学習する「Fine-tune」は、MHCGで受諾確率を常に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=1</annotation></semantics></math></span>
+とした特殊ケースにあたる。したがって Fine-tune と MHCG
+の差は、聞き手が自分の知覚に照らして受諾を判断することの効果を、それ以外の条件を揃えたまま取り出している。</p>
+<h3 id="subsec:ch10-mhcg-results">10.4.3　実験――語彙は共有されたか</h3>
+<p>第一の実験では、ウェブ画像と代替テキストからなる CC3M
+で事前学習したエージェントと、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>80</mn><annotation encoding="application/x-tex">80</annotation></semantics></math></span>
+の物体カテゴリを人手で注釈した COCO
+で事前学習したエージェントを出会わせた<span class="citation"
+data-cites="Matsui2025MHCG">(Matsui et al.
+2025)</span>。相手の事前学習データでキャプション性能を評価すると、MHCG
+は事前学習のみのモデルをすべての指標で上回り、参照キャプションを使わない指標と混合型の指標では比較手法の中で最も高かった。また、二人の内部表現をともに予測するキャプションの対数尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>A</mi></msub><mo>,</mo><msub><mi>z</mi><mi>B</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(z_A, z_B \mid w)</annotation></semantics></math></span>
+は、ゲームの反復とともに両エージェントで上がった。</p>
+<p>忘却の度合いは、自分の事前学習データでの性能（表<a href="#tab:ch10-mhcg-forget">10.2</a>）に表れる。COCO
+で事前学習したエージェントは、Fine-tune では BLEU@4 が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>31.61</mn><annotation encoding="application/x-tex">31.61</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9.59</mn><annotation encoding="application/x-tex">9.59</annotation></semantics></math></span>
+へ大きく下がったのに対し、MHCG では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>20.77</mn><annotation encoding="application/x-tex">20.77</annotation></semantics></math></span>
+に留まった。画像とキャプションの整合を測る CLIP-Score
+でも同じ傾向が見られ、CC3M のエージェントでは MHCG
+が事前学習時の値をわずかに上回った。著者らは、Fine-tune
+が相手のキャプションに過剰適応して自分の知識をより多く忘れるのに対し、MHCG
+の受諾・棄却の仕組みは性能の劣化を防ぐ方向に働くと述べている。</p>
+<div id="tab:ch10-mhcg-forget">
+<table>
+<caption>表10.2　各エージェントの自分の事前学習データ上でのキャプション性能（<span
+class="citation" data-cites="Matsui2025MHCG">(Matsui et al.
+2025)</span>の Table 4 から BLEU@4 と CLIP-Score を抜粋）。Fine-tune
+は相手のキャプションをすべて受け入れる（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=1</annotation></semantics></math></span>）場合にあたる。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th colspan="2" style="text-align: center;">CC3M で事前学習</th>
+<th colspan="2" style="text-align: center;">COCO で事前学習</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span>2-3</span>(lr)<span>4-5</span>
+<strong>手法</strong></td>
+<td style="text-align: center;">BLEU@4</td>
+<td style="text-align: center;">CLIP-S</td>
+<td style="text-align: center;">BLEU@4</td>
+<td style="text-align: center;">CLIP-S</td>
+</tr>
+<tr>
+<td style="text-align: left;">事前学習のみ</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>7.42</mn><annotation encoding="application/x-tex">7.42</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.765</mn><annotation encoding="application/x-tex">0.765</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>31.61</mn><annotation encoding="application/x-tex">31.61</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.808</mn><annotation encoding="application/x-tex">0.808</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">Fine-tune（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r=1</annotation></semantics></math></span>）</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.64</mn><annotation encoding="application/x-tex">1.64</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.717</mn><annotation encoding="application/x-tex">0.717</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9.59</mn><annotation encoding="application/x-tex">9.59</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.747</mn><annotation encoding="application/x-tex">0.747</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">MHCG</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.50</mn><annotation encoding="application/x-tex">3.50</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.768</mn><annotation encoding="application/x-tex">0.768</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>20.77</mn><annotation encoding="application/x-tex">20.77</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.788</mn><annotation encoding="application/x-tex">0.788</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>第二の実験は、知識融合をより直接に問う。COCO
+を物体カテゴリで二つに分け（「人」だけは共通カテゴリとして両方に入れる）、それぞれで事前学習した二つのエージェント
+COCO-a と COCO-b に、事前学習に使っていない
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">15{,}000</annotation></semantics></math></span>
+枚の画像でMHCGを行わせた<span class="citation"
+data-cites="Matsui2025MHCG">(Matsui et al.
+2025)</span>。評価は、画像に写っている物体カテゴリの名前（同義語を含む）を生成キャプションがどれだけ正しく含むかの
+F1 値である。全体で集計した F1 値は、COCO-a の事前学習モデルが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.335</mn><annotation encoding="application/x-tex">0.335</annotation></semantics></math></span>
+であったのに対し、MHCG 後の COCO-a は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.404</mn><annotation encoding="application/x-tex">0.404</annotation></semantics></math></span>
+となり、二つのモデルの出力ロジットを平均して次の語を選ぶアンサンブル（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.368</mn><annotation encoding="application/x-tex">0.368</annotation></semantics></math></span>）や、困惑度で重みづけするアンサンブル
+PackLLM（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.345</mn><annotation encoding="application/x-tex">0.345</annotation></semantics></math></span>）を上回った。カテゴリごとに平均した
+F1 値でも、MHCG の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.455</mn><annotation encoding="application/x-tex">0.455</annotation></semantics></math></span>
+はアンサンブルの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.408</mn><annotation encoding="application/x-tex">0.408</annotation></semantics></math></span>
+を上回った。二つのモデルの重みを平均する方法は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.010</mn><annotation encoding="application/x-tex">0.010</annotation></semantics></math></span>
+とほぼ機能せず、COCO
+全体で事前学習したモデル（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.480</mn><annotation encoding="application/x-tex">0.480</annotation></semantics></math></span>）が上限の目安である。しかもアンサンブルと
+PackLLM は二つのモデルを同時に動かすため、キャプション生成に単独モデルの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.85</mn><annotation encoding="application/x-tex">1.85</annotation></semantics></math></span>
+倍、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.00</mn><annotation encoding="application/x-tex">2.00</annotation></semantics></math></span>
+倍の時間がかかるのに対し、MHCG
+を終えたエージェントは一人で生成する。</p>
+<p>第3章の言葉に引き戻せば、この結果の意味ははっきりしている。<span
+class="citation" data-cites="Matsui2025MHCG">Matsui et al.
+(2025)</span>は、アンサンブルが二つの局所事後分布の積
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>A</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid x_A)\,p(w \mid x_B)</annotation></semantics></math></span>
+を場当たり的に近似し、重みの平均がパラメータ空間での平均で代用していると整理している。第3章で見た
+Product of Experts
+の形の集合事後分布を、推論のたびに二人を呼ぶのでもなく、二人の頭を混ぜるのでもなく、言語ゲームと各自の学習によって一人ひとりの中に取り込むのが
+MHCG
+なのである。つまり、知識融合とは、それぞれのモデルの事前学習データを観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+とみなしたときの、キャプション空間上の集合事後分布への接近として読むことができる。著者らは今後の課題として、三体以上のエージェントへの拡張<span
+class="citation" data-cites="Inukai2023">(Inukai et al.
+2023)</span>と、異なる言語や偏ったデータで学習したモデルの統合を挙げている。</p>
+<h2 id="sec:ch10-heterogeneous">10.5　異質な目をもつエージェントのあいだで</h2>
+<p>MHCGの二つのエージェントは、学んだデータこそ違ったが、画像を埋め込みに変える仕組みは同じ種類のものであった。では、ものの見え方そのものが違うエージェントのあいだでも、記号は共有されるだろうか。色覚特性の異なる人どうし、人間とロボット、カメラの解像度も特徴抽出の仕組みも異なる二台の機械――第3章で「内部表現が異質でも集合事後分布は成り立つ」と述べたことを、ここで数式と実験の両面から回収する。</p>
+<h3 id="subsec:ch10-invariance">10.5.1　集合事後分布は内部表現の座標によらない</h3>
+<p>第<a href="03.html#subsec:ch03-disappearance-of-zk">3.4.2</a>項では、集合事後分布<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>の中で内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+が各エージェント自身の積分の中に閉じ込められていることを見た。その帰結として、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の次元や形式がエージェントごとに違っても、積分を済ませた後の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+は同じ共有記号空間上の関数に揃うと述べた。この主張をもう一歩強めておく。</p>
+<blockquote>
+<p><strong>命題：集合事後分布の内部表現の座標系に対する不変性</strong></p>
+<p>各エージェントの内部表現をどのような空間で、どのような座標で書いても、そのエージェントの周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+は変わらず、したがって集合事後分布も変わらない。エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>k</mi></msub><mo>∈</mo><msub><mi mathvariant="script">𝒵</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">z_k \in \mathcal{Z}_k</annotation></semantics></math></span>
+を可逆で微分可能な写像
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>k</mi></msub><annotation encoding="application/x-tex">g_k</annotation></semantics></math></span>
+によって
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>=</mo><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msubsup><mi mathvariant="script">𝒵</mi><mi>k</mi><mo>′</mo></msubsup></mrow><annotation encoding="application/x-tex">z&#39;_k = g_k(z_k) \in \mathcal{Z}&#39;_k</annotation></semantics></math></span>
+と書き換え、生成モデルの因子を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>g</mi><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo>∣</mo><mi>w</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><msub><mi>J</mi><msubsup><mi>g</mi><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">p&#39;(z&#39;_k \mid w) = p\bigl(g_k^{-1}(z&#39;_k) \mid w\bigr)\,\bigl|\det J_{g_k^{-1}}(z&#39;_k)\bigr|</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msubsup><mi>g</mi><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p&#39;(x_k \mid z&#39;_k) = p\bigl(x_k \mid g_k^{-1}(z&#39;_k)\bigr)</annotation></semantics></math></span>
+と移すと、 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∫</mo><msubsup><mi mathvariant="script">𝒵</mi><mi>k</mi><mo>′</mo></msubsup></msub><msup><mi>p</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>p</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>=</mo><msub><mo>∫</mo><msub><mi mathvariant="script">𝒵</mi><mi>k</mi></msub></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \int_{\mathcal{Z}&#39;_k} p&#39;(x_k \mid z&#39;_k)\,p&#39;(z&#39;_k \mid w)\,\mathrm{d}z&#39;_k = \int_{\mathcal{Z}_k} p(x_k \mid z_k)\,p(z_k \mid w)\,\mathrm{d}z_k = p(x_k \mid w)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch10-invariance">(10.18)</span></span></span> が成り立つ。空間
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒵</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathcal{Z}_k</annotation></semantics></math></span>
+はエージェントごとに異なってよく、他のエージェントの空間と対応づけられている必要はない。</p>
+</blockquote>
+<p>式<a href="#eq:ch10-invariance">(10.18)</a>は積分の変数変換そのものである。左辺で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>=</mo><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">z&#39;_k = g_k(z_k)</annotation></semantics></math></span>
+と置換すると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">d</mi><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><msub><mi>J</mi><msub><mi>g</mi><mi>k</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>z</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathrm{d}z&#39;_k = |\det J_{g_k}(z_k)|\,\mathrm{d}z_k</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><msub><mi>J</mi><msubsup><mi>g</mi><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">|</mo><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><msub><mi>J</mi><msub><mi>g</mi><mi>k</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\det J_{g_k^{-1}}(g_k(z_k))| = 1/|\det J_{g_k}(z_k)|</annotation></semantics></math></span>
+によってヤコビアンが打ち消し合い、右辺が残る。この命題が述べているのは、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>768</mn><annotation encoding="application/x-tex">768</annotation></semantics></math></span>
+次元のベクトルで世界を見て、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>384</mn><annotation encoding="application/x-tex">384</annotation></semantics></math></span>
+次元のベクトルで世界を見ていても、また二人の座標軸が互いにどう回転していても、集団が目指す標的
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+は一つに定まるということである。各エージェントがどの座標で考えているかは、他者にとっても標的にとっても関係がない。</p>
+<p>MHNGの受諾規則<a href="#eq:ch10-acceptance">(10.9)</a>も、この不変性を受け継いでいる。聞き手が評価する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{Li}} \mid w^\star)/p(z_{\mathrm{Li}} \mid w^{[\mathrm{Li}]})</annotation></semantics></math></span>
+は、聞き手自身の空間の中だけで計算される量であり、話し手の内部表現の次元も座標も参照しない。座標を書き換えればこの比の分子と分母に同じヤコビアンが掛かるので、比そのものは変わらない。つまり、異質なエージェントのあいだで記号が共有されるために、内部表現どうしを事前に対応づけておく必要は原理的にない。</p>
+<p>ただし、この命題は「異質さが何の影響も持たない」と言っているのではない。不変なのは標的の定義であって、標的の中身ではない。二人の知覚が世界のどの違いを拾い、どの違いを捨てるかは、各自の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+の形を通じて集合事後分布に入り込む。片方にしか見分けられない違いは、もう片方の尤度の上では平らになり、積の中で強く支持されない。異質さは、記号が共有されるかどうかではなく、何が共有されうるかを決めるのである。この予想を実験で確かめたのが次の研究である。</p>
+<h3 id="subsec:ch10-ochiai">10.5.2　異なる視覚エンコーダをもつエージェントの実験</h3>
+<p><span class="citation" data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>は、論文の冒頭を「記号は共有されるが、知覚は私的である」という一文で始め、視覚表現の異なるエージェントのあいだで何が共有可能になるかを問うた。設定はMHCGを下敷きにしている。二人のエージェントはそれぞれ事前学習済みで凍結された視覚エンコーダを持ち、テキスト側のモジュールは事前学習なしのランダムな初期値から始める。語彙は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>
+語、記号列の長さは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math></span>
+である。二人が交換するのは離散的な記号列だけであり、共通の外的な報酬もなく、各自が自分の視覚特徴に照らして受諾を判断し、受諾した記号列で自分のモデルを更新する。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+にはMHCGと同じく ProbVLM 型のアダプタを用い、形状パラメータを
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+に固定した対角の一般化ガウス分布を置いた。データは MS-COCO である。</p>
+<p>異質さの程度は、エンコーダの組み合わせで三段階に設定された。Homo
+は両者とも DINOv2 ViT-B/14<span class="citation"
+data-cites="Oquab2024DINOv2">(<span class="nocase">Oquab et al.</span>
+2024)</span>、Hetero1 は DINOv2
+ViT-B/14（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>768</mn><annotation encoding="application/x-tex">768</annotation></semantics></math></span>
+次元）と同
+ViT-S/14（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>384</mn><annotation encoding="application/x-tex">384</annotation></semantics></math></span>
+次元）、Hetero2 は DINOv2 ViT-B/14 とマスク画像の復元で学習した MAE
+ViT-B/16<span class="citation" data-cites="He2022MAE">(He et al.
+2022)</span>
+の組である。二つのエンコーダが画像どうしの関係をどれだけ似た形で捉えているかは、表現類似性分析（representational
+similarity analysis;
+RSA）で測られる。画像のペアごとの距離を各エンコーダの空間で計算し、二つの距離行列の順位相関をとる手法である。視覚特徴どうしのRSAは、Homo
+で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.000</mn><annotation encoding="application/x-tex">1.000</annotation></semantics></math></span>、Hetero1
+で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.417</mn><annotation encoding="application/x-tex">0.417</annotation></semantics></math></span>、Hetero2
+で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.074</mn><annotation encoding="application/x-tex">0.074</annotation></semantics></math></span>
+であった。Hetero2
+の二人は、画像の似かたについてほとんど一致しない目を持っていることになる。</p>
+<div id="tab:ch10-ochiai">
+<table>
+<caption>表10.3　異質な視覚エージェント間のMHCG（<span class="citation"
+data-cites="Ochiai2026Hetero">(Ochiai et al. 2026)</span>の Table 3 から
+MHCG の行を抜粋。エポック
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>40</mn><annotation encoding="application/x-tex">40</annotation></semantics></math></span>、COCO
+val2017、シード平均
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>±</mi><annotation encoding="application/x-tex">\pm</annotation></semantics></math></span>
+標準偏差）。視覚RSAは二つのエンコーダの視覚特徴どうしの表現類似性、記号列RSAは二人が生成する記号列どうしの表現類似性。検索は画像から記号列（i2t）と記号列から画像（t2i）の
+top-1 正解率（候補
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math></span>
+件）で、二方向の平均。</caption>
+<thead>
+<tr>
+<th
+style="text-align: left;"><strong>条件（エンコーダの組）</strong></th>
+<th style="text-align: center;">視覚RSA</th>
+<th style="text-align: center;">記号列RSA</th>
+<th style="text-align: center;">検索 i2t (%)</th>
+<th style="text-align: center;">検索 t2i (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Homo（ViT-B / ViT-B）</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.000</mn><annotation encoding="application/x-tex">1.000</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.937</mn><mo>±</mo><mn>0.021</mn></mrow><annotation encoding="application/x-tex">0.937 \pm 0.021</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>92.3</mn><mo>±</mo><mn>1.4</mn></mrow><annotation encoding="application/x-tex">92.3 \pm 1.4</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>75.5</mn><mo>±</mo><mn>4.6</mn></mrow><annotation encoding="application/x-tex">75.5 \pm 4.6</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Hetero1（ViT-B / ViT-S）</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.417</mn><annotation encoding="application/x-tex">0.417</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.872</mn><mo>±</mo><mn>0.032</mn></mrow><annotation encoding="application/x-tex">0.872 \pm 0.032</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>87.6</mn><mo>±</mo><mn>2.6</mn></mrow><annotation encoding="application/x-tex">87.6 \pm 2.6</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>62.0</mn><mo>±</mo><mn>7.1</mn></mrow><annotation encoding="application/x-tex">62.0 \pm 7.1</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">Hetero2（ViT-B / MAE）</td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.074</mn><annotation encoding="application/x-tex">0.074</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.673</mn><mo>±</mo><mn>0.086</mn></mrow><annotation encoding="application/x-tex">0.673 \pm 0.086</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>59.0</mn><mo>±</mo><mn>7.1</mn></mrow><annotation encoding="application/x-tex">59.0 \pm 7.1</annotation></semantics></math></span></td>
+<td
+style="text-align: center;"><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35.5</mn><mo>±</mo><mn>12.0</mn></mrow><annotation encoding="application/x-tex">35.5 \pm 12.0</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>結果の要点を表<a href="#tab:ch10-ochiai">10.3</a>に示す。MHCGで生まれた記号列は、通信しない場合（NoCom）と比べて、エージェント間の整合、視覚特徴の予測、画像と記号列の相互検索のすべてで上回った。たとえば
+Hetero1
+で、相手の画像に対応する記号列を当てる検索（i2t）の正解率は、NoCom の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">27.0\%</annotation></semantics></math></span>
+に対して MHCG では
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>87.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">87.6\%</annotation></semantics></math></span>
+であった。そして、エージェント間のすべての指標は、エンコーダの食い違いが大きくなるほど下がった。</p>
+<p>結果の細部は、前項の予想をより具体的な形で裏づける。中程度の異質さ（Hetero1）では、二人が共有する記号列の種類が
+Homo より
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>39</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">39\%</annotation></semantics></math></span>
+少なくなったが、一つひとつの記号列が指す画像の範囲の絞り込み（視覚的な特定性）は保たれた。強い異質さ（Hetero2）では、共有される記号列はさらに少なく、指す範囲は粗くなり、二人のあいだで非対称になった。非対称性は、記号列の構造が二人のどちらの視覚空間の幾何により強く依存しているかで測られ、異質な二条件の両方で、記号列はエージェントAの視覚空間の側へ偏る傾向を示し、その偏りは
+Hetero2 で大きかった。もっとも著者らは、Hetero1 と Homo
+の差については、シード数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+の範囲では示唆にとどまり統計的には確立していないと断っている。</p>
+<p>受諾規則の役割は、Hetero1 での比較実験で確かめられた<span
+class="citation" data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>。提案をすべて受け入れる AllAccept は、二人の記号列のRSAこそ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.774</mn><annotation encoding="application/x-tex">0.774</annotation></semantics></math></span>
+と高く出たが、生まれた記号列の種類は MHCG の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90.8</mn><mo>±</mo><mn>34.0</mn></mrow><annotation encoding="application/x-tex">90.8 \pm 34.0</annotation></semantics></math></span>
+に対して
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.5</mn><mo>±</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">3.5 \pm 2.5</annotation></semantics></math></span>
+しかなく、ほとんど同じ記号列を全員が言い合う退化した合意であった。MHCG
+と同じ受諾率でランダムに受け入れる場合は、視覚情報をほとんど運ばない記号列しか生まれなかった。聞き手の画像とテキストの一致度を判定する識別ヘッドで受諾を決める場合はランダムよりは良かったが、MHCGには届かなかった。著者らの言葉を借りれば、役に立つ記号列の形成には、提案の交換や高い受諾率や識別的な照合ではなく、聞き手の側での知覚による選別が必要なのである。</p>
+<p>ここで第3章の数値例を思い出そう。Product of Experts
+では、誰か一人の経験と決定的に矛盾する記号は積の中で退けられた。AllAccept
+はこの拒否権を聞き手から取り上げた手続であり、その結果は「合意はあるが中身のない言語」であった。受諾規則<a href="#eq:ch10-acceptance">(10.9)</a>は、作動的閉鎖のもとで各自が拒否権を行使するための、最小限の仕組みとして働いている。</p>
+<h3 id="subsec:ch10-ssng">10.5.3　SimSiam名付けゲーム――標本を交わさずに整列する</h3>
+<p>異質なエージェントの研究には、MH法の受諾判定とは別の手続を探る流れもある。<span
+class="citation" data-cites="Hoang2024SSNG">Hoang, Taniguchi, et al.
+(2024)</span>は、MHNGが高次元の知覚空間では棄却率が高くなりやすいことを指摘し、自己教師あり表現学習の手法
+SimSiam<span class="citation" data-cites="Chen2021SimSiam">(Chen and He
+2021)</span> の構造を記号の交換に持ち込んだ SimSiam
+名付けゲーム（SimSiam Naming Game; SSNG）を提案した。SimSiam
+は、同じ画像に別々の加工を施した二つの見え（ビュー）を一つのネットワークに通し、片方の出力からもう片方を予測させる手法であり、予測の目標側には勾配を流さない
+stop-gradient が崩壊を防ぐ鍵となる。SSNG
+では、この二つのビューを二人のエージェントの私的な観測に、予測器を「記号を生成し、それを読んで内部表現を予測する」経路に置き換える。相手から受け取ったメッセージには勾配が流れないので、各エージェントの損失から相手のパラメータへ勾配が逆流することはない。stop-gradient
+が、エージェント間の通信路の性質として自然に実現されるわけである。</p>
+<p>この実験では、二人のエージェントは ResNet-18 と ResNet-34
+という異なる知覚の骨格を持つ。CIFAR-10
+でメッセージだけから線形分類器を学習したときの top-1
+正解率は、通信しない場合が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.29</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.29\%</annotation></semantics></math></span>（エージェントA）、MHNG
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>34.52</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">34.52\%</annotation></semantics></math></span>、SSNG
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>59.31</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">59.31\%</annotation></semantics></math></span>
+であり、参照ゲームの話し手（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>23.17</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">23.17\%</annotation></semantics></math></span>）を上回った<span
+class="citation" data-cites="Hoang2024SSNG">(Hoang, Taniguchi, et al.
+2024)</span>。同論文は、各エージェントの目的関数を、相手のメッセージから自分の内部表現を予測する項（個体レベルの正則化、individual
+regularization）、自分のメッセージから自分の内部表現を予測する項（個体の予測誤差、individual
+prediction
+error）、二人のメッセージを近づける項（集団レベルの正則化、collective
+regularization）の三つの和として書いている。これは第11章で導く集合的自由エネルギーの三項分解と同じ名前を持つ項であり、SSNG
+が変分推論の目的関数の側から記号創発を組み立てた例であることを示している。一方で、SSNGは受諾判定を持たないので、第7章の意味での集合事後分布からのサンプリングを保証するものではない。サンプリングに基づく手続と最適化に基づく手続の関係は、第9章の変分ベイズ名付けゲームと同じ構図の問いとして、第11章で改めて整理する。</p>
+<h3 id="subsec:ch10-what-is-shared">10.5.4　何が共有され、何が私的に残るのか</h3>
+<p>本節の議論をまとめると、異質なエージェントのあいだの記号創発について、二つの水準の答えが得られる。第一に、標的の水準では、集合事後分布は各エージェントの内部表現の空間や座標によらずに定義され、MHNGの受諾規則も聞き手自身の空間の中で閉じて計算できる。内部表現を互いに揃えることは、記号を共有するための前提条件ではない。第二に、中身の水準では、二人の知覚がどれだけ似た構造を持つかが、共有される記号の数・粒度・対称性を左右する。<span
+class="citation" data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>の結果は、視覚空間の類似性が低いほど、共有できる区別が少なく粗くなり、どちらか一方の見え方に偏ることを示した。</p>
+<p>大規模な深層学習モデルの内部表現は、学習データやアーキテクチャが違っても似た構造へ収束しつつあるという、プラトン的表象仮説（Platonic
+Representation Hypothesis）<span class="citation"
+data-cites="Huh2024PRH">(Huh et al.
+2024)</span>の主張がある。CPCの立場から見ると、この仮説が成り立つ範囲では表<a href="#tab:ch10-ochiai">10.3</a>の視覚RSAが高い側に寄り、共有できる記号は豊かになる。しかし式<a href="#eq:ch10-invariance">(10.18)</a>が示すとおり、記号の共有はその収束を前提としない。表現が収束していない
+Hetero2
+のような組でも、粗いながら視覚的な情報を運ぶ記号列は生まれた。つまり、記号創発に必要なのは私的な表現の一致ではなく、各自が自分の表現に照らして記号の良し悪しを判定できることなのである。</p>
+<p>この区別は、第17章で扱うクオリア構造の問いに直結する。主観的な経験の質そのものは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の側にあり、他者からは覗けない。それでも経験どうしの似ている・似ていないという関係の構造は、記号の使い方を通じて部分的に外へ写し出され、逆に共有された記号が各自の経験の切り分け方に影響を返しうる<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。本節の実験で、視覚空間の幾何が記号列の構造に写り、しかもその写り方が二人のあいだで非対称であったことは、この双方向の影響を構成論的に調べるための足場になる。</p>
+<div id="tab:ch10-summary">
+<table>
+<caption>表10.4　本章で扱った研究と第3章の基本式との対応。いずれも共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を記号列とし、聞き手側の尤度比（または整列の目的関数）で記号を共有する。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>研究</strong></th>
+<th style="text-align: left;"><strong>共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+と内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span></strong></th>
+<th style="text-align: left;"><strong>エージェントの違い</strong></th>
+<th style="text-align: left;"><strong>記号を共有する手続</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span class="citation"
+data-cites="Hoang2024ICDL">Hoang, Matsui, et al. (2024)</span></td>
+<td style="text-align: left;">長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math></span>・語彙
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>
+の記号列／<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span>-VAE
+の潜在変数</td>
+<td style="text-align: left;">同じ物体を異なる角度から見る</td>
+<td style="text-align: left;">記号列のMHNG（式<a href="#eq:ch10-acceptance">(10.9)</a>）と言語のVAEの学習</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="citation"
+data-cites="Hoang2026TCDS">Hoang et al. (2026)</span></td>
+<td style="text-align: left;">同上の枠組みで言語側を Transformer 化</td>
+<td style="text-align: left;">同上</td>
+<td style="text-align: left;">同上（合成的汎化を評価）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="citation"
+data-cites="Matsui2025MHCG">Matsui et al. (2025)</span></td>
+<td style="text-align: left;">自然言語のキャプション／画像埋め込み</td>
+<td style="text-align: left;">事前学習データ（CC3M と COCO、COCO
+の分割）</td>
+<td style="text-align: left;">MHCG（式<a href="#eq:ch10-mhcg-acceptance">(10.17)</a>）と受諾キャプションでの学習</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="citation"
+data-cites="Ochiai2026Hetero">Ochiai et al. (2026)</span></td>
+<td style="text-align: left;">長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math></span>・語彙
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>
+の記号列／凍結した視覚特徴</td>
+<td style="text-align: left;">視覚エンコーダ（DINOv2
+ViT-B・ViT-S、MAE）</td>
+<td style="text-align: left;">MHCG と受諾規則の比較実験</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="citation"
+data-cites="Hoang2024SSNG">Hoang, Taniguchi, et al. (2024)</span></td>
+<td style="text-align: left;">離散メッセージ／ResNet の特徴</td>
+<td style="text-align: left;">知覚の骨格（ResNet-18 と ResNet-34）</td>
+<td style="text-align: left;">受諾判定なしの対称的な整列（SSNG）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch10-summary">10.4</a>に、本章で見た研究を第3章の基本式との対応で並べた。共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が単一ラベルから記号列へ、さらに自然言語のキャプションへと広がっても、各エージェントの私的な
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_k, z_k)</annotation></semantics></math></span>
+と、それらを結ぶただ一つの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+という骨格は変わらない。変わったのは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+の空間と事前分布、そして各自の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の作り方であり、どの研究でも記号の共有は聞き手が自分の内部表現に照らして記号を評価することによって進んだ。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>本章で確立した到達点：共有表現を記号列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>w</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w = (w_1, \ldots, w_L)</annotation></semantics></math></span>
+に広げても、CPCの生成モデルと集合事後分布は形を変えず、事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+が言語モデル型の構造事前分布になるだけであることを示した。話し手が自分の事後分布から提案するとき、MHNGの受諾比は聞き手の尤度比
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>∣</mo><msup><mi>w</mi><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_{\mathrm{Li}} \mid w^\star)/p(z_{\mathrm{Li}} \mid w^{[\mathrm{Li}]})</annotation></semantics></math></span>
+に帰着し、言語モデル型の事前分布も約分されることを導いた。提案を学習した生成器で近似したときの残差
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>⋆</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho(w^\star)/\rho(w)</annotation></semantics></math></span>
+を導き、自己整合近似の意味を明らかにした。さらに、集合事後分布が内部表現の座標系によらないことを変数変換で示し、異質なエージェントのあいだでも記号共有の標的が一つに定まることを確認した。実験面では、MHNGによる合成的な言語の創発<span
+class="citation" data-cites="Hoang2024ICDL Hoang2026TCDS">(Hoang,
+Matsui, et al. 2024; Hoang et al.
+2026)</span>、受諾判定による視覚言語モデルの知識融合と忘却の抑制<span
+class="citation" data-cites="Matsui2025MHCG">(Matsui et al.
+2025)</span>、視覚エンコーダの異質さが共有される記号の数・粒度・対称性を左右すること<span
+class="citation" data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>を見た。</p></li>
+<li><p>数理的・理論的な留保と限界：第一に、記号列空間では話し手の事後分布から厳密にサンプルできず、提案は
+amortized inference で近似される。<span class="citation"
+data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>が明記するとおり、自己整合近似は学習初期に弱く、実装は一続きのマルコフ連鎖でもないため、これらの手続を集合事後分布からの厳密なサンプリングとみなすことはできない（既発表の限界）。第二に、Inter-VAE+VAE
+の実験は dSprites と 3Dshapes
+という人工的な画像に限られ、ハイパーパラメータの探索も十分ではない<span
+class="citation" data-cites="Hoang2024ICDL">(Hoang, Matsui, et al.
+2024)</span>。第三に、MHCG
+と異質エージェントの研究はいずれも二体であり、<span class="citation"
+data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>では視覚エンコーダが凍結され、エンコーダの組は三通り、データセットは一つ、記号列空間は語彙
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>・長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math></span>
+と小さい。Hetero1 と Homo
+の差のように、シード数の少なさから示唆にとどまる結果もある（予備的証拠）。第四に、知覚そのものがコミュニケーションを通じて変わる場合に何が起きるか、エージェントごとに異なる言語モデル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_k(w)</annotation></semantics></math></span>
+を持つ場合に受諾比に残るずれをどう扱うかは、まだ検証されていない（未検証）。</p></li>
+<li><p>次章への接続：本章のSSNGで、個体の予測誤差・個体レベルの正則化・集団レベルの正則化という三つの項が目的関数に現れた。これをサンプリングではなく変分推論の側から体系的に導くのが、第IV部第11章の集合的自由エネルギーである。また、異質な知覚のもとで何が共有され何が私的に残るかという本章最後の問いは、第13章で言語と大規模言語モデルを集合的世界モデルとみなす議論、そして第17章のクオリア構造と言語の双方向性の議論へと引き継がれる。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Chen2021SimSiam" class="csl-entry" role="listitem">
+Chen, Xinlei, and Kaiming He. 2021. <span>“Exploring Simple
+<span>Siamese</span> Representation Learning.”</span> <em>Proceedings of
+the IEEE/CVF Conference on Computer Vision and Pattern Recognition
+(CVPR)</em>, 15750–58.
+</div>
+<div id="ref-He2022MAE" class="csl-entry" role="listitem">
+He, Kaiming, Xinlei Chen, Saining Xie, Yanghao Li, Piotr Dollár, and
+Ross Girshick. 2022. <span>“Masked Autoencoders Are Scalable Vision
+Learners.”</span> <em>Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition (CVPR)</em>, 16000–16009.
+</div>
+<div id="ref-Hoang2024ICDL" class="csl-entry" role="listitem">
+Hoang, Nguyen Le, Yuta Matsui, Yoshinobu Hagiwara, Akira Taniguchi, and
+Tadahiro Taniguchi. 2024. <span>“Compositionality and Generalization in
+Emergent Communication Using <span>Metropolis-Hastings</span> Naming
+Game.”</span> <em>Proceedings of the IEEE International Conference on
+Development and Learning (ICDL)</em>.
+</div>
+<div id="ref-Hoang2026TCDS" class="csl-entry" role="listitem">
+Hoang, Nguyen Le, Yuta Matsui, Akira Taniguchi, and Tadahiro Taniguchi.
+2026. <span>“Compositional Generalization in Emergent Communication via
+<span>Metropolis-Hastings</span> Naming Game with Transformer Language
+Models.”</span> <em>IEEE Transactions on Cognitive and Developmental
+Systems</em>, ahead of print. <a
+href="https://doi.org/10.1109/TCDS.2026.3699989">https://doi.org/10.1109/TCDS.2026.3699989</a>.
+</div>
+<div id="ref-Hoang2024SSNG" class="csl-entry" role="listitem">
+Hoang, Nguyen Le, Tadahiro Taniguchi, Tianwei Fang, Akira Taniguchi, and
+Masatoshi Nagano. 2024. <em><span>SimSiam</span> Naming Game: A Unified
+Approach for Emergent Communication and Representation Learning</em>.
+arXiv:2410.21803 (v3, 2026). <a
+href="https://arxiv.org/abs/2410.21803">https://arxiv.org/abs/2410.21803</a>.
+</div>
+<div id="ref-Huh2024PRH" class="csl-entry" role="listitem">
+Huh, Minyoung, Brian Cheung, Tongzhou Wang, and Phillip Isola. 2024.
+<span>“The <span>Platonic</span> Representation Hypothesis.”</span>
+<em>Proceedings of the 41st International Conference on Machine Learning
+(ICML)</em>, Proceedings of machine learning research, vol. 235.
+</div>
+<div id="ref-Inukai2023" class="csl-entry" role="listitem">
+Inukai, Junya, Tadahiro Taniguchi, Akira Taniguchi, and Yoshinobu
+Hagiwara. 2023. <span>“Recursive <span>Metropolis-Hastings</span> Naming
+Game: Symbol Emergence in a Multi-Agent System Based on Probabilistic
+Generative Models.”</span> <em>Frontiers in Artificial Intelligence</em>
+6: 1229127.
+</div>
+<div id="ref-Matsui2025MHCG" class="csl-entry" role="listitem">
+Matsui, Yuta, Ryosuke Yamaki, Ryo Ueda, Seitaro Shinagawa, and Tadahiro
+Taniguchi. 2025. <em><span>Metropolis-Hastings</span> Captioning Game:
+Knowledge Fusion of Vision Language Models via Decentralized
+<span>Bayesian</span> Inference</em>. arXiv:2504.09620. <a
+href="https://arxiv.org/abs/2504.09620">https://arxiv.org/abs/2504.09620</a>.
+</div>
+<div id="ref-Mokady2021ClipCap" class="csl-entry" role="listitem">
+Mokady, Ron, Amir Hertz, and Amit H. Bermano. 2021.
+<em><span>ClipCap</span>: <span>CLIP</span> Prefix for Image
+Captioning</em>. arXiv:2111.09734. <a
+href="https://arxiv.org/abs/2111.09734">https://arxiv.org/abs/2111.09734</a>.
+</div>
+<div id="ref-Ochiai2026Hetero" class="csl-entry" role="listitem">
+Ochiai, Mikako, Masatoshi Nagano, and Tadahiro Taniguchi. 2026.
+<em>Emergent Communication Between Heterogeneous Visual Agents Through
+Decentralized Learning</em>. arXiv:2605.11695. <a
+href="https://arxiv.org/abs/2605.11695">https://arxiv.org/abs/2605.11695</a>.
+</div>
+<div id="ref-Oquab2024DINOv2" class="csl-entry" role="listitem">
+<span class="nocase">Oquab, Maxime, Timothée Darcet, Théo Moutakanni, et
+al.</span> 2024. <span>“<span>DINOv2</span>: Learning Robust Visual
+Features Without Supervision.”</span> <em>Transactions on Machine
+Learning Research</em>.
+</div>
+<div id="ref-Taniguchi2020NeuroSERKET" class="csl-entry"
+role="listitem">
+Taniguchi, Tadahiro, Tomoaki Nakamura, Masahiro Suzuki, et al. 2020.
+<span>“<span>Neuro-SERKET</span>: Development of Integrative Cognitive
+System Through the Composition of Deep Probabilistic Generative
+Models.”</span> <em>New Generation Computing</em> 38: 23–48.
+</div>
+<div id="ref-Taniguchi2025Qualia" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Masafumi Oizumi, Noburo Saji, Takato Horii, and
+Naotsugu Tsuchiya. 2025. <span>“Constructive Approach to Bidirectional
+Influence Between Qualia Structure and Language Emergence.”</span>
+<em>Philosophy and the Mind Sciences</em> 6.
+</div>
+<div id="ref-Taniguchi2023MHNG" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yuto Yoshida, Yuta Matsui, Nguyen Le Hoang, Akira
+Taniguchi, and Yoshinobu Hagiwara. 2023. <span>“Emergent Communication
+Through <span>Metropolis-Hastings</span> Naming Game with Deep
+Generative Models.”</span> <em>Advanced Robotics</em> 37 (19): 1266–82.
+</div>
+<div id="ref-Upadhyay2023ProbVLM" class="csl-entry" role="listitem">
+Upadhyay, Uddeshya, Shyamgopal Karthik, Massimiliano Mancini, and Zeynep
+Akata. 2023. <span>“<span>ProbVLM</span>: Probabilistic Adapter for
+Frozen Vision-Language Models.”</span> <em>Proceedings of the IEEE/CVF
+International Conference on Computer Vision (ICCV)</em>.
+</div>
+</div>

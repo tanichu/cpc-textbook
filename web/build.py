@@ -114,6 +114,12 @@ alt="どうして「みかん」が通じるの？ 個人の感覚経験と社�
 
 
 def home(groups, history_data):
+    released_count = sum("release" in item for group in groups for item in group["chapters"])
+    availability = (
+        f"全{released_count}章をHTMLと章別PDFでお読みいただけます。"
+        if released_count == sum(len(group["chapters"]) for group in groups)
+        else f"公開中の{released_count}章をHTMLと章別PDFでお読みいただけます。"
+    )
     slides = "\n".join(
         f'<img src="figures/{name}" alt="{description}" width="2172" height="724" '
         f'{"fetchpriority=high" if index == 0 else "loading=lazy"}>'
@@ -148,7 +154,7 @@ def home(groups, history_data):
 <h1 id="title" lang="en">Collective <span class="accent">Predictive</span> Coding</h1>
 <div class="hero-details"><div><p class="jp-title">集合的予測符号化</p>
 <p class="subtitle">記号創発システムの数理チュートリアル</p></div>
-<div><p>PDFを原本とし、章ごとに公開しています。第1〜3章をお読みいただけます。</p>
+<div><p>PDFを原本とし、章ごとに公開しています。{availability}</p>
 <div class="actions"><a class="button primary" href="chapters/01.html">第1章を読む</a>
 <a class="button" href="#chapters">章一覧</a></div></div></div>
 <div class="banner" id="header-slides">{slides}</div>

@@ -1,0 +1,1060 @@
+<div id="chap:qualia">
+
+</div>
+<blockquote>
+<p><strong>この章の直観的要約</strong></p>
+<p>夕焼けを見て「赤い」と言うとき、隣の人が見ている赤が自分の赤と同じかどうかを確かめる方法はない。二人の見え方がまるごと入れ替わっていても、同じものを同じ語で呼ぶかぎり会話は破綻しない。これが心の哲学で古くから論じられてきた逆転クオリアの問いであり、本書が第1章から置いてきた作動的閉鎖、すなわち他者の内側を直接覗けないという制約の、もっとも鋭い形でもある。本章はこの問いに答えを与えるのではなく、問いを少しずらす。一つひとつの経験の質は比べられなくても、赤は桃色に近く青からは遠いといった経験どうしの似ている・似ていないの関係の束、すなわちクオリア構造なら、類似度の判断から測ることができる。そして集合的予測符号化の生成モデルを読み直すと、人々の経験から語彙が下から立ち上がる経路と、共有された語彙が各自の知覚の切り分けを上から変える経路が、同じ一つのモデルの中に並んでいることが分かる。本章はこの双方向の影響が経験の関係の構造にどう現れうるかを数理の言葉で書き下し、見え方の異なる人工エージェントどうしの通信実験を構成論的な手がかりとして読んだうえで、確かめられたことと仮説にとどまることを分けて示す。</p>
+</blockquote>
+<h2 id="sec:ch17-inverted">17.1　逆転クオリアという古い問い</h2>
+<p>心の哲学には、思考実験の形で長く生き延びてきた問いがある。ある人が「赤」と呼ぶ経験と、隣の人が「赤」と呼ぶ経験は、本当に同じ質をもっているのだろうか。本節では、この問いが本書の作動的閉鎖とどう重なり、どこで食い違うのかを確かめることから始める。</p>
+<h3 id="subsec:ch17-inverted-example">17.1.1　同じ語で呼びながら違うものを見る</h3>
+<p>まず、具体的な場面で問いの形を掴んでおこう。</p>
+<blockquote>
+<p><strong>具体例：色の見え方が入れ替わった二人</strong></p>
+<p>二人の人物
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+が、熟れたトマトと若い葉を並べて眺めているとする。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+がトマトを見るときに経験する質を「質1」、葉を見るときの質を「質2」と呼ぼう。仮に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+の視覚系は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+と入れ替わっていて、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+はトマトを見ると質2を、葉を見ると質1を経験しているとする。</p>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+は幼いころから、トマトのような果物を指して周りの大人が「赤」と言うのを聞いて育った。だから
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+も、自分が質2を経験する対象を「赤」と呼ぶ。信号機の止まれ、郵便ポスト、夕焼けにも、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+は一貫して「赤」という語を当てる。二人は「赤いトマトを取って」と頼み合い、色の名前で物を区別し、何の不都合もなく暮らしていける。言葉の上での一致は完全であるのに、経験の質は入れ替わったままである。</p>
+</blockquote>
+<p>この例が示しているのは、刺激に対する呼び名が一貫していれば、経験の質がどう対応しているかは言語のやりとりの上には現れないということである<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。つまり、言語の水準で等価であることは、経験の質の水準で等価であることを保証しない。同じ困難は語の意味にも生じる。二人のあいだで二つの語の意味が入れ替わっていて、しかも二人ともそれに気づかないという状況は、色の例よりもずっと起こりやすい。原論文は、言語による相互理解の仕組みが、外部の対象への共同注意に頼る三角測量や語用論的な推論など、多くの要因を含む複雑な問題であることを認めたうえで、それとは別に、主観的経験に結びついた内部表現の水準でも何らかの揃い合いが起きているのではないか、という直観に焦点を当てている<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<p>ここでクオリアという語の使い方を決めておく。本章では、意識的な状態がもつ主観的な「それがどのようであるか」の性格、たとえば緑を見るときのあの感じ、歯が痛むときのあの感じを、<strong>クオリア</strong>（qualia）と呼ぶ。この広い用法は<span
+class="citation" data-cites="Chalmers2002Components">Chalmers
+(2002)</span>にならったものであり、クオリアが本質的に私秘的であるとか、言葉で言い表せないといった形而上学的な主張は含まない<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。経験の質そのものの本性を問う、いわゆる意識のハードプロブレムに本章は踏み込まない。扱うのは、そうした質がどのように組織されているかという問いである。</p>
+<h3 id="subsec:ch17-closure">17.1.2　作動的閉鎖の言い換えとしての逆転クオリア</h3>
+<p>逆転クオリアの思考実験は、本書の言葉で言えば、第1章で置いた作動的閉鎖（operational
+closure）の帰結として読める。第3章の基本生成モデル（式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>）では、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+は本人の身体の内側にあり、他者は共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を介してしか
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+に触れられなかった。仮定1として置いた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のもとでの主体間の条件付き独立は、他者の内部状態を直接読み書きする経路、つまりテレパシーを禁じる宣言であった。</p>
+<p>このとき、集合事後分布（式<a href="03.html#eq:ch03-collective-posterior">(3.16)</a>）には、各エージェントが自分の内部表現を積分して消した後の周辺尤度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+しか現れない。さらに第<a href="10.html#chap:comp-mhcg">10</a>章の式<a href="10.html#eq:ch10-invariance">(10.18)</a>で確かめたように、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が自分の内部表現の座標を可逆な写像
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>k</mi></msub><annotation encoding="application/x-tex">g_k</annotation></semantics></math></span>
+で書き換えても、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid w)</annotation></semantics></math></span>
+は変わらず、集合事後分布も変わらない。逆転クオリアの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+と同じ内部表現の空間を、色の軸だけ入れ替えて使っているエージェントとみなせる。その入れ替えは可逆な写像の一つなので、集団が目指す共有記号の分布にはまったく影響しない。</p>
+<p>本書の数理は、逆転クオリアの状況と矛盾しないどころか、それが言語の水準では検出できないことを形式的に裏づけている。共有記号の分布は、各自の内側がどの座標で書かれているかに無関心なのである。ここで一つ注意しておく。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+をクオリアそのものと同一視しているわけではない。次節で述べるとおり、本章が置くのは、内部表現の関係の構造とクオリアの関係の構造とが対応するという作業仮説までであり、それより強い同一視はしない。</p>
+<p>では、この無関心さは、言語が経験について何も揃えないことを意味するのだろうか。本章の残りは、この問いへの一つの答え方を組み立てる作業である。手がかりは、個々の質から関係へと目を移すことにある。</p>
+<h2 id="sec:ch17-structure">17.2　クオリア構造――個々の質から関係の束へ</h2>
+<h3 id="subsec:ch17-structure-def">17.2.1　関係なら測れる</h3>
+<p>赤という一つの質の中身を、外から測る方法はない。しかし「この赤はあの桃色に近く、あの青からは遠い」という比較なら、本人に答えてもらうことができる。色見本を二枚ずつ見せて、どれくらい似ているかを答えてもらえば、経験どうしの距離の表が一枚できあがる。</p>
+<p>このように、異なるクオリアのあいだの関係が作るパターンを、<span
+class="citation" data-cites="Taniguchi2025Qualia">Taniguchi et al.
+(2025)</span>は<strong>クオリア構造</strong>（qualia
+structure）と呼ぶ。この考え方の源流は、逆転スペクトルをめぐる古典的な議論にある。そこでは、質の空間の中での構造的な類似が、経験の現象的な性格を支えるものとして扱われた<span
+class="citation" data-cites="Shoemaker1982Inverted">(Shoemaker
+1982)</span>。同じ考え方は、質空間（quality
+space）の構造として論じられることもある<span class="citation"
+data-cites="Lee2021Modeling">(Lee
+2021)</span>。原論文が「構造」という語を選ぶのは、短いうえに、単純な距離空間を越えた豊かな関係の記述を許す、数学的により一般的な語だからである<span
+class="citation"
+data-cites="Kleiner2024Structural Taniguchi2025Qualia">(Kleiner 2024;
+Taniguchi et al.
+2025)</span>。意識研究ではこのように関係の構造に注目する立場が広がりつつあり<span
+class="citation"
+data-cites="Kleiner2024Structural Tsuchiya2021Relational">(Kleiner 2024;
+Tsuchiya and Saigo
+2021)</span>、類似度判断のような測定可能な関係を通じて現象的性質の組織を調べるという前提がとられている<span
+class="citation" data-cites="Kawakita2025Red">(Kawakita et al.
+2025)</span>。</p>
+<p>この考え方を、本書の記法に沿って書き下しておこう。</p>
+<blockquote>
+<p><strong>定義：クオリア構造と表現の類似構造</strong></p>
+<p>刺激の集合
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>s</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{S} = \{s_1, \ldots, s_N\}</annotation></semantics></math></span>
+を固定する。エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が二つの刺激
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_i, s_j</annotation></semantics></math></span>
+について報告する非類似度を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_k(s_i, s_j) \ge 0</annotation></semantics></math></span>
+と書き、これを並べた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math></span>
+の行列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>d</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="postfix">]</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D_k = [d_k(s_i, s_j)]_{i,j}</annotation></semantics></math></span>
+を、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+のクオリア構造の測定値とみなす。一方、刺激
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span>
+を受け取ったときのエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">z_k^{(i)}</annotation></semantics></math></span>
+とし、内部表現の空間での非類似度
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\delta_k</annotation></semantics></math></span>
+を使って表現の類似構造を <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>k</mi></msub><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><msub><mi>δ</mi><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>z</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>,</mo><msubsup><mi>z</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup></mrow><annotation encoding="application/x-tex">\begin{equation}
+  R_k = \bigl[\,\delta_k\bigl(z_k^{(i)}, z_k^{(j)}\bigr)\,\bigr]_{i,j=1}^{N}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch17-rdm">(17.1)</span></span></span>
+と定める。本章では、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math></span>
+の関係のパターンが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>k</mi></msub><annotation encoding="application/x-tex">D_k</annotation></semantics></math></span>
+の関係のパターンと対応するという作業仮説を置く。 <span
+id="def:ch17-qualia-structure"
+data-label="def:ch17-qualia-structure"></span></p>
+</blockquote>
+<p>式<a href="#eq:ch17-rdm">(17.1)</a>の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math></span>
+は、神経科学で表現非類似度行列と呼ばれるものと同じ形をしている。定義の要点は、クオリア構造を一つひとつの質ではなく、質と質のあいだの関係の表として扱うことにある。つまり、比べられないものの代わりに、比べられるものを置いたのである。</p>
+<p>この作業仮説には強い留保が付く。原論文は、脳の神経活動とクオリアとの正確な関係はまだ解明されていないことを明言したうえで、内部表現の関係構造がクオリアの関係構造と相関するという仮定を、構成論的な研究を進めるための作業仮説として置いている。そして実際の対応は単純な一対一の写像ではなく、複雑で間接的であるらしいことも認めている<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。神経リハビリテーションでの回復過程や、視覚の欠損に本人が気づかない病態の研究は、神経の状態が大きく変わっても主観的経験が素直に変わるとは限らないことを示している。構造の異なる神経系が同じ機能を生む縮退（degeneracy）のような概念が、この複雑さを理解する手がかりになりうるとも述べられている<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。また、クオリアは主観的経験なので、その構造が客観的な世界の構造を写しているとは限らない。夢や幻覚のように、世界と一致しない経験もクオリア構造の中に場所をもつ。</p>
+<h3 id="subsec:ch17-automorphism">17.2.2　逆転は構造の対称性として現れる</h3>
+<p>関係の表という見方をとると、逆転クオリアの問いは数学的に少し扱いやすい形に変わる。以下は原論文の主張ではなく、本書が定義<a href="#def:ch17-qualia-structure">17.1</a>から引き出す整理である。</p>
+<p><span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+の経験の質が入れ替わっているとは、刺激の番号の並べ替え
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+があって、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span>
+で経験する質を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><annotation encoding="application/x-tex">s_{\pi(i)}</annotation></semantics></math></span>
+で経験している、という状況である。ところが二人が報告する非類似度の表はどちらも刺激の番号で並んでいる。もし二人のクオリア構造が同じ形をしているなら、つまり
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>B</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><msub><mi>d</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">すべての </mtext><mspace width="0.333em"></mspace></mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  d_B\bigl(s_{\pi(i)}, s_{\pi(j)}\bigr) = d_A(s_i, s_j) \quad (\text{すべての } i, j)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch17-automorphism">(17.2)</span></span></span> を満たす
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+が恒等写像以外にも存在するなら、関係の表だけからは「入れ替わっていない」場合と「<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+だけ入れ替わっている」場合を区別できない。式<a href="#eq:ch17-automorphism">(17.2)</a>を満たす
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>
+は、構造の自己同型（automorphism）と呼ばれる。</p>
+<p>ここから二つのことが言える。第一に、色相環のように対称性の高い構造を想定すると、赤と緑を入れ替えても関係はほとんど保たれるので、逆転はもっともらしく見える。逆転スペクトルの思考実験が説得力をもつのは、この対称性を暗に仮定しているからだと読める。第二に、構造が非対称で、恒等写像以外に自己同型をもたないなら、関係を保つ対応づけは一つに決まる。その場合、関係の表を比べるだけで、どの刺激の経験がどの刺激の経験に対応するかを突き止められる。実際の色の類似構造にどれほどの対称性があるのかは経験的な問いであり、次節の教師なし整列は、この対称性を調べる方法の一つである。つまり、逆転クオリアの問いは、構造の対称性という測りうる量の問いへと部分的に移すことができるのである。</p>
+<h2 id="sec:ch17-alignment">17.3　構造を比べる――教師ありの比較と教師なしの整列</h2>
+<h3 id="subsec:ch17-rsa">17.3.1　表現類似性分析</h3>
+<p>二つのクオリア構造、あるいはクオリア構造と人工ニューラルネットワークの表現構造は、どうやって比べればよいだろうか。標準的な方法は、表現類似性分析（representational
+similarity analysis; RSA）<span class="citation"
+data-cites="Kriegeskorte2008RSA">(Kriegeskorte et al.
+2008)</span>である。第<a href="10.html#chap:comp-mhcg">10</a>章で異質な視覚エンコーダの近さを測るのに使った方法と同じものであり、行動データ、神経計測、モデルの出力など、出どころの違う構造を同じ刺激集合の上で比べる。</p>
+<blockquote>
+<p><strong>導出：RSAによる構造の比較</strong></p>
+<p>二つの非類似度行列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>A</mi></msub><annotation encoding="application/x-tex">D_A</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>B</mi></msub><annotation encoding="application/x-tex">D_B</annotation></semantics></math></span>
+が同じ刺激集合
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒮</mi><annotation encoding="application/x-tex">\mathcal{S}</annotation></semantics></math></span>
+の上で定義されているとする。どちらも対称で対角成分が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+なので、情報をもつのは上三角の成分だけである。それを一列に並べたベクトルを
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒂</mi><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="bold-italic">𝒃</mi><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>B</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  \mathbf{a} = \bigl(d_A(s_i, s_j)\bigr)_{i&lt;j}, \qquad
+  \mathbf{b} = \bigl(d_B(s_i, s_j)\bigr)_{i&lt;j}
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span> とする。どちらも長さは
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">N(N-1)/2</annotation></semantics></math></span>
+である。RSAは、この二つのベクトルの相関係数を構造の近さとする。値の大小関係だけを見たい場合は順位相関を使い、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒂</mi><annotation encoding="application/x-tex">\mathbf{a}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒃</mi><annotation encoding="application/x-tex">\mathbf{b}</annotation></semantics></math></span>
+の各成分を順位に置き換えたベクトル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒂</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{rank}(\mathbf{a})</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒃</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{rank}(\mathbf{b})</annotation></semantics></math></span>
+のピアソン相関 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">A</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>A</mi></msub><mo>,</mo><msub><mi>D</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">r</mi></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒂</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒃</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  \rho_{\mathrm{RSA}}(D_A, D_B) = \mathrm{corr}\bigl(\mathrm{rank}(\mathbf{a}),\, \mathrm{rank}(\mathbf{b})\bigr)
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+を計算する。これがスピアマンの順位相関である。</p>
+</blockquote>
+<p>この計算の要は、ベクトル
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒂</mi><annotation encoding="application/x-tex">\mathbf{a}</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒃</mi><annotation encoding="application/x-tex">\mathbf{b}</annotation></semantics></math></span>
+の成分を同じ順序で並べている点にある。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d_A(s_i, s_j)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>B</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d_B(s_i, s_j)</annotation></semantics></math></span>
+を同じ位置に置くことは、「<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span>
+は対応する」とあらかじめ決めていることに他ならない。原論文は、このように対応を前もって与える比較を教師ありの比較（supervised
+comparison）、あるいは教師ありの整列と呼んでいる<span class="citation"
+data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。教師ありの比較は構造の大まかな近さを教えてくれるが、逆転クオリアの問いはまさにその対応を疑うところから始まる。つまり、RSAは逆転の可能性を最初から前提の中で消してしまうのである。</p>
+<h3 id="subsec:ch17-gw">17.3.2　教師なしの整列とGromov–Wasserstein距離</h3>
+<p>より強い類似や、より細かな違いを調べるには、対応をあらかじめ仮定しない<strong>教師なし整列</strong>（unsupervised
+alignment）を使う<span class="citation"
+data-cites="Kawakita2025Red Taniguchi2025Qualia">(Kawakita et al. 2025;
+Taniguchi et al.
+2025)</span>。この方法は、最適化の過程で最適な対応そのものを探す。その道具が、最適輸送理論のGromov–Wasserstein距離である。これは、点と点の対応を前もって与えずに二つの距離空間の構造を比べる尺度である<span
+class="citation" data-cites="Memoli2011GW">(Mémoli 2011)</span>。</p>
+<p>刺激の数が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span>
+のとき、対応を表す
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math></span>
+の行列
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi mathvariant="normal">Γ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\Gamma = [\Gamma_{ij}]</annotation></semantics></math></span>
+を考える。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Γ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Gamma_{ij} \ge 0</annotation></semantics></math></span>
+は「<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span>
+番目が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>
+番目に対応する度合い」であり、各行と各列の和がそれぞれ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">1/N</annotation></semantics></math></span>
+になるよう制約する。Gromov–Wasserstein の考え方では、対応
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Γ</mi><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span>
+のもとで関係がどれだけ食い違うかを <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">W</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>A</mi></msub><mo>,</mo><msub><mi>D</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mi mathvariant="normal">min</mi><mi mathvariant="normal">Γ</mi></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>,</mo><mi>k</mi><mo>,</mo><mi>l</mi></mrow></munder><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>d</mi><mi>B</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>j</mi></msub><mo>,</mo><msub><mi>s</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mn>2</mn></msup><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Γ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Γ</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathrm{GW}(D_A, D_B) = \min_{\Gamma} \sum_{i,j,k,l} \bigl(d_A(s_i, s_k) - d_B(s_j, s_l)\bigr)^2\, \Gamma_{ij}\, \Gamma_{kl}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch17-gw">(17.3)</span></span></span> で測る。式<a href="#eq:ch17-gw">(17.3)</a>の和の中身は、「<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>
+に、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>l</mi><annotation encoding="application/x-tex">l</annotation></semantics></math></span>
+に対応させたとき、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+での
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の距離と、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+での
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>l</mi><annotation encoding="application/x-tex">l</annotation></semantics></math></span>
+の距離がどれだけずれるか」を、対応の度合いで重みづけたものである。最小化は対応のしかたについて行われるので、得られた
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Γ</mi><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span>
+そのものが「どれとどれが対応するか」の答えになる。</p>
+<p>前節の言葉で言えば、最適な
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Γ</mi><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span>
+が対角に集中すれば、二人の構造は刺激どうしの素直な対応のもとで揃っている。対角から外れた場所に集中すれば、関係を保つ別の対応、つまり構造の上での入れ替わりが示唆される。<span
+class="citation" data-cites="Kawakita2025Red">Kawakita et al.
+(2025)</span>は、色覚の典型的な人と非典型的な人の色の類似度判断にこの方法を適用し、色の経験が個人のあいだで関係の水準から異なっている可能性を調べた。</p>
+<h3 id="subsec:ch17-human-machine">17.3.3　人と機械のクオリア構造を比べる試み</h3>
+<p>教師なし整列は、人どうしだけでなく、人とモデルの比較にも使える。この比較を可能にしたのは、オンラインで集めた大規模な類似度判断のデータである。たとえば
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>854</mn></mrow><annotation encoding="application/x-tex">1{,}854</annotation></semantics></math></span>
+種の自然物について約
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>600</mn><annotation encoding="application/x-tex">600</annotation></semantics></math></span>
+万件の類似度判断を集めたデータセット<span class="citation"
+data-cites="Hebart2020Objects">(Hebart et al.
+2020)</span>や、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>93</mn><annotation encoding="application/x-tex">93</annotation></semantics></math></span>
+色について色覚の典型的な人と非典型的な人、合わせて約
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>700</mn><annotation encoding="application/x-tex">700</annotation></semantics></math></span>
+人から集めたデータセット<span class="citation"
+data-cites="Kawakita2025Red Kawakita2024GW">(Kawakita et al. 2025,
+2024)</span>がある<span class="citation"
+data-cites="Taniguchi2025Qualia">(Taniguchi et al. 2025)</span>。</p>
+<p>この
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>93</mn><annotation encoding="application/x-tex">93</annotation></semantics></math></span>
+色のデータを使って、<span class="citation"
+data-cites="Kawakita2024GW">Kawakita et al.
+(2024)</span>は、視覚も扱えるマルチモーダルな言語モデル GPT-4 の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>93</mn><annotation encoding="application/x-tex">93</annotation></semantics></math></span>
+色の表現が、色覚の典型的な人の構造と、教師なしでほぼ完全に整列するほど似ていることを示した。一方、視覚を扱わない以前の言語モデル
+GPT-3.5 は GPT-4 のような類似を示さなかったが、それでも RGB や CIELAB
+のような単純な色のモデルよりはよく整列した。GPT-4
+のどの性質がこの整列をもたらしたのかは、まだ分かっていない<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<p>この結果は本章の問いに直接つながる。人と似た色の構造が、視覚の学習だけで、すなわち下からの組織化だけで得られるのか、それとも言語と視覚をあわせて学ぶ双方向の影響が必要なのか。原論文はこれを、構成論的に調べる価値のある問いとして挙げている<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。視覚をもたない GPT-3.5
+が単純な色のモデルより人に近かったことは、言語の分布の中に色の関係の構造がある程度書き込まれていることを示唆する。ただし、それが人の言語共同体の中でどのように書き込まれたのかは、この比較からは分からない。つまり、教師なし整列は構造の一致を測る道具を与えたが、その一致がどの経路から生じたのかを分けるには、学習の仕組みを操作できるモデルが必要になるのである。</p>
+<h2 id="sec:ch17-bidirectional">17.4　作動的閉鎖のもとでの双方向仮説――第3章の式から</h2>
+<h3 id="subsec:ch17-two-paths">17.4.1　二つの経路を言葉で確かめる</h3>
+<p>ここからが本章の中核である。<span class="citation"
+data-cites="Taniguchi2025Qualia">Taniguchi et al.
+(2025)</span>は、言語の創発とクオリア構造のあいだに双方向の影響があるという見方を示した。その骨格を、まず言葉で確かめておこう（図<a href="#fig:ch17-bidirectional">17.1</a>(a)）。</p>
+<p>一つ目はボトムアップの組織化（upward
+organization）である。言語の体系は、環境への生物学的・文化的な適応を通じて、私たちの脳の上に進化してきた。各個体は感覚運動系を通じた環境との相互作用から内部表現を学習し、その構造は世界の構造をある程度写すようになる。言語はそうした内部表現をもつ多くの個体のあいだのやりとりから立ち上がるので、語の共起の統計として書き込まれる言語の構造（分布意味論、distributional
+semantics）は、参加者たちが多様な経験から作った内部表現の構造を集合的に写しうる<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。ここで原論文は、言語の創発は一つの脳の中ではなく多くの脳のあいだのやりとりで起きることを強調している。</p>
+<p>二つ目はトップダウンの制約（downward
+constraint）である。社会で共有された言語は、事前分布として働き、各個体の内部表現に上から制約を与える。そしてその内部表現が、予測処理を通じて感覚運動情報の解釈を上から方向づける<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<p>原論文は、言語と知覚のどちらが支配的かという二者択一の立場をとらない。言語が内部表現に強い影響を与えると主張する人がいても、その言語自体が身体化された多感覚の経験と社会的な相互作用の上に生まれたものだからである。問うべきは、人間がどのようにして、クオリア構造に影響を与えうるほどの構造をもつ言語を作り上げることができたのか、である<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。つまり、双方向仮説は、言語とクオリア構造の両方が互いに影響し合いながら変わり続けるとみなし、その両方の情報源として身体化された多感覚の経験を置く見方なのである。</p>
+<figure id="fig:ch17-bidirectional" data-latex-placement="tb!p">
+<img src="../assets/cpc/fig-ch17-bidirectional.png" alt="" />
+<figcaption>図17.1　言語の創発とクオリア構造の双方向の影響。(a)
+CPCの生成モデルの上の二つの経路。破線は各エージェントの観測から内部表現を経て共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+へ遡る推論の向きであり、言語ゲームを通じた語彙の創発（ボトムアップの組織化）にあたる。実線は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+による生成の向きであり、共有記号が各自の知覚の切り分けに与える制約（トップダウンの制約）にあたる。中央の点線は作動的閉鎖を表す。(b)
+線形ガウスの例（第<a href="#subsec:ch17-gaussian">17.4.4</a>項、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda = 1/2</annotation></semantics></math></span>）。一次元の刺激
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></span>
+のうち左の三つが語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w=1</annotation></semantics></math></span>、右の三つが語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">w=2</annotation></semantics></math></span>
+で呼ばれるとき、内部表現は各語の中心
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>w</mi></msub><annotation encoding="application/x-tex">\mu_w</annotation></semantics></math></span>
+の側へ引き寄せられる。下の二つの行列は刺激どうしの非類似度（濃いほど遠い）であり、語があると同じ語の内側の距離が縮み、語の境界をまたぐ距離が広がる。<span
+class="citation" data-cites="Taniguchi2025Qualia">Taniguchi et al.
+(2025)</span>の図式を本書の記法で描き直し、(b)
+は本書が補った例である。</figcaption>
+</figure>
+<h3 id="subsec:ch17-inference-model">17.4.2　生成モデルと推論モデル</h3>
+<p>原論文は、この双方向の影響を集合的予測符号化（collective predictive
+coding;
+CPC）のもっとも単純な場合として書いている。原論文の記号では観測を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>o</mi><mi>k</mi></msup><annotation encoding="application/x-tex">o^k</annotation></semantics></math></span>、内部表現を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mi>k</mi></msup><annotation encoding="application/x-tex">z^k</annotation></semantics></math></span>
+と書くが、本書では第3章の記法にそろえて
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+と書く。生成モデルは第3章の式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>そのものである。これに対応する推論の側として、原論文は次の近似事後分布を置く<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  q(w, z_{1:K} \mid x_{1:K}) = q(w \mid z_{1:K}) \prod_{k=1}^{K} q(z_k \mid x_k)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch17-inference-model">(17.4)</span></span></span> 式<a href="#eq:ch17-inference-model">(17.4)</a>は、推論を二つの段に分けている。各エージェントが自分の観測から自分の内部表現を推論する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z_k \mid x_k)</annotation></semantics></math></span>
+は、個体の表現学習にあたる。全員の内部表現から共有記号を推論する
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{1:K})</annotation></semantics></math></span>
+は、ボトムアップの組織化にあたり、名付けゲームのような言語ゲームを通じて分散的に実現されると想定される。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(w \mid z_{1:K})</annotation></semantics></math></span>
+には全員の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+が入っているが、誰か一人がそれを集めて計算するわけではない。第7章の
+Metropolis–Hastings名付けゲーム（Metropolis–Hastings naming game;
+MHNG）が示したとおり、話し手の提案と聞き手の受諾判定の繰り返しが、他者の内部表現を覗かずにこの推論を担う。</p>
+<p>一方、トップダウンの制約は、生成モデルの因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+に書き込まれている。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が文であれば、その事前分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+は言語モデルとして働き（第<a href="10.html#chap:comp-mhcg">10</a>章）、語と語の関係の構造、つまり分布意味論が、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+を通じて内部表現の構造に事前分布として入り込む。原論文が「言語は分布意味論を通じて事前分布として内部表現に制約を与える」と述べるのは、この因子のことである<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<h3 id="subsec:ch17-topdown-derivation">17.4.3　他者の経験は共有記号を通ってのみ届く</h3>
+<p>では、トップダウンの経路は、各エージェントの内部表現の推論にどのような形で入るのだろうか。第3章の基本式だけから、これを導いてみよう。求めたいのは、集団全員の観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><annotation encoding="application/x-tex">x_{1:K}</annotation></semantics></math></span>
+が与えられたときの、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の事後分布である。</p>
+<blockquote>
+<p><strong>導出：共有記号を与えたもとでの個体の事後分布</strong></p>
+<p>まず共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+も与えたもとでの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の事後分布を計算する。条件付き確率の定義より <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  p(z_k \mid w, x_{1:K}) = \frac{p(w, z_k, x_{1:K})}{p(w, x_{1:K})}
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span> である。分子は、式<a href="03.html#eq:ch03-cpc-generative">(3.1)</a>から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+以外のエージェントの内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>j</mi></msub><annotation encoding="application/x-tex">z_j</annotation></semantics></math></span>（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≠</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j \neq k</annotation></semantics></math></span>）を積分して消したものである。第3章の導出と同じく、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>j</mi></msub><annotation encoding="application/x-tex">z_j</annotation></semantics></math></span>
+ごとの積分は互いに分離するので <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>j</mi><mo>≠</mo><mi>k</mi></mrow></munder><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>j</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><msub><mi>z</mi><mi>j</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><munder><mo>∏</mo><mrow><mi>j</mi><mo>≠</mo><mi>k</mi></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{equation*}
+  \begin{aligned}
+    p(w, z_k, x_{1:K})
+    &amp;= p(w)\, p(z_k \mid w)\, p(x_k \mid z_k)
+      \prod_{j \neq k} \int p(x_j \mid z_j)\, p(z_j \mid w)\, \mathrm{d}z_j \\
+    &amp;= p(w)\, p(z_k \mid w)\, p(x_k \mid z_k)
+      \prod_{j \neq k} p(x_j \mid w)
+  \end{aligned}
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+となる。分母は、第3章で集合事後分布を導いたときと同じ周辺化により
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><msubsup><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w, x_{1:K}) = p(w) \prod_{j=1}^{K} p(x_j \mid w)</annotation></semantics></math></span>
+である。分子と分母を比べると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w)</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≠</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j \neq k</annotation></semantics></math></span>
+の因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mrow><mi>j</mi><mo>≠</mo><mi>k</mi></mrow></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\prod_{j \neq k} p(x_j \mid w)</annotation></semantics></math></span>
+が約分されて <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  p(z_k \mid w, x_{1:K}) = \frac{p(x_k \mid z_k)\, p(z_k \mid w)}{p(x_k \mid w)} = p(z_k \mid w, x_k)
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+が残る。次に、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+について和をとって
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+を消す。確率の加法定理と乗法定理より <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>w</mi></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>w</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  p(z_k \mid x_{1:K}) = \sum_{w} p(w \mid x_{1:K})\, p(z_k \mid w, x_{1:K}) = \sum_{w} P(w \mid x_{1:K})\, p(z_k \mid w, x_k)
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span> を得る。ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid x_{1:K})</annotation></semantics></math></span>
+は第3章の集合事後分布
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+に他ならない（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が連続なら和を積分に読み替える）。</p>
+</blockquote>
+<p>この導出の結果を命題としてまとめておく。</p>
+<blockquote>
+<p><strong>命題：双方向の影響の分解</strong></p>
+<p>CPCの基本生成モデルのもとでは、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現の推論は、集団の経験から共有記号を推論する段と、共有記号を事前分布として自分の観測を解釈する段の二つに分かれる。他のエージェントの経験は、共有記号の分布を通じてのみ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+に届く。 <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>w</mi></munder><munder><munder><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">ボトムアップ：語彙の創発</mtext></munder><mspace width="0.278em"></mspace><munder><munder><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">トップダウン：分節への制約</mtext></munder></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(z_k \mid x_{1:K})
+  = \sum_{w}
+  \underbrace{P(w \mid x_{1:K})}_{\text{ボトムアップ：語彙の創発}}\;
+  \underbrace{\frac{p(x_k \mid z_k)\, p(z_k \mid w)}{p(x_k \mid w)}}_{\text{トップダウン：分節への制約}}
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch17-bidirectional">(17.5)</span></span></span>
+これと比べて、他者と記号を交わさない孤立した個体の事後分布は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mi>w</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid x_k) = \sum_w p(w \mid x_k)\, p(z_k \mid w, x_k)</annotation></semantics></math></span>
+である。両者の違いは、語の重みが自分一人の経験による
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(w \mid x_k)</annotation></semantics></math></span>
+か、集団の経験による
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+かという一点にある。</p>
+</blockquote>
+<p>式<a href="#eq:ch17-bidirectional">(17.5)</a>は、本章の双方向仮説を第3章の式から書き直したものである。右の因子
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w, x_k)</annotation></semantics></math></span>
+には
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+自身の観測しか入っておらず、作動的閉鎖は保たれている。それでも左の重み
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>K</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(w \mid x_{1:K})</annotation></semantics></math></span>
+には他者全員の経験が積として入っている。つまり、他者の経験は私の内部表現に直接は触れないが、どの語で世界を切り分けるかの重みを変えることで、私の知覚の分節に間接的に届くのである。ボトムアップに作られた語彙が、トップダウンに各自の分節を変える。この往復が一つの式の中に並んでいることが、本章の言う双方向性の数理的な姿である。</p>
+<p>ただし、式<a href="#eq:ch17-bidirectional">(17.5)</a>は推論の式であり、学習の時間発展そのものは書いていない。実際の記号創発では、言語ゲームで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が更新され、その
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のもとで各エージェントが
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+や表現学習のパラメータを更新し、更新された内部表現でまた言語ゲームを行う、という往復が時間の中で繰り返される。式<a href="#eq:ch17-bidirectional">(17.5)</a>はその往復の一断面を切り取ったものと読むのがよい。</p>
+<h3 id="subsec:ch17-gaussian">17.4.4　線形ガウスの例――語の境界が類似構造を変える</h3>
+<p>式<a href="#eq:ch17-bidirectional">(17.5)</a>のトップダウンの因子が、クオリア構造、すなわち刺激どうしの関係の表にどう効くかを、計算できる最小の例で確かめよう。以下は原論文の結果ではなく、本書が双方向仮説の意味を示すために補った例である。</p>
+<blockquote>
+<p><strong>具体例：青の帯を二つの語で切るかどうか</strong></p>
+<p>青から水色までの連続した色の帯から、等間隔に六つの色見本を選び、一次元の座標
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x = 0, 1, \ldots, 5</annotation></semantics></math></span>
+を与える。ある言語共同体は帯全体を一つの語で呼び、別の共同体は左の三つ（暗い青）と右の三つ（明るい青）を別々の語で呼ぶとする。<span
+class="citation" data-cites="Winawer2007Russian">Winawer et al.
+(2007)</span>が報告したように、暗い青と明るい青を語の上で区別するロシア語の話者は、語彙カテゴリーが異なる色の対を、同じカテゴリーの対より速く識別した。英語話者には同じ境界効果が見られず、ロシア語話者の効果は言語的な妨害課題を加えると消えた。これは識別時間で測った結果である。</p>
+</blockquote>
+<p>この状況を、第3章の生成モデルのいちばん単純な形で書く。エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+の内部表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+は一次元の実数とし、語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+のもとでの内部表現の分布と、内部表現のもとでの観測の分布を、ともに正規分布で置く。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>;</mo><mspace width="0.167em"></mspace><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>;</mo><mspace width="0.167em"></mspace><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  p(z_k \mid w) = \mathcal{N}\bigl(z_k;\, \mu_{k,w},\, \sigma_k^2\bigr), \qquad
+  p(x_k \mid z_k) = \mathcal{N}\bigl(x_k;\, z_k,\, \sigma_x^2\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch17-gaussian-model">(17.6)</span></span></span> ここで
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{k,w}</annotation></semantics></math></span>
+は、エージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+に結びつけている内部表現の中心であり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_k^2</annotation></semantics></math></span>
+は語のもとでの内部表現の広がり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_x^2</annotation></semantics></math></span>
+は感覚の雑音の大きさである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{k,w}</annotation></semantics></math></span>
+に添字
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span>
+が付いていることに注意してほしい。同じ語に対しても、各エージェントはそれぞれの空間に自分の中心をもっている。</p>
+<blockquote>
+<p><strong>導出：語を与えたもとでの内部表現の事後平均</strong></p>
+<p>語
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+と観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+を与えたときの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の事後分布は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_k \mid z_k)\, p(z_k \mid w)</annotation></semantics></math></span>
+に比例する。二つの正規分布の積の対数をとり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+を含む項だけを残すと <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup></mrow></mfrac><mo>−</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>−</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></mrow></mfrac><mo>+</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">.</mi></mrow></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  \log p(z_k \mid w, x_k) = -\frac{(x_k - z_k)^2}{2\sigma_x^2} - \frac{(z_k - \mu_{k,w})^2}{2\sigma_k^2} + \mathrm{const.}
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+となる。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+について平方完成すると、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">z_k^2</annotation></semantics></math></span>
+の係数は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>σ</mi><mi>x</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>k</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\tfrac{1}{2}\bigl(\sigma_x^{-2} + \sigma_k^{-2}\bigr)</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>k</mi></msub><annotation encoding="application/x-tex">z_k</annotation></semantics></math></span>
+の一次の係数は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>k</mi></msub><msubsup><mi>σ</mi><mi>x</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><msubsup><mi>σ</mi><mi>k</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">x_k \sigma_x^{-2} + \mu_{k,w} \sigma_k^{-2}</annotation></semantics></math></span>
+なので、事後分布は正規分布であり、その平均は <span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo>,</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mi>x</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mi>k</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup></mrow><mrow><msubsup><mi>σ</mi><mi>x</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>k</mi><mrow><mi>−</mi><mn>2</mn></mrow></msubsup></mrow></mfrac><mo>=</mo><msub><mi>λ</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>λ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mi>k</mi></msub><mo>=</mo><mfrac><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mrow><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation*}
+  \mathbb{E}[z_k \mid w, x_k]
+  = \frac{x_k\, \sigma_x^{-2} + \mu_{k,w}\, \sigma_k^{-2}}{\sigma_x^{-2} + \sigma_k^{-2}}
+  = \lambda_k\, x_k + (1 - \lambda_k)\, \mu_{k,w},
+  \qquad
+  \lambda_k = \frac{\sigma_k^2}{\sigma_k^2 + \sigma_x^2}
+\end{equation*}</annotation></semantics></math></span><span class="formula-numbers"></span></span>
+となる。最後の等号は、分子と分母に
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sigma_x^2 \sigma_k^2</annotation></semantics></math></span>
+を掛けて整理したものである。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><msub><mi>λ</mi><mi>k</mi></msub><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 &lt; \lambda_k &lt; 1</annotation></semantics></math></span>
+であり、語のもとでの広がり
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_k^2</annotation></semantics></math></span>
+が感覚の雑音
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>x</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_x^2</annotation></semantics></math></span>
+に比べて小さいほど、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\lambda_k</annotation></semantics></math></span>
+は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>
+に近づく。</p>
+</blockquote>
+<p>事後平均は、感覚の証拠
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+と語の中心
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{k,w}</annotation></semantics></math></span>
+を重み
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\lambda_k</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msub><mi>λ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">1 - \lambda_k</annotation></semantics></math></span>
+で混ぜたものになった。語が内部表現を自分の中心の側へ引き寄せるのである。ここから刺激どうしの関係の表への効果を読み取ろう。刺激
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math></span>
+の観測をそれぞれ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">x^{(i)}</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">x^{(j)}</annotation></semantics></math></span>、それらが呼ばれる語を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>i</mi></msub><annotation encoding="application/x-tex">w_i</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math></span>
+とし、内部表現をその事後平均で代表させる。</p>
+<blockquote>
+<p><strong>命題：語の境界による関係構造の変形（線形ガウスの例）</strong></p>
+<p>式<a href="#eq:ch17-gaussian-model">(17.6)</a>のもとで、二つの刺激の内部表現の差は、感覚の差を縮めた項と、語の中心の差の項の和になる。
+<span class="numbered-formula"><span class="formula-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>w</mi><mi>i</mi></msub><mo>,</mo><msup><mi>x</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>w</mi><mi>j</mi></msub><mo>,</mo><msup><mi>x</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>λ</mi><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msup><mi>x</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>λ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><msub><mi>w</mi><mi>i</mi></msub></mrow></msub><mo>−</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><msub><mi>w</mi><mi>j</mi></msub></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+  \mathbb{E}[z_k \mid w_i, x^{(i)}] - \mathbb{E}[z_k \mid w_j, x^{(j)}]
+  = \lambda_k \bigl(x^{(i)} - x^{(j)}\bigr) + (1 - \lambda_k)\bigl(\mu_{k,w_i} - \mu_{k,w_j}\bigr)
+\end{equation}</annotation></semantics></math></span><span class="formula-numbers"><span id="eq:ch17-distance">(17.7)</span></span></span>
+同じ語で呼ばれる刺激の対（<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">w_i = w_j</annotation></semantics></math></span>）では第二項が消え、距離は感覚の差の
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\lambda_k</annotation></semantics></math></span>
+倍に縮む。異なる語で呼ばれる対では、第二項が符号付きの差に加わる。感覚の差と語の中心の差が同じ向きの場合に限り、第二項は縮小後の距離を広げる。</p>
+</blockquote>
+<p>図<a href="#fig:ch17-bidirectional">17.1</a>(b)は、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda_k = 1/2</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mu_{k,1} = 1</annotation></semantics></math></span>、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\mu_{k,2} = 4</annotation></semantics></math></span>
+としてこの式を当てはめたものである。語がないときに等間隔だった六つの表現は、語があると二つの塊に寄り、境界をまたぐ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 3</annotation></semantics></math></span>
+の距離は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>
+に広がる。非類似度の表は、語の境界に沿った二つの区画をもつ形に変わる。知覚の研究で範疇知覚と呼ばれてきた、同じ範疇の内側では違いが小さく、範疇の境界をまたぐと違いが大きく感じられる現象と、同じ向きの変形である。</p>
+<p>式<a href="#eq:ch17-distance">(17.7)</a>の第二項の中心
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>k</mi><mo>,</mo><mi>w</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{k,w}</annotation></semantics></math></span>
+はエージェントごとに違ってよいが、どの刺激の対で第二項が消えるかは、語の割り当て
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>,</mo><msub><mi>w</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">w_i, w_j</annotation></semantics></math></span>
+だけで決まる。語の割り当ては集合事後分布を通じて集団で共有されている。したがって、同語の対で第二項が消えるという区画は話者のあいだで共通しうる。異語の対で距離が拡大するかは、各話者の語の中心の配置と精度に依存する。</p>
+<p>もちろん、これは仮定を置いた模型の上での話である。<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\lambda_k</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+に近い、つまり感覚の証拠が語よりはるかに確かなときには、語の効果はほとんど消える。また前節で見たとおり、内部表現の座標を可逆な写像で書き換えても集合事後分布は変わらないので、共有記号だけで内部表現の距離の構造そのものが決まるわけではない。区画の形が揃うことと、区画の中の質が揃うことは別の問題である。逆転クオリアの
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span>
+は、語の境界に沿った区画の形を共有していても、区画の中で入れ替わっていることができる。双方向仮説が主張しうるのは、言語が関係の構造のうち語の割り当てに対応する部分を揃える方向に働く、というところまでである。</p>
+<h2 id="sec:ch17-levels">17.5　言語はどの水準の経験に効くのか</h2>
+<h3 id="subsec:ch17-psychology">17.5.1　心理学の知見――影響の有無から、影響の範囲へ</h3>
+<p>前節の模型が描いたトップダウンの効果は、人間で実際にどの程度起きているのだろうか。心理学は、言語が思考や知覚に影響するというサピア＝ウォーフ仮説（Sapir–Whorf
+hypothesis）をめぐって、二つの問いを調べてきた<span class="citation"
+data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。異なる言語の話者が世界をどう知覚するかという問いと、子どもが母語を獲得するにつれて知覚がどう変わるかという問いである。</p>
+<p>原論文の整理によれば、これまでの研究からは二つの知見が得られている。第一に、生物学的な基盤をもつ知覚経験が言語獲得の土台をなす。多くの言語が色の語彙の一部を共有していることは、人間に普遍的な知覚の基盤があることを示唆し<span
+class="citation" data-cites="BerlinKay1969 Regier2005Focal">(Berlin and
+Kay 1969; Regier et al.
+2005)</span>、言語を獲得する前の乳児も色を範疇的に知覚するという報告もある。日本と中国の子どもと大人に色どうしの類似度を判断させた研究では、文化や年齢のあいだで色の類似構造に大きな違いは見られなかった<span
+class="citation" data-cites="Moriguchi2025Color">(Moriguchi et al.
+2025)</span>。第二に、個々の言語は話者の知覚経験に強い影響を与える。先の例で触れたロシア語話者の青の見分け<span
+class="citation" data-cites="Winawer2007Russian">(Winawer et al.
+2007)</span>に加えて、事象関連電位を使った研究は、言語に関わる知覚の違いが刺激の提示から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>
+ミリ秒という早い時点、初期の視覚野が働く時間帯に現れることを報告している<span
+class="citation" data-cites="Thierry2009Unconscious">(Thierry et al.
+2009)</span>。近縁の霊長類が人間のような色の範疇を示さないことから、人間の合意にもとづく色の範疇の出現は言語に依存するという議論もある<span
+class="citation" data-cites="Garside2025Origin">(Garside et al.
+2025)</span>。</p>
+<p>第二の点については激しい議論が続いてきた。言語の影響は言語が暗黙に関わる課題に限られるとした初期の研究に対して、近年は言語の関わらない文脈でも影響が現れるとする研究が増えている。そのため現在の研究の焦点は、言語が知覚に影響するかどうかではなく、どのような課題の文脈で、どの程度影響するかに移っている<span
+class="citation" data-cites="Imai2016Relation">(Imai et al.
+2016)</span>。ただし、すべての認知・知覚の領域を通して見たとき、証拠はまだ一つの結論に収束していない<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<p>逆向きの問い、つまり知覚経験が言語の構造にどう影響するかは、主に言語学者が調べてきた。認知言語学は、抽象的な意味や文法の構造が身体にどう根ざしているかを長く論じてきた<span
+class="citation" data-cites="Lakoff1987Women">(Lakoff
+1987)</span>。しかし多くは記述的な方法によるので、要因のあいだの因果を確かめることは難しい。原論文が構成論的な方法を求めるのは、この空白を埋めるためである。つまり、心理学は二つの向きの影響をそれぞれ別々に調べてきたが、両者が一つの循環をなすことを因果の水準で確かめる方法は、まだ手薄なのである。</p>
+<h3 id="subsec:ch17-levels">17.5.2　視覚現象の三つの水準</h3>
+<p>言語の影響は、経験のどの側面にも同じように及ぶわけではないだろう。原論文は、<span
+class="citation" data-cites="HaunTononi2024">Haun and Tononi
+(2024)</span>による視覚現象の区分を借りて、三つの水準を置いている（表<a href="#tab:ch17-levels">17.1</a>）。</p>
+<div id="tab:ch17-levels">
+<table>
+<caption>表17.1　視覚現象の三つの水準と、言語によるトップダウンの制約の受けやすさ（<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>の Table 1 を本書の言葉で整理した。区分は <span
+class="citation" data-cites="HaunTononi2024">(Haun and Tononi
+2024)</span>
+にもとづく）。右端の列は原論文の見通しであり、検証された結果ではない。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>水準</strong></th>
+<th style="text-align: left;"><strong>内容</strong></th>
+<th style="text-align: left;"><strong>例</strong></th>
+<th style="text-align: left;"><strong>言語の影響の見通し</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">高次</td>
+<td
+style="text-align: left;">場面の中の対象とその関係の認識、視覚入力の概念的な理解と範疇化</td>
+<td
+style="text-align: left;">青空を飛ぶ鳥、笑っている人、道路を走る車</td>
+<td style="text-align: left;">もっとも受けやすい</td>
+</tr>
+<tr>
+<td style="text-align: left;">中間</td>
+<td
+style="text-align: left;">色・輪郭・肌理といった視覚特徴のまとまり、特徴からの輪郭・面・基本的な対象の形成</td>
+<td
+style="text-align: left;">机の縁、夕焼けの色のグラデーション、布地の肌理</td>
+<td style="text-align: left;">範疇化を介してある程度受ける</td>
+</tr>
+<tr>
+<td style="text-align: left;">基底</td>
+<td
+style="text-align: left;">領域と位置からなる視野そのもの、空間関係や点・領域の知覚</td>
+<td
+style="text-align: left;">何もない視空間の広がり、画面上の点の配置</td>
+<td style="text-align: left;">受けにくい</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>基底の水準は感覚入力の基本的な構造を写していると考えられるので、言語の構造からの影響は小さいと予想される。中間の水準は範疇化が関わるので、ある程度の影響を受けうる。高次の水準は、多感覚の情報、記憶、概念的な知識にもとづいて対象や場面を認識するので、もっとも影響を受けやすいと予想される。抽象度が高く、範疇化が文化に依存しやすく、生の知覚入力から直接立ち上がるものでもないからである<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。前節の線形ガウスの例で言えば、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\lambda_k</annotation></semantics></math></span>
+が水準ごとに違い、基底の水準ほど
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+に近く、高次の水準ほど小さい、と読み替えることができる。ただしこれは本書の読み替えであり、<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\lambda_k</annotation></semantics></math></span>
+を水準ごとに測った研究があるわけではない。</p>
+<p>さらに上には、「民主的な国家とは何か」のように、直接の知覚に対応しない抽象概念がある。私たちはこうした概念を、知覚に接地した語を含む文を組み合わせて説明し、合意に達することで社会の中に作り上げる。原論文は、低次のクオリアが高次のクオリア構造に影響する一方で、高次のクオリアへの言語の影響が知覚にまで伝わり、意識経験の異なる水準のあいだで揃い合いが起こる可能性を述べている<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。概念的な思考そのものが固有の現象的性格をもつかという認知的現象学の論争には、原論文も立ち入っていない。つまり、双方向仮説は、言語の効果の強さが経験の水準によって異なるという予想を含んでおり、それ自体が構成論的に確かめるべき対象なのである。</p>
+<h3 id="subsec:ch17-lind">17.5.3　聞こえた言葉を自分の言葉と信じる</h3>
+<p>トップダウンの制約の強さを示す、印象的な実験がある。<span
+class="citation" data-cites="Lind2014Speech">Lind et al.
+(2014)</span>は、発話中に話し手自身に返る聴覚フィードバックを実時間ですり替える音声交換の手法を用いた。話し手は、操作された聴覚フィードバックをしばしば自分の発話として受け入れた。続く研究は、自分が実際に言ったことと食い違っていても、私たちは自分が言ったのは聞こえたほうの言葉だと信じる傾向があることを示している<span
+class="citation" data-cites="Lind2015Auditory">(Lind et al.
+2015)</span>。原論文は、これを高次の意味情報がより直接的な感覚の証拠を上書きしうることの経験的な基盤として紹介し、構成論的なモデルで調べるべき対象として挙げている<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<p>式<a href="#eq:ch17-gaussian-model">(17.6)</a>の言葉で言えば、自分が言ったはずの語についての予測が、実際の発話の感覚よりも強く効いている状態にあたる。ただし、この実験が示しているのは、自分が何を言ったかという判断が書き換わることであり、聴覚の質そのものが変わったかどうかではない。判断の水準の現象と経験の質の水準の現象を区別することは、この分野の研究全体に付きまとう難しさである。</p>
+<h2 id="sec:ch17-constructive">17.6　異質な目をもつエージェント――構成論的な手がかり</h2>
+<h3 id="subsec:ch17-constructive-role">17.6.1　構成論的アプローチの役割と限界</h3>
+<p>ここまでの議論は、仮説と模型と心理学の知見を並べたものであった。双方向の影響を因果の水準で調べるために、原論文は構成論的アプローチ（constructive
+approach）を提案する。人工のシステムを作って動かし、その中で内部表現がどのように生まれ変わっていくかを観察する方法論である<span
+class="citation" data-cites="Pfeifer1999 Taniguchi2016SER">(Pfeifer and
+Scheier 1999; Taniguchi et al. 2016)</span>。</p>
+<p>基本の研究戦略は次のとおりである。CPCのような学習の仕組みをもつニューラルネットワークを学習させ、外部の入力に対する内部表現を取り出す。その内部表現の構造を、行動実験から推定した人間のクオリア構造と比べる。両者にある程度の一致が見つかれば、モデルで使った学習の仕組みが人間でも使われている可能性があると言える。モデルでは、学習の仕組みや学習・評価に使う刺激を系統的に操作できるので、現実の実験ではできない形で問いを追うことができる<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<p>ここで原論文は、はっきりとした線を引いている。目標は「意識をもつAI」を作ることではない。人間のクオリア構造をまねた内部表現をもつニューラルネットワークを作れたとしても、そのネットワークが意識をもつとも、人間に似た意識経験をもつとも言えない。構造の対応は、ニューラルネットワークが人間に似た意識経験をもつための必要条件の一つではあっても、十分条件ではない<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。モデルは学習の仕組みを推し量るための道具として使われる。本書もこの線を守る。</p>
+<h3 id="subsec:ch17-eguchi">17.6.2　個体の内側での共有表現――江口らの情報理論的分析</h3>
+<p>構成論的な研究は、まず一つの個体の内側で、異なる感覚からの情報が一つの表現にまとまる過程を調べてきた。原論文の言う個体内の構造的影響（intra-personal
+structural influence）、すなわち言語と知覚の影響である<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。この過程を測る道具の一例として、<span class="citation"
+data-cites="Eguchi2020Shared">Eguchi et al.
+(2020)</span>の研究を見ておこう。</p>
+<p><span class="citation" data-cites="Eguchi2020Shared">Eguchi et al.
+(2020)</span>は、手書き数字の画像（視覚）と、数字を読み上げた音声のスペクトログラム（聴覚）を入力とする二つの感覚の自己符号化器（bimodal
+autoencoder）が、教師なしで、感覚の種類によらない範疇の表現、すなわち共有表現（shared
+representation）をどのように形成するかを調べた。隠れ層の数を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span>
+から
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math></span>
+まで変え、各細胞の活動を
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math></span>
+段階に区切ったうえで、細胞の応答と提示した数字のあいだの相互情報量を細胞ごとに計算する。視覚から入れても聴覚から入れても同じ数字について高い情報をもつ細胞を、共有表現を担う細胞とみなした。画像と音声を同じ数字どうしで組にして学習させた場合には、そうした細胞が多く育ち、数字を食い違わせて組にした場合にはほとんど育たなかった。また共有表現を担う細胞の数はネットワークの深さによって大きく異なり、二つの感覚を入力の段階で混ぜる構成のほうが、感覚ごとに特徴を学んでから結びつける二段階の構成よりも多かった<span
+class="citation" data-cites="Eguchi2020Shared">(Eguchi et al.
+2020)</span>。</p>
+<p>この研究は、クオリアにも意識にも言及していない。それでも本章の文脈では二つの意味をもつ。第一に、読み上げられた数字の音声は語の音の形であり、同じ範疇の画像と語の音が一つの細胞群にまとまる過程は、個体の内側で語と知覚が結びつく過程の、ごく単純な構成論的模型として読める。共有記号
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>
+が
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>∣</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_k \mid w)</annotation></semantics></math></span>
+を通じて内部表現を形づくるトップダウンの経路を、一つの脳の内側で見ていることになる。第二に、細胞ごとの相互情報量という尺度は、内部表現のどこに範疇の情報が宿っているかを外から測る方法を与える。つまり、江口らの研究は、言語と知覚の結びつきを内部表現の水準で測るための、情報理論の物差しを提供しているのである。</p>
+<h3 id="subsec:ch17-ochiai">17.6.3　異質な視覚エージェントの創発通信――落合らの実験</h3>
+<p>個体の内側の次に問われるのは、個体のあいだである。見え方の違うエージェントのあいだで記号が創発するとき、感覚の構造の違いは記号にどう現れるのだろうか。原論文が「個体間の構造的影響については構成論的な証拠がまだ少ない」と述べた問いに<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>、正面から取り組んだのが<span class="citation"
+data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>である。実験の設定と主な数値は第<a href="10.html#chap:comp-mhcg">10</a>章の表<a href="10.html#tab:ch10-ochiai">10.3</a>にまとめたので、ここでは本章の問いに沿って読み直す。</p>
+<p><span class="citation" data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>の論文は「記号は共有されるが、知覚は私的である」という一文で始まる。二体のエージェントは、それぞれ事前学習済みで凍結された別々の視覚エンコーダをもち、離散的な記号列だけを交換する。聞き手は、話し手から提案された記号列を、自分の視覚特徴に照らした
+Metropolis–Hastings
+型の基準で受け入れるか退けるかを決める。外部から与えられる共通の通信目的はない。異質さの程度は、二つのエンコーダの視覚特徴どうしの
+RSA で測られ、同じエンコーダの組（Homo）で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.000</mn><annotation encoding="application/x-tex">1.000</annotation></semantics></math></span>、同系統で大きさの違う組（Hetero1）で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.417</mn><annotation encoding="application/x-tex">0.417</annotation></semantics></math></span>、学習の仕方の違う組（Hetero2）で
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.074</mn><annotation encoding="application/x-tex">0.074</annotation></semantics></math></span>
+であった。前節の言葉で言えば、二人のクオリア構造に相当するものの近さを、三段階に変えた実験である。</p>
+<p>結果は、本章の問いに三つの手がかりを与える。第一に、記号は共有された。どの組でも、通信しない場合と比べて、エージェント間の整合、視覚特徴の予測、画像と記号列の相互検索のすべてで上回った。これは、内部表現の対応を前もって与えなくても記号が共有されうるという、第<a href="10.html#chap:comp-mhcg">10</a>章の座標系不変性の命題と整合する。逆転クオリアの思考実験で、入れ替わった二人が言葉の上では困らなかったことの構成論的な対応物と見ることもできる。</p>
+<p>第二に、何が共有されるかは知覚の構造の近さに左右された。エージェント間のすべての指標は、エンコーダの食い違いが大きくなるほど下がった。中程度の異質さでは、共有される記号列の種類が
+Homo より
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>39</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">39\%</annotation></semantics></math></span>
+少なくなったが、一つひとつの記号列が指す画像の範囲の絞り込みは保たれた。強い異質さでは、共有される記号列はさらに少なく、指す範囲は粗くなった<span
+class="citation" data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>。第3章の Product of Experts
+の読み方をすれば、これは自然な結果である。片方にしか見分けられない違いは、もう片方の尤度の上では平らになり、積の中で強く支持されない。共有される区別は、二人の知覚がともに拾える区別に絞られていく。</p>
+<p>第三に、共有された記号は二人の見え方を等しくは写さなかった。著者らは、記号列の構造がどちらのエージェントの視覚空間の幾何により強く依存するかを、表現類似性の順位相関の差として定義した偏りの指標で測った。この指標が正であれば、そのエージェント自身の視覚の幾何への依存が強いことを表す。異質な二条件のどちらでも記号列はエージェント
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></span>
+の側へ偏り、強い異質さではその偏りが大きく、相互検索の正解率にもはっきりとした非対称が現れた。画像から記号列を当てる検索の正解率は、検索の向きによって
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>47.7</mn><mo>±</mo><mn>13.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">47.7 \pm 13.8\%</annotation></semantics></math></span>
+と
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>70.3</mn><mo>±</mo><mn>3.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">70.3 \pm 3.7\%</annotation></semantics></math></span>
+に分かれたのである<span class="citation"
+data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>。言語が複数の個体のクオリア構造の重なりを写すという双方向仮説のボトムアップの側に、重なりの写り方は対称とは限らないという具体的な制約が加わったことになる。</p>
+<h3 id="subsec:ch17-ochiai-limits">17.6.4　この実験が確かめていないこと</h3>
+<p><span class="citation" data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>の実験は、本章の双方向仮説の半分しか試していない。視覚エンコーダは凍結されており、共有された記号が各自の視覚表現を作り変える経路は、はじめから閉じられている。確かめられたのは、知覚の構造の違いが記号をどう変えるかというボトムアップの側であって、記号が知覚の構造をどう変えるかというトップダウンの側ではない。著者ら自身、知覚そのものが通信の中で変わる場合に何が起きるかは開かれた問いであり、共有された記号が私的な知覚空間を作り変えるかを問うことが今後の課題だと述べている<span
+class="citation" data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>。</p>
+<p>トップダウンの側については、より単純な設定での手がかりがある。深層生成モデルを用いた
+MHNG
+の研究では、共同注意にもとづいて共有された記号が、その後で各エージェントの知覚の内部表現の分布を変え、二体のあいだで範疇化がより一貫したものになった<span
+class="citation"
+data-cites="Taniguchi2023MHNG Taniguchi2025Qualia">(Taniguchi et al.
+2023,
+2025)</span>。原論文はこれを、創発した記号システムが個体の表現を形づくるトップダウンの制約の具体例として挙げている。ただし、これは単語の水準での範疇の一貫性であり、関係の構造そのものがどれだけ揃ったかを教師なし整列のような方法で測ったものではない。</p>
+<p>さらに、実験の規模にも限りがある。エンコーダの組は三通り、データセットは一つ、エージェントは二体、記号列の空間は語彙
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></span>・長さ
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math></span>
+と小さく、シード数は
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+である。中程度の異質さで記号列の指す範囲が Homo
+より絞られたかどうかについては、著者らはシード数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+の範囲では示唆にとどまると断っている<span class="citation"
+data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>。つまり、異質な視覚エージェントの実験は、感覚の構造の違いが記号に写る仕組みを確かめる最初の足場であり、双方向の循環が閉じることを示したものではないのである。</p>
+<h2 id="sec:ch17-philosophy">17.7　心の哲学への含意と節度</h2>
+<h3 id="subsec:ch17-claims">17.7.1　双方向仮説が言うこと、言わないこと</h3>
+<p>本章の議論を、心の哲学の古い問いとの関係で整理しておこう。逆転クオリアの思考実験は、言語の一致が経験の質の一致を保証しないことを示していた。CPCの数理はこれを否定しない。共有記号の分布は各自の内部表現の座標に無関心であり、入れ替わった二人は同じ語彙を問題なく共有できる。その一方で、式<a href="#eq:ch17-bidirectional">(17.5)</a>と式<a href="#eq:ch17-distance">(17.7)</a>が示したように、共有された語彙は各自の分節を同じ区画の形へと引き寄せる方向に働きうる。言語は質そのものを揃えるのではなく、関係の構造のうち語の割り当てに対応する部分を揃えうる。原論文が、言語の創発はコミュニケーションの道具を作る仕組みであるだけでなく、私秘的な性質をもつ質的経験について人々が共有された理解を実現する仕組みでもありうる、と述べるのは、この意味においてである<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。</p>
+<p>ここで言う創発は、弱い創発（weak
+emergence）である。上位の水準のパターンは下位の水準の相互作用から生じ、下位の水準への付随性は保たれる<span
+class="citation" data-cites="Bedau1997Weak">(Bedau
+1997)</span>。記号システムは個体の頭の外に浮かぶ別の実体ではなく、個体どうしのやりとりの中で維持される構造であり、その構造が個体の認知に上から制約を返す。これは第1章のミクロ・マクロ・ループそのものである。</p>
+<p>双方向仮説と競合する説明もある。プラトン的表象仮説（Platonic
+Representation Hypothesis）<span class="citation"
+data-cites="Huh2024PRH">(Huh et al.
+2024)</span>は、十分に深く、十分なデータで学習したニューラルネットワークの内部表現は、感覚の種類やモデルの違いを越えて似た構造へ収束していくと主張し、その背後に感覚の種類によらない世界の構造を想定する。原論文は、同じデータを双方向仮説の立場から別様に解釈できると指摘する。言語が知覚情報から立ち上がり（ボトムアップ）、その言語が内部表現に影響する（トップダウン）結果として、言語と視覚から似た構造が形成された、という解釈である。また、その仮説の検証が主に画像の説明文生成のために作られたデータセットで行われており、言語と画像の対応が密な条件で類似が際立っていることにも注意を促している<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。どちらの説明がどこまで正しいかは、現時点では決着していない。つまり、表現の収束という同じ観察が、世界の構造の反映としても、言語を介した双方向の影響の帰結としても読めるのであり、両者を分けるには、言語の有無や言語の構造を操作できる構成論的な実験が要る。</p>
+<h3 id="subsec:ch17-status">17.7.2　確かめられたことと、まだ確かめられていないこと</h3>
+<p>最後に、本章で扱った主張を、証拠の強さで分けて並べておく（表<a href="#tab:ch17-status">17.2</a>）。第V部の他の章と同じく、本章は展望論文にもとづく章であり、理論の見通しと実験で確かめられたことを混ぜないことが何より大切である。</p>
+<div id="tab:ch17-status">
+<table>
+<caption>表17.2　本章の主張の証拠の強さ。「数理」は第3章の生成モデルから導けること、「既発表の結果」は既発表の論文で報告されたこと、「仮説」は原論文の見通しで未検証のことを表す。</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>主張</strong></th>
+<th style="text-align: left;"><strong>区分</strong></th>
+<th style="text-align: left;"><strong>根拠</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;">集合事後分布は内部表現の座標の書き換えに不変であり、言語の水準では逆転を検出できない</td>
+<td style="text-align: left;">数理</td>
+<td style="text-align: left;">第<a href="10.html#chap:comp-mhcg">10</a>章の式<a href="10.html#eq:ch10-invariance">(10.18)</a></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">他者の経験は共有記号の分布を通じてのみ個体の内部表現に届く</td>
+<td style="text-align: left;">数理</td>
+<td style="text-align: left;">式<a href="#eq:ch17-bidirectional">(17.5)</a></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">線形ガウスの模型では、語の境界が関係の表に共通の区画を刻む</td>
+<td style="text-align: left;">数理（模型）</td>
+<td style="text-align: left;">式<a href="#eq:ch17-distance">(17.7)</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">言語が知覚に影響する課題の文脈と程度</td>
+<td style="text-align: left;">既発表の結果（収束せず）</td>
+<td style="text-align: left;"><span class="citation"
+data-cites="Winawer2007Russian Thierry2009Unconscious Imai2016Relation">Winawer
+et al. (2007; Thierry et al. 2009; Imai et al. 2016)</span></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">マルチモーダルな言語モデルの色の構造が人と教師なしで整列する</td>
+<td style="text-align: left;">既発表の結果</td>
+<td style="text-align: left;"><span class="citation"
+data-cites="Kawakita2024GW">Kawakita et al. (2024)</span></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">知覚の構造の違いが、共有される記号の数・粒度・対称性を左右する</td>
+<td style="text-align: left;">既発表の結果（予備的）</td>
+<td style="text-align: left;"><span class="citation"
+data-cites="Ochiai2026Hetero">Ochiai et al. (2026)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">共有された記号が個体の範疇化を揃える</td>
+<td style="text-align: left;">既発表の結果（単語の水準）</td>
+<td style="text-align: left;"><span class="citation"
+data-cites="Taniguchi2023MHNG">Taniguchi et al. (2023)</span></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">共有された記号が個体のクオリア構造を揃える</td>
+<td style="text-align: left;">仮説（未検証）</td>
+<td style="text-align: left;"><span class="citation"
+data-cites="Taniguchi2025Qualia">Taniguchi et al. (2025)</span></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">言語の影響は視覚現象の高次の水準ほど強い</td>
+<td style="text-align: left;">仮説（未検証）</td>
+<td style="text-align: left;"><span class="citation"
+data-cites="Taniguchi2025Qualia">Taniguchi et al. (2025)</span></td>
+</tr>
+<tr>
+<td
+style="text-align: left;">内部表現の関係構造とクオリア構造が対応する</td>
+<td style="text-align: left;">作業仮説</td>
+<td style="text-align: left;"><span class="citation"
+data-cites="Taniguchi2025Qualia">Taniguchi et al. (2025)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>表<a href="#tab:ch17-status">17.2</a>の下の三行は、どれもまだ確かめられていない。とりわけ最後の作業仮説は、本章の議論全体を支える土台であり、これが崩れれば、モデルの内部表現で起きたことを人間の経験について語る根拠も失われる。原論文自身、計算モデルの結果を人間のデータと比べるとき、クオリア構造と純粋に言語的な構造とを区別することが難しいことを、主要な課題として挙げている<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。言語モデルの色の構造が人と揃ったとしても、それが経験の構造を写しているのか、言語の中の色の語り方の構造を写しているだけなのかは、それだけでは分からない。</p>
+<p>原論文はまた、心理学の実験と構成論的なモデルを結びつける道として、実験記号論（experimental
+semiotics）を挙げている。第8章で見た、MHNG
+にもとづく記号創発モデルの妥当性を人の行動実験で確かめた研究<span
+class="citation" data-cites="Okumura2023">(Okumura et al.
+2023)</span>は、その一例である。同じ手法を、記号の創発とクオリア構造の形成・整列の相互依存の検証に広げることが考えられる<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。さらに、外受容感覚にもとづく色や物の経験だけでなく、内受容感覚にもとづく感情の経験と感情語彙のあいだにも、同じ双方向の影響が考えられる。感情の経験は、日常のやりとりで言及される機会の多い視覚や聴覚の経験に比べて、言語の慣習や社会的な調整の仕組みが少ないかもしれず、CPCにとって固有の難しさをもつ<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>。この問いは第15章の感情の共構成の議論<span class="citation"
+data-cites="Horii2026Emotion">(Horii et al. 2026)</span>と重なる。</p>
+<blockquote>
+<p><strong>本章の到達点と今後の問い</strong></p>
+<ol>
+<li><p>本章で確立した到達点：逆転クオリアの思考実験を、作動的閉鎖のもとでの集合事後分布の座標系不変性として読み直し、言語の水準の一致が経験の質の一致を保証しないことを、CPCの数理と矛盾しない形で位置づけた。個々の質の代わりに関係の表としてのクオリア構造を置き<span
+class="citation" data-cites="Taniguchi2025Qualia">(Taniguchi et al.
+2025)</span>、逆転を構造の自己同型の問題として整理したうえで、RSAによる教師ありの比較と
+Gromov–Wasserstein
+距離による教師なしの整列の違いを示した。第3章の基本式から、個体の内部表現の事後分布が、集団の経験による語彙の重み（ボトムアップ）と、語を事前分布とした自分の観測の解釈（トップダウン）の積和に分かれることを導き（式<a href="#eq:ch17-bidirectional">(17.5)</a>）、線形ガウスの模型で、語の境界が関係の表に共通の区画を刻むことを示した（式<a href="#eq:ch17-distance">(17.7)</a>）。異質な視覚エージェントの実験<span
+class="citation" data-cites="Ochiai2026Hetero">(Ochiai et al.
+2026)</span>は、知覚の構造の違いが共有される記号の数・粒度・対称性を左右することを示した。</p></li>
+<li><p>数理的・理論的な留保と限界：第一に、内部表現の関係構造とクオリア構造が対応するという作業仮説は検証されておらず、その対応は複雑で間接的であると原論文自身が認めている（未検証）。構造の対応は意識経験の必要条件の一つにすぎず、十分条件ではない。第二に、式<a href="#eq:ch17-bidirectional">(17.5)</a>は推論の一断面であり、語彙と内部表現が時間の中で互いに作り変わる学習の動力学は書いていない（未定式化）。線形ガウスの例は本書が補った模型であり、範疇知覚の実験を定量的に説明するものではない。第三に、<span
+class="citation" data-cites="Ochiai2026Hetero">Ochiai et al.
+(2026)</span>は視覚エンコーダを凍結しており、記号が知覚を作り変えるトップダウンの経路は試されていない。二体、三組のエンコーダ、一つのデータセット、シード数
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math></span>
+という規模であり、一部の差は示唆にとどまる（予備的証拠）。共有された記号がクオリア構造そのものを揃えるという仮説は、人の類似度判断との教師なし整列で確かめられてはいない（未検証）。第四に、モデルと人間を比べるときに、クオリア構造と言語的な構造を区別することは難しく、言語の影響が視覚現象の水準ごとにどう異なるかも測られていない（未検証）。</p></li>
+<li><p>次章への接続：本章は、記号の創発と経験の構造の関係を、人工のシステムを作って調べる構成論的アプローチによって扱った。第18章では、この構成論的な方法そのものを、科学という営みのモデルとして捉え直す。科学理論を共有表現
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></span>、各研究者の実験を観測
+<span class="formula-inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math></span>
+とみなす Collective Predictive Coding as a Model of
+Science（CPC-MS）の見方は、本章で見た「仮説と検証を分ける」という作業を、集団の推論の問題として定式化する。また、内受容感覚にもとづく感情の経験と語彙の双方向性は第15章と、人間とAIのあいだで見え方の違いを越えて記号を共有する問題は第19章と、それぞれつながっている。</p></li>
+</ol>
+</blockquote>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-Bedau1997Weak" class="csl-entry" role="listitem">
+Bedau, Mark A. 1997. <span>“Weak Emergence.”</span> <em>Philosophical
+Perspectives</em> 11: 375–99.
+</div>
+<div id="ref-BerlinKay1969" class="csl-entry" role="listitem">
+Berlin, Brent, and Paul Kay. 1969. <em>Basic Color Terms: Their
+Universality and Evolution</em>. University of California Press.
+</div>
+<div id="ref-Chalmers2002Components" class="csl-entry" role="listitem">
+Chalmers, David J. 2002. <span>“The Components of Content.”</span> In
+<em>Philosophy of Mind: Classical and Contemporary Readings</em>, edited
+by David J. Chalmers. Oxford University Press.
+</div>
+<div id="ref-Eguchi2020Shared" class="csl-entry" role="listitem">
+Eguchi, Akihiro, Takato Horii, Takayuki Nagai, Ryota Kanai, and Masafumi
+Oizumi. 2020. <span>“An Information Theoretic Approach to Reveal the
+Formation of Shared Representations.”</span> <em>Frontiers in
+Computational Neuroscience</em> 14: 1. <a
+href="https://doi.org/10.3389/fncom.2020.00001">https://doi.org/10.3389/fncom.2020.00001</a>.
+</div>
+<div id="ref-Garside2025Origin" class="csl-entry" role="listitem">
+Garside, D. J., A. L. Y. Chang, H. M. Selwyn, and B. R. Conway. 2025.
+<span>“The Origin of Color Categories.”</span> <em>Proceedings of the
+National Academy of Sciences</em> 122 (1): e2400273121. <a
+href="https://doi.org/10.1073/pnas.2400273121">https://doi.org/10.1073/pnas.2400273121</a>.
+</div>
+<div id="ref-HaunTononi2024" class="csl-entry" role="listitem">
+Haun, Andrew, and Giulio Tononi. 2024. <em>The Unfathomable Richness of
+Seeing</em>. PsyArXiv preprint. <a
+href="https://doi.org/10.31234/osf.io/jmg35">https://doi.org/10.31234/osf.io/jmg35</a>.
+</div>
+<div id="ref-Hebart2020Objects" class="csl-entry" role="listitem">
+Hebart, Martin N., Charles Y. Zheng, Francisco Pereira, and Chris I.
+Baker. 2020. <span>“Revealing the Multidimensional Mental
+Representations of Natural Objects Underlying Human Similarity
+Judgements.”</span> <em>Nature Human Behaviour</em> 4 (11): 1173–85.
+</div>
+<div id="ref-Horii2026Emotion" class="csl-entry" role="listitem">
+Horii, Takato, Chie Hieida, Yuri Terasawa, Hideki Ohira, and Tadahiro
+Taniguchi. 2026. <span>“Co-Constructed Emotion: A Collective Predictive
+Coding Theory of Interoception and Social Symbol Sharing.”</span>
+<em>PsyArXiv</em>, ahead of print. <a
+href="https://doi.org/10.31234/osf.io/fnxu2_v1">https://doi.org/10.31234/osf.io/fnxu2_v1</a>.
+</div>
+<div id="ref-Huh2024PRH" class="csl-entry" role="listitem">
+Huh, Minyoung, Brian Cheung, Tongzhou Wang, and Phillip Isola. 2024.
+<span>“The <span>Platonic</span> Representation Hypothesis.”</span>
+<em>Proceedings of the 41st International Conference on Machine Learning
+(ICML)</em>, Proceedings of machine learning research, vol. 235.
+</div>
+<div id="ref-Imai2016Relation" class="csl-entry" role="listitem">
+Imai, Mutsumi, Junko Kanero, and Takahiko Masuda. 2016. <span>“The
+Relation Between Language, Culture, and Thought.”</span> <em>Current
+Opinion in Psychology</em> 8: 70–77.
+</div>
+<div id="ref-Kawakita2025Red" class="csl-entry" role="listitem">
+Kawakita, Genji, Ariel Zeleznikow-Johnston, Ken Takeda, Naotsugu
+Tsuchiya, and Masafumi Oizumi. 2025. <span>“Is My <span>‘Red’</span>
+Your <span>‘Red’</span>?: Evaluating Structural Correspondences Between
+Color Similarity Judgments Using Unsupervised Alignment.”</span>
+<em>iScience</em> 28 (3).
+</div>
+<div id="ref-Kawakita2024GW" class="csl-entry" role="listitem">
+Kawakita, Genji, Ariel Zeleznikow-Johnston, Naotsugu Tsuchiya, and
+Masafumi Oizumi. 2024. <span>“Gromov–<span>W</span>asserstein
+Unsupervised Alignment Reveals Structural Correspondences Between the
+Color Similarity Structures of Humans and Large Language Models.”</span>
+<em>Scientific Reports</em> 14.
+</div>
+<div id="ref-Kleiner2024Structural" class="csl-entry" role="listitem">
+Kleiner, Johannes. 2024. <span>“Towards a Structural Turn in
+Consciousness Science.”</span> <em>Consciousness and Cognition</em> 119:
+103653.
+</div>
+<div id="ref-Kriegeskorte2008RSA" class="csl-entry" role="listitem">
+Kriegeskorte, Nikolaus, Marieke Mur, and Peter A. Bandettini. 2008.
+<span>“Representational Similarity Analysis: Connecting the Branches of
+Systems Neuroscience.”</span> <em>Frontiers in Systems Neuroscience</em>
+2. <a
+href="https://doi.org/10.3389/neuro.06.004.2008">https://doi.org/10.3389/neuro.06.004.2008</a>.
+</div>
+<div id="ref-Lakoff1987Women" class="csl-entry" role="listitem">
+Lakoff, George. 1987. <em>Women, Fire, and Dangerous Things: What
+Categories Reveal about the Mind</em>. University of Chicago Press.
+</div>
+<div id="ref-Lee2021Modeling" class="csl-entry" role="listitem">
+Lee, Andrew Y. 2021. <span>“Modeling Mental Qualities.”</span>
+<em>Philosophical Review</em> 130 (2): 263–98.
+</div>
+<div id="ref-Lind2014Speech" class="csl-entry" role="listitem">
+Lind, Andreas, Lars Hall, Björn Breidegard, Christian Balkenius, and
+Petter Johansson. 2014. <span>“Speakers’ Acceptance of Real-Time Speech
+Exchange Indicates That We Use Auditory Feedback to Specify the Meaning
+of What We Say.”</span> <em>Psychological Science</em> 25 (6): 1198–205.
+</div>
+<div id="ref-Lind2015Auditory" class="csl-entry" role="listitem">
+Lind, Andreas, Lars Hall, Björn Breidegard, Christian Balkenius, and
+Petter Johansson. 2015. <span>“Auditory Feedback Is Used for
+Self-Comprehension: When We Hear Ourselves Saying Something Other Than
+What We Said, We Believe We Said What We Hear.”</span> <em>Psychological
+Science</em> 26 (12): 1978–80.
+</div>
+<div id="ref-Memoli2011GW" class="csl-entry" role="listitem">
+Mémoli, Facundo. 2011. <span>“Gromov–<span>W</span>asserstein Distances
+and the Metric Approach to Object Matching.”</span> <em>Foundations of
+Computational Mathematics</em> 11 (4): 417–87.
+</div>
+<div id="ref-Moriguchi2025Color" class="csl-entry" role="listitem">
+Moriguchi, Y., R. Watanabe, C. Sakata, et al. 2025. <span>“Comparing
+Color Qualia Structures Through a Similarity Task in Young Children
+Versus Adults.”</span> <em>Proceedings of the National Academy of
+Sciences</em> 122 (11): e2415346122. <a
+href="https://doi.org/10.1073/pnas.2415346122">https://doi.org/10.1073/pnas.2415346122</a>.
+</div>
+<div id="ref-Ochiai2026Hetero" class="csl-entry" role="listitem">
+Ochiai, Mikako, Masatoshi Nagano, and Tadahiro Taniguchi. 2026.
+<em>Emergent Communication Between Heterogeneous Visual Agents Through
+Decentralized Learning</em>. arXiv:2605.11695. <a
+href="https://arxiv.org/abs/2605.11695">https://arxiv.org/abs/2605.11695</a>.
+</div>
+<div id="ref-Okumura2023" class="csl-entry" role="listitem">
+Okumura, Ryota, Tadahiro Taniguchi, Yoshinobu Hagiwara, and Akira
+Taniguchi. 2023. <span>“<span>Metropolis-Hastings</span> Algorithm in
+Joint-Attention Naming Game: Experimental Semiotics Study.”</span>
+<em>Frontiers in Artificial Intelligence</em> 6: 1235231.
+</div>
+<div id="ref-Pfeifer1999" class="csl-entry" role="listitem">
+Pfeifer, Rolf, and Christian Scheier. 1999. <em>Understanding
+Intelligence</em>. MIT Press.
+</div>
+<div id="ref-Regier2005Focal" class="csl-entry" role="listitem">
+Regier, Terry, Paul Kay, and Richard S. Cook. 2005. <span>“Focal Colors
+Are Universal After All.”</span> <em>Proceedings of the National Academy
+of Sciences</em> 102 (23): 8386–91. <a
+href="https://doi.org/10.1073/pnas.0503281102">https://doi.org/10.1073/pnas.0503281102</a>.
+</div>
+<div id="ref-Shoemaker1982Inverted" class="csl-entry" role="listitem">
+Shoemaker, Sydney. 1982. <span>“The Inverted Spectrum.”</span> <em>The
+Journal of Philosophy</em> 79 (7): 357–81.
+</div>
+<div id="ref-Taniguchi2016SER" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Takayuki Nagai, Tomoaki Nakamura, Naoto Iwahashi,
+Tetsuya Ogata, and Hideki Asoh. 2016. <span>“Symbol Emergence in
+Robotics: A Survey.”</span> <em>Advanced Robotics</em> 30 (11–12):
+706–28.
+</div>
+<div id="ref-Taniguchi2025Qualia" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Masafumi Oizumi, Noburo Saji, Takato Horii, and
+Naotsugu Tsuchiya. 2025. <span>“Constructive Approach to Bidirectional
+Influence Between Qualia Structure and Language Emergence.”</span>
+<em>Philosophy and the Mind Sciences</em> 6.
+</div>
+<div id="ref-Taniguchi2023MHNG" class="csl-entry" role="listitem">
+Taniguchi, Tadahiro, Yuto Yoshida, Yuta Matsui, Nguyen Le Hoang, Akira
+Taniguchi, and Yoshinobu Hagiwara. 2023. <span>“Emergent Communication
+Through <span>Metropolis-Hastings</span> Naming Game with Deep
+Generative Models.”</span> <em>Advanced Robotics</em> 37 (19): 1266–82.
+</div>
+<div id="ref-Thierry2009Unconscious" class="csl-entry" role="listitem">
+Thierry, Guillaume, Panos Athanasopoulos, Alison Wiggett, Benjamin
+Dering, and Jan-Rouke Kuipers. 2009. <span>“Unconscious Effects of
+Language-Specific Terminology on Preattentive Color Perception.”</span>
+<em>Proceedings of the National Academy of Sciences</em> 106 (11):
+4567–70. <a
+href="https://doi.org/10.1073/pnas.0811155106">https://doi.org/10.1073/pnas.0811155106</a>.
+</div>
+<div id="ref-Tsuchiya2021Relational" class="csl-entry" role="listitem">
+Tsuchiya, Naotsugu, and Hayato Saigo. 2021. <span>“A Relational Approach
+to Consciousness: Categories of Level and Contents of
+Consciousness.”</span> <em>Neuroscience of Consciousness</em> 2021 (2).
+</div>
+<div id="ref-Winawer2007Russian" class="csl-entry" role="listitem">
+Winawer, Jonathan, Nathan Witthoft, Michael C. Frank, Lisa Wu, Alex R.
+Wade, and Lera Boroditsky. 2007. <span>“Russian Blues Reveal Effects of
+Language on Color Discrimination.”</span> <em>Proceedings of the
+National Academy of Sciences</em> 104 (19): 7780–85. <a
+href="https://doi.org/10.1073/pnas.0701644104">https://doi.org/10.1073/pnas.0701644104</a>.
+</div>
+</div>

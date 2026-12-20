@@ -42,15 +42,36 @@
     "chapters": [
       {
         "id": "04",
-        "title": "深層生成モデルと要素PGMの統合"
+        "title": "深層生成モデルと要素PGMの統合",
+        "release": {
+          "title_en": "Deep Generative Models and Integrating Elemental PGMs",
+          "pdf_pages": [
+            101,
+            124
+          ]
+        }
       },
       {
         "id": "05",
-        "title": "予測符号化・自由エネルギー原理・世界モデル"
+        "title": "予測符号化・自由エネルギー原理・世界モデル",
+        "release": {
+          "title_en": "Predictive Coding, the Free Energy Principle, and World Models",
+          "pdf_pages": [
+            125,
+            149
+          ]
+        }
       },
       {
         "id": "06",
-        "title": "能動的推論・Control as Inferenceと全脳PGM"
+        "title": "能動的推論・Control as Inferenceと全脳PGM",
+        "release": {
+          "title_en": "Active Inference, Control as Inference, and Whole-Brain PGM",
+          "pdf_pages": [
+            150,
+            175
+          ]
+        }
       }
     ]
   },
@@ -59,19 +80,47 @@
     "chapters": [
       {
         "id": "07",
-        "title": "Metropolis–Hastings名付けゲーム（MHNG）"
+        "title": "Metropolis–Hastings名付けゲーム（MHNG）",
+        "release": {
+          "title_en": "The Metropolis–Hastings Naming Game",
+          "pdf_pages": [
+            177,
+            204
+          ]
+        }
       },
       {
         "id": "08",
-        "title": "多人数への一般化・共同注意・人間実験"
+        "title": "多人数への一般化・共同注意・人間実験",
+        "release": {
+          "title_en": "Multi-Agent Generalization, Joint Attention, and Human Experiments",
+          "pdf_pages": [
+            205,
+            230
+          ]
+        }
       },
       {
         "id": "09",
-        "title": "変分ベイズ名付けゲームと連続記号空間"
+        "title": "変分ベイズ名付けゲームと連続記号空間",
+        "release": {
+          "title_en": "Variational Bayes Naming Game and Continuous Symbol Spaces",
+          "pdf_pages": [
+            231,
+            263
+          ]
+        }
       },
       {
         "id": "10",
-        "title": "合成性・知識融合・異質エージェント間の創発通信"
+        "title": "合成性・知識融合・異質エージェント間の創発通信",
+        "release": {
+          "title_en": "Compositionality, Knowledge Fusion, and Heterogeneous Agents",
+          "pdf_pages": [
+            264,
+            284
+          ]
+        }
       }
     ]
   },
@@ -80,19 +129,47 @@
     "chapters": [
       {
         "id": "11",
-        "title": "集合的自由エネルギー（CFE）の理論"
+        "title": "集合的自由エネルギー（CFE）の理論",
+        "release": {
+          "title_en": "Theory of Collective Free Energy",
+          "pdf_pages": [
+            287,
+            308
+          ]
+        }
       },
       {
         "id": "12",
-        "title": "マルチエージェント強化学習と分散型集合世界モデル"
+        "title": "マルチエージェント強化学習と分散型集合世界モデル",
+        "release": {
+          "title_en": "Multi-Agent Reinforcement Learning and Decentralized Collective World Models",
+          "pdf_pages": [
+            309,
+            335
+          ]
+        }
       },
       {
         "id": "13",
-        "title": "言語進化・創発コミュニケーションと集合的世界モデル仮説"
+        "title": "言語進化・創発コミュニケーションと集合的世界モデル仮説",
+        "release": {
+          "title_en": "Language Evolution, Emergent Communication, and the Collective World Model Hypothesis",
+          "pdf_pages": [
+            336,
+            360
+          ]
+        }
       },
       {
         "id": "14",
-        "title": "System 0/1/2/3 と個体を越える認知"
+        "title": "System 0/1/2/3 と個体を越える認知",
+        "release": {
+          "title_en": "System 0/1/2/3 and Cognition Beyond Individuals",
+          "pdf_pages": [
+            361,
+            382
+          ]
+        }
       }
     ]
   },
@@ -101,31 +178,80 @@
     "chapters": [
       {
         "id": "15",
-        "title": "共構成される感情：内受容感覚と共有される感情語彙"
+        "title": "共構成される感情：内受容感覚と共有される感情語彙",
+        "release": {
+          "title_en": "Co-constructed Emotion: Interoception and a Shared Emotional Vocabulary",
+          "pdf_pages": [
+            385,
+            402
+          ]
+        }
       },
       {
         "id": "16",
-        "title": "音楽的共創と創造性"
+        "title": "音楽的共創と創造性",
+        "release": {
+          "title_en": "Musical Co-creation and Creativity",
+          "pdf_pages": [
+            403,
+            420
+          ]
+        }
       },
       {
         "id": "17",
-        "title": "表象・クオリア構造・心の哲学"
+        "title": "表象・クオリア構造・心の哲学",
+        "release": {
+          "title_en": "Representation, Qualia Structure, and Philosophy of Mind",
+          "pdf_pages": [
+            421,
+            442
+          ]
+        }
       },
       {
         "id": "18",
-        "title": "構成論的方法論と生成科学（CPC-MS）"
+        "title": "構成論的方法論と生成科学（CPC-MS）",
+        "release": {
+          "title_en": "Constructive Methodology and Generative Science (CPC-MS)",
+          "pdf_pages": [
+            443,
+            466
+          ]
+        }
       },
       {
         "id": "19",
-        "title": "共生的AIアライメントと人間–AI共創社会"
+        "title": "共生的AIアライメントと人間–AI共創社会",
+        "release": {
+          "title_en": "Symbiotic AI Alignment and Co-creative Human–AI Society",
+          "pdf_pages": [
+            467,
+            488
+          ]
+        }
       },
       {
         "id": "20",
-        "title": "市場・価格メカニズムと制度への広がり"
+        "title": "市場・価格メカニズムと制度への広がり",
+        "release": {
+          "title_en": "Markets, Price Mechanisms, and Institutions",
+          "pdf_pages": [
+            489,
+            507
+          ]
+        }
       },
       {
         "id": "21",
-        "title": "フロンティア：射程と開かれた課題"
+        "title": "フロンティア：射程と開かれた課題",
+        "release": {
+          "title_en": "Frontiers: Horizons and Open Problems",
+          "pdf_pages": [
+            508,
+            526
+          ]
+        }
       }
     ]
   }
